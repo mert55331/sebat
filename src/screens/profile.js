@@ -1,0 +1,49 @@
+import {ANCHORS,BARRIERS,LEARN} from "../content/coach.js";
+import {CITIES,PRAY} from "../content/vakit.js";
+import {addDays} from "../lib/time.js";
+import {readyScreen} from "./lesson.js";
+import {togglePause} from "./today.js";
+import {dayNo,fem,learning,planTxt,today} from "../state/logic.js";
+import {S,replaceState,save} from "../state/store.js";
+import {app,esc,render,toast} from "../ui/dom.js";
+
+export function renderProfile(){
+  const sel=(id,opts,cur)=>`<select id="${id}" style="border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);max-width:55%">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+  app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>${esc(S.name)}</b><span>${learning()?"Öğrenme yolu":"Alışkanlık yolu"} · Gün ${Math.min(dayNo(),66)}</span></span></div>
+<p class="sec" style="margin-top:4px">Planım</p>
+<div class="card"><p style="font-weight:800">Neden başladım</p><textarea class="inp" id="why" style="min-height:70px;font-size:17px;margin-top:6px">${esc(S.why)}</textarea>
+<p style="font-weight:800;margin-top:10px">Engellerim</p><div class="chips" style="margin-top:6px">${BARRIERS.map(b=>`<button class="chip" data-br="${b[0]}" aria-pressed="${S.barriers.includes(b[0])}">${b[2]} ${b[1]}</button>`).join("")}</div></div>
+${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight:800;margin-bottom:4px">Vakitlerim ve planlarım</p>${PRAY.map(v=>{const on=S.habits.some(h=>h.k===v.k);return `<div class="sw"><span>${v.n}${on?`<small>${S.plans[v.k]?"Plan: "+planTxt(v.k):"Plan yok"}</small>`:"<small>Takipte değil</small>"}</span><span style="display:flex;gap:8px;align-items:center">${on?sel("pl-"+v.k,[["","Plan seç"],...(v.k==="sabah"?ANCHORS.sabah:ANCHORS.def).map(a=>[a,a])],S.plans[v.k]||""):""}<button class="tog" data-hb="${v.k}" aria-pressed="${on}" aria-label="${v.n}"></button></span></div>`}).join("")}</div>`}
+<p class="sec">Hatırlatmalar</p>
+<div class="card"><div class="sw"><span>Vakit hatırlatması<small>Senin vakitlerin girince</small></span><button class="tog" id="nt" aria-pressed="${S.notif.on}"></button></div>
+<div class="sw"><span>Vakit çıkmadan uyar</span>${sel("nb",[["15","15 dk önce"],["30","30 dk önce"],["60","1 saat önce"]],String(S.notif.before))}</div>
+<p class="small" style="padding:8px 0">Bildirimler yayın sürümünde telefonuna gelir.</p></div>
+<p class="sec">Destekçi</p>
+<div class="card"><p>Yakının seni haftalık özetle desteklesin. Sadece kaç gün devam ettiğini görür, vakitlerini görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet linkini kopyala</button></div>
+<p class="sec">Genel</p>
+<div class="card"><div class="sw"><span>Şehir<small>${esc(S.city.name)}</small></span>${sel("ct",[["","Değiştir"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
+${fem()?`<div class="sw"><span>Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
+<div class="sw"><span>Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div></div>
+<details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
+<div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
+<div class="sw"><span>Saat kilidini kaldır</span><button class="tog" id="lk" aria-pressed="${S.lockOff}"></button></div>
+${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button class="pill" id="ul">Aç</button></div><div class="sw"><span>Tüm dersleri bitir</span><button class="pill" id="fl">Bitir</button></div>`:`<div class="sw"><span>Haftalık değerlendirmeyi göster</span><button class="pill" id="ck">Göster</button></div>`}
+<div class="sw"><span>Her şeyi sıfırla</span><button class="pill" id="rs" style="background:var(--warn-soft);color:var(--warn)">Sıfırla</button></div></details>`;
+  const $=id=>document.getElementById(id);
+  $("why").addEventListener("change",e=>{S.why=e.target.value.trim();save();toast("Kaydedildi.")});
+  app.querySelectorAll("[data-br]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.br;S.barriers=S.barriers.includes(k)?S.barriers.filter(x=>x!==k):[...S.barriers,k];save();render()}));
+  app.querySelectorAll("[id^=pl-]").forEach(s=>s.addEventListener("change",e=>{const k=e.target.id.slice(3);if(e.target.value)S.plans[k]=e.target.value;else delete S.plans[k];save();toast("Plan güncellendi.");render()}));
+  app.querySelectorAll("[data-hb]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.hb;if(S.habits.some(h=>h.k===k)){if(S.habits.length===1)return toast("En az bir vakit kalmalı.");S.habits=S.habits.filter(h=>h.k!==k)}else S.habits.push({k,from:today()});save();render()}));
+  $("nt").addEventListener("click",()=>{S.notif.on=!S.notif.on;save();render()});
+  $("nb").addEventListener("change",e=>{S.notif.before=+e.target.value;save()});
+  $("bdb").addEventListener("click",()=>{S.buddy=$("bd").value.trim();save();const link=`https://sebat.app/destek/${encodeURIComponent((S.buddy||"davet").toLowerCase())}`;(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("Davet linki kopyalandı."),()=>toast("Link: "+link))});
+  $("ct").addEventListener("change",e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(c){S.city={name:c[0],lat:c[1],lng:c[2],tz:3};save();render()}});
+  $("pz")?.addEventListener("click",togglePause);
+  $("zz").addEventListener("click",()=>{S.z=S.z>1?1:1.15;save();render()});
+  $("dj").addEventListener("change",e=>{const ns=addDays(today(),-(+e.target.value-1));S.habits.forEach(h=>h.from=ns);S.start=ns;S.startMin=null;S.lastCheck=ns;S.pauses=[];S.pauseFrom=null;save();toast(`Gün ${e.target.value}`);render()});
+  $("lk").addEventListener("click",()=>{S.lockOff=!S.lockOff;save();render()});
+  $("ck")?.addEventListener("click",()=>{S.lastCheck=addDays(today(),-7);S.tab="bugun";save();render()});
+  $("ul")?.addEventListener("click",()=>{delete S.lessonDay[today()];S.tab="bugun";save();render()});
+  $("fl")?.addEventListener("click",()=>{LEARN.forEach((_,i)=>S.lessons[i]=true);save();readyScreen()});
+  $("rs").addEventListener("click",()=>{if(confirm("Tüm ilerleme silinsin mi?")){replaceState();save();render()}});
+}
