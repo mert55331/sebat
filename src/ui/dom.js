@@ -1,5 +1,6 @@
 // Ortak arayüz parçaları: kök elemanlar, bildirim baloncuğu (toast), tam ekran katman ve alttan açılan kart.
 import {logVakit,checkMiles} from "../state/logic.js";
+import {stopAudio,sfx} from "./sound.js";
 
 export const app=document.getElementById("app"),tabs=document.getElementById("tabs");
 export const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -20,7 +21,7 @@ export const ovOpen=()=>OV;
 export function openOv(title,body,foot,mount){closeSheet();document.querySelector(".ov")?.remove();const o=document.createElement("div");o.className="ov";o.setAttribute("role","dialog");o.setAttribute("aria-label",title);
   o.innerHTML=`<div class="ov-h"><button class="x" aria-label="Kapat">✕</button><b>${title}</b><span style="width:42px"></span></div><div class="ov-b">${body}</div>${foot?`<div class="ov-f">${foot}</div>`:""}`;
   document.body.appendChild(o);OV=true;tabs.hidden=true;o.querySelector(".x").addEventListener("click",closeOv);if(mount)mount(o)}
-export function closeOv(){document.querySelector(".ov")?.remove();OV=false;render()}
+export function closeOv(){stopAudio();document.querySelector(".ov")?.remove();OV=false;render()}
 export function openSheet(html,mount){closeSheet();const bg=document.createElement("div");bg.className="sheetbg";bg.innerHTML=`<div class="sheet" role="dialog">${html}</div>`;document.body.appendChild(bg);
   bg.addEventListener("click",e=>{if(e.target===bg)closeSheet()});if(mount)mount(bg)}
 export function closeSheet(){document.querySelector(".sheetbg")?.remove()}
@@ -30,4 +31,4 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.q
 let last=null;
 /** Son işaretlenen vakit (1,5 sn içinde): ekran yeniden çizilince düğmesi canlandırılır. */
 export const lastMark=()=>last&&Date.now()-last.at<1500?last:null;
-export function markVakit(d,k,how){toast(logVakit(d,k,how));last={d,k,at:Date.now()};navigator.vibrate?.(18);checkMiles().forEach(milestoneToast)}
+export function markVakit(d,k,how){toast(logVakit(d,k,how));last={d,k,at:Date.now()};navigator.vibrate?.(18);sfx.done();checkMiles().forEach(milestoneToast)}

@@ -7,6 +7,7 @@ import {dayNo,fem,learning,planTxt,today} from "../state/logic.js";
 import {S,replaceState,save} from "../state/store.js";
 import {env,openInstall} from "../ui/pwa.js";
 import {setTheme} from "../ui/theme.js";
+import {sfx} from "../ui/sound.js";
 import {session,signedIn} from "../cloud/session.js";
 import {app,esc,render,toast} from "../ui/dom.js";
 
@@ -20,7 +21,9 @@ ${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight
 <p class="sec">Hatırlatmalar</p>
 <div class="card"><div class="sw"><span>Vakit hatırlatması<small>Senin vakitlerin girince</small></span><button class="tog" id="nt" aria-pressed="${S.notif.on}"></button></div>
 <div class="sw"><span>Vakit çıkmadan uyar</span>${sel("nb",[["15","15 dk önce"],["30","30 dk önce"],["60","1 saat önce"]],String(S.notif.before))}</div>
-<p class="small" style="padding:8px 0">Bildirimler yayın sürümünde telefonuna gelir.</p></div>
+<div class="sw"><span>Vakit girince ses<small>Uygulama açıkken zil çalar</small></span><button class="tog" id="vs" aria-pressed="${S.notif.sound!==false}"></button></div>
+<div class="sw"><span>Uygulama sesleri<small>Zikirmatik, işaretleme, kıble</small></span><button class="tog" id="snd" aria-pressed="${S.sound!==false}"></button></div>
+<p class="small" style="padding:8px 0">Uygulama kapalıyken gelen bildirimler yayın sürümünde açılacak.</p></div>
 <p class="sec">Destekçi</p>
 <div class="card"><p>Yakının seni haftalık özetle desteklesin. Sadece kaç gün devam ettiğini görür, vakitlerini görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet linkini kopyala</button></div>
 <p class="sec">Genel</p>
@@ -42,6 +45,8 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   app.querySelectorAll("[data-br]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.br;S.barriers=S.barriers.includes(k)?S.barriers.filter(x=>x!==k):[...S.barriers,k];save();render()}));
   app.querySelectorAll("[id^=pl-]").forEach(s=>s.addEventListener("change",e=>{const k=e.target.id.slice(3);if(e.target.value)S.plans[k]=e.target.value;else delete S.plans[k];save();toast("Plan güncellendi.");render()}));
   app.querySelectorAll("[data-hb]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.hb;if(S.habits.some(h=>h.k===k)){if(S.habits.length===1)return toast("En az bir vakit kalmalı.");S.habits=S.habits.filter(h=>h.k!==k)}else S.habits.push({k,from:today()});save();render()}));
+  $("vs").addEventListener("click",()=>{S.notif.sound=S.notif.sound===false;save();if(S.notif.sound)sfx.vakit();render()});
+  $("snd").addEventListener("click",()=>{S.sound=S.sound===false;save();if(S.sound)sfx.done();render()});
   $("nt").addEventListener("click",()=>{S.notif.on=!S.notif.on;save();render()});
   $("nb").addEventListener("change",e=>{S.notif.before=+e.target.value;save()});
   $("bdb").addEventListener("click",()=>{S.buddy=$("bd").value.trim();save();const link=`https://sebat.app/destek/${encodeURIComponent((S.buddy||"davet").toLowerCase())}`;(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("Davet linki kopyalandı."),()=>toast("Link: "+link))});
