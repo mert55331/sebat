@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sebat – namazı alışkanlık hâline getir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F7FF;--surface:#FFFFFF;--ink:#1F2A44;--muted:#6C7690;--line:#E2E8F5;
+  --pri:#5B6CFF;--pri-soft:#E8EBFF;--on-pri:#FFFFFF;--sun:#FF7A59;--sun-soft:#FFEAE3;--warn:#E5533D;--warn-soft:#FDE4DF;--ok:#22B07D;
+  --shadow:0 8px 24px rgba(40,60,140,.08);
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;font-size:18px;line-height:1.45;-webkit-font-smoothing:antialiased}
+main{zoom:var(--z,1);max-width:460px;margin:0 auto;padding:16px 18px 120px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-weight:900;font-size:32px;line-height:1.15}
+h2{font-weight:800;font-size:22px;line-height:1.2}
+.muted{color:var(--muted)}.small{font-size:15px;color:var(--muted)}
+.card{background:var(--surface);border-radius:22px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.btn{display:block;width:100%;border:none;border-radius:18px;padding:16px;font-weight:800;font-size:18px;background:var(--pri);color:var(--on-pri)}
+.btn:disabled{opacity:.45}
+.btn.ghost{background:var(--pri-soft);color:var(--pri)}
+.btn.line{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.link{background:none;border:none;color:var(--pri);font-weight:700;padding:10px 0;width:100%;font-size:16px}
+.err{color:var(--warn);font-size:15px;min-height:1.2em;margin:6px 0}
+/* üst */
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.head .hi{font-size:15px;color:var(--muted)}
+.head h1{font-size:26px}
+.gear{width:44px;height:44px;border-radius:50%;border:none;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center}
+.gear svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2}
+.road{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-bottom:14px}
+.road .b{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.road .b i{display:block;height:100%;background:var(--sun);border-radius:9px}
+/* hero */
+.hero{border-radius:28px;padding:22px 20px 20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero .ic{position:absolute;right:14px;top:14px;width:64px;height:64px;opacity:.55}
+.hero .l{font-size:15px;font-weight:700;opacity:.85}
+.hero .v{font-size:40px;font-weight:900;line-height:1.05;margin:2px 0 4px}
+.hero .c{font-size:17px;font-weight:600;opacity:.9}
+.hero .pl{font-size:15px;margin-top:8px;background:rgba(255,255,255,.35);display:inline-block;border-radius:12px;padding:5px 10px;font-weight:700}
+.hero .kb{margin-top:18px;width:100%;border:none;border-radius:20px;padding:18px;font-size:21px;font-weight:900;background:#FFFFFF;color:#1B2A2F;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.hero .kb.done{background:rgba(255,255,255,.4);color:inherit}
+.hero .hw{display:block;margin:10px auto 0;background:none;border:none;font-weight:800;font-size:16px;text-decoration:underline;text-underline-offset:3px;color:inherit}
+.soft{font-size:15px;margin:12px 4px 0;color:var(--muted)}
+/* bugün halkaları */
+.sec{font-weight:800;font-size:20px;margin:26px 0 12px}
+.dayv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dv{background:none;border:none;padding:0;text-align:center}
+.dv .o{position:relative;width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:3px solid var(--line)}
+.dv .o svg{width:30px;height:30px}
+.dv.mine .o{border-color:var(--pri)}
+.dv.on .o{background:var(--pri-soft)}
+.dv.on .o{border-color:transparent}
+.dv.on .o::after{content:"";position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--ok);border:3px solid var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:16px;background-position:center;background-repeat:no-repeat}
+.dv.kz .o::after{background-color:var(--sun)}
+.dv.cur .o{box-shadow:0 0 0 5px var(--pri-soft)}
+.dv b{display:block;font-size:14px;margin-top:6px}
+.dv span{display:block;font-size:12px;color:var(--muted)}
+.legend2{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+/* küçük adım & check-in */
+.step{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:none;background:var(--sun-soft);border-radius:22px;padding:16px 18px;margin-top:16px;color:var(--ink)}
+.step .e{font-size:30px}
+.step b{display:block;font-size:18px;color:var(--ink)}.step span{font-size:14px;color:var(--muted)}
+.chk{margin-top:16px;background:var(--pri-soft);border-radius:22px;padding:18px}
+.chk h3{font-size:19px;font-weight:800;margin-bottom:4px}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.faces button{border:none;background:var(--surface);border-radius:14px;padding:10px 2px;font-size:12px;font-weight:700}
+.faces button span{display:block;font-size:24px}
+/* ilerleme */
+.big{font-size:64px;font-weight:900;line-height:1;color:var(--pri)}
+.grid66{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-top:14px}
+.grid66 i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block}
+.grid66 i.f{background:var(--pri)}.grid66 i.p{background:var(--sun)}.grid66 i.t{box-shadow:0 0 0 3px var(--pri-soft);background:var(--surface);border:2px solid var(--pri)}.grid66 i.n{background:transparent;border:2px dashed var(--line)}
+.vbar{display:flex;align-items:center;gap:12px;padding:10px 0}
+.vbar svg{width:30px;height:30px;flex:none}
+.vbar .n{width:64px;font-weight:700}
+.vbar .b{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.vbar .b i{display:block;height:100%;border-radius:9px}
+.vbar .x{font-size:14px;color:var(--muted);width:44px;text-align:right}
+.row2{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row2:last-child{border-bottom:none}
+.pill{border:none;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;background:var(--sun-soft);color:#8A5A00}
+/* öğren */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vbtn{border:none;border-radius:22px;padding:18px 16px;text-align:left;font-weight:900;font-size:20px;min-height:96px;position:relative}
+.vbtn svg{position:absolute;right:12px;bottom:10px;width:40px;height:40px;opacity:.9}
+.vbtn span{display:block;font-size:13px;font-weight:700;opacity:.8}
+.list{list-style:none;margin:0;padding:0}
+.li{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;text-align:left;padding:13px 2px;border-bottom:1px solid var(--line);color:inherit}
+.li .n{width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.li.ok .n{background:var(--pri);color:var(--on-pri)}
+.li b{flex:1;font-weight:700}
+/* kurulum */
+.ob{min-height:82vh;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.ob .dots{display:flex;gap:6px;margin-bottom:10px}.ob .dots i{flex:1;height:6px;border-radius:9px;background:var(--line)}.ob .dots i.on{background:var(--pri)}
+.ob p.lead{font-size:18px;color:var(--muted)}
+.inp{width:100%;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px;font-size:20px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:16px;font-size:18px;font-weight:700;color:inherit}
+.opt span.s{display:block;font-size:14px;font-weight:600;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--pri);background:var(--pri-soft)}
+.opt svg{width:34px;height:34px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 14px;font-weight:700;font-size:15px}
+.chip[aria-pressed="true"]{border-color:var(--pri);background:var(--pri);color:var(--on-pri)}
+/* satış */
+.land .brand{font-weight:900;color:var(--pri);font-size:22px;margin-bottom:10px}
+.land h1{font-size:36px;margin-bottom:10px}
+.land .lead{font-size:18px;color:var(--muted);margin-bottom:16px}
+.feat{list-style:none;padding:0;margin:18px 0}
+.feat li{padding:9px 0 9px 34px;position:relative;font-weight:600}
+.feat li::before{content:"";position:absolute;left:0;top:11px;width:22px;height:22px;border-radius:50%;background:var(--pri-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%235B6CFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.price{font-size:40px;font-weight:900}.price small{font-size:16px;color:var(--muted);font-weight:600}
+/* oynatıcı */
+.player{background:var(--surface);border-radius:22px;padding:12px 14px 16px;border:1px solid var(--line)}
+.player .stage{width:100%;height:auto;max-height:250px;display:block}
+.pbar{display:flex;gap:3px;margin:6px 0 10px}.pbar i{flex:1;height:5px;border-radius:9px;background:var(--line)}.pbar i.d{background:var(--sun)}.pbar i.c{background:var(--pri)}
+.prk{font-size:14px;font-weight:800;color:var(--pri);min-height:1.2em}
+.player .pn{font-size:28px;font-weight:900;margin:2px 0 4px}
+.player .ps{font-size:19px;line-height:1.4;min-height:2.8em}
+.pctl{display:flex;gap:8px;margin:12px 0 4px}
+.pctl button{border:none;background:var(--bg);border-radius:14px;padding:12px 18px;font-size:20px;font-weight:800}
+.pctl .pp{flex:1;background:var(--pri);color:var(--on-pri);font-size:17px}
+.readbox{margin-top:8px}.readbox .lbl{font-size:13px;font-weight:900;color:var(--pri);margin-bottom:8px;letter-spacing:.06em}
+.readbox .r{background:var(--bg);border-radius:16px;padding:14px 16px;margin-bottom:8px}
+.readbox .r b{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.readbox .r p{font-size:20px;line-height:1.5;font-weight:600}
+/* katman */
+.ov{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.ov-h{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:460px;width:100%;margin:0 auto}
+.ov-h .x{width:42px;height:42px;border-radius:50%;border:none;background:var(--surface);font-size:20px;box-shadow:var(--shadow);flex:none}
+.ov-h b{flex:1;text-align:center;font-weight:800}
+.ov-b{flex:1;overflow-y:auto;padding:4px 18px 20px;max-width:460px;width:100%;margin:0 auto;zoom:var(--z,1)}
+.ov-f{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;width:100%;margin:0 auto;display:grid;gap:6px;background:var(--bg)}
+.sheetbg{position:fixed;inset:0;background:rgba(10,15,20,.4);z-index:25;display:flex;align-items:flex-end;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:28px 28px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;animation:up .25s ease-out}
+.sheet .hd{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.sheet .hd svg{width:52px;height:52px}
+.sheet .hd b{display:block;font-size:24px;font-weight:900}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:700;z-index:40;max-width:90%;text-align:center;animation:fd .3s}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:6px;z-index:5}
+nav.tabs[hidden]{display:none}
+.top2{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(140deg,#7C8BFF,#FF9DBB);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;flex:none}
+.top2 .t{flex:1;min-width:0}.top2 .t b{display:block;font-size:20px;font-weight:900}.top2 .t span{font-size:13px;color:var(--muted)}
+.next{border-radius:28px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden;border:1px solid rgba(0,0,0,.04)}
+.next .ic{position:absolute;right:14px;top:14px;width:62px;height:62px}
+.next .l{font-size:13px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;opacity:.8}
+.next .cd{font-size:44px;font-weight:900;line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.next .s{font-size:16px;font-weight:700;opacity:.85}
+.next .pl{display:inline-block;margin-top:10px;background:rgba(255,255,255,.75);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:800}
+.next .acts{display:grid;gap:8px;margin-top:16px}
+.next .b1{border:none;border-radius:18px;padding:16px;font-size:19px;font-weight:900;background:var(--pri);color:#fff;box-shadow:0 4px 0 rgba(40,50,140,.18)}
+.next .b2{border:none;background:rgba(255,255,255,.75);border-radius:14px;padding:12px;font-weight:800;font-size:15px;color:inherit}
+.prog{display:flex;align-items:center;gap:10px;margin:14px 2px 0}
+.prog .dots5{display:flex;gap:5px}.prog .dots5 i{width:12px;height:12px;border-radius:50%;background:var(--line)}.prog .dots5 i.m{background:var(--pri-soft);outline:2px solid var(--pri)}.prog .dots5 i.d{background:var(--ok)}
+.prog span{font-size:14px;font-weight:700;color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.tool{border:none;background:var(--surface);border-radius:18px;padding:12px 4px;text-align:center;box-shadow:var(--shadow);font-weight:800;font-size:13px;color:var(--ink)}
+.tool .e{display:block;font-size:26px;margin-bottom:4px}
+.tool small{display:block;font-weight:700;color:var(--muted);font-size:11px}
+.miss{background:var(--warn-soft);border-radius:22px;padding:18px;margin-top:14px}
+.miss h3{font-size:18px;font-weight:900}
+.miss .chips{margin-top:10px}.miss .chip{background:#fff;border-color:transparent;font-size:14px}
+.tip{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:20px;padding:16px;border:1px solid var(--line);margin-top:14px}
+.tip .e{font-size:26px}.tip b{display:block;font-size:13px;color:var(--pri);font-weight:900;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.phases{display:grid;gap:0;margin-top:6px}
+.ph{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.ph:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.ph .dot{width:28px;height:28px;border-radius:50%;background:var(--line);flex:none;display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--muted)}
+.ph.done .dot{background:var(--ok);color:#fff}.ph.now .dot{background:var(--pri);color:#fff;box-shadow:0 0 0 5px var(--pri-soft)}
+.ph b{display:block;color:var(--ink)}.ph span{font-size:14px;color:var(--muted)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat3 div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px}
+.stat3 b{display:block;font-size:26px;font-weight:900;color:var(--pri);line-height:1.1}.stat3 span{font-size:12px;color:var(--muted);font-weight:700}
+.str{display:flex;align-items:center;gap:10px;padding:8px 0}
+.str svg{width:28px;height:28px;flex:none}.str .n{width:60px;font-weight:800}
+.str .b{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.str .b i{height:10px;border-radius:4px;background:var(--line)}.str .b i.on{background:var(--pri)}
+.str .x{font-size:12px;color:var(--muted);width:70px;text-align:right}
+.mile{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.mile:last-child{border-bottom:none}
+.mile .m{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:18px;flex:none}.mile.on .m{background:var(--sun-soft)}
+.mile.off{opacity:.45}
+.loader{display:grid;place-items:center;min-height:70vh;text-align:center;gap:16px}
+.loader .sp{width:64px;height:64px;border-radius:50%;border:6px solid var(--pri-soft);border-top-color:var(--pri);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.planhero{border-radius:28px;padding:22px;background:linear-gradient(140deg,#E8EBFF,#FFE7EF);margin-bottom:14px}
+.planhero h1{font-size:28px}
+.pitem{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.pitem:last-child{border-bottom:none}
+.pitem .e{font-size:24px;width:30px;text-align:center;flex:none}.pitem b{display:block;color:var(--ink)}.pitem span{font-size:15px;color:var(--muted)}
+.compass{width:260px;height:260px;margin:14px auto;display:block}
+.zk{width:230px;height:230px;border-radius:50%;margin:20px auto;display:grid;place-items:center;border:none;background:radial-gradient(circle at 35% 30%,#FFFFFF,#E8EBFF);box-shadow:0 10px 30px rgba(60,80,200,.18),inset 0 0 0 10px var(--pri-soft);font-size:64px;font-weight:900;color:var(--pri)}
+.zk:active{transform:scale(.97)}
+.zw{text-align:center;font-size:24px;font-weight:900}
+.kbtn{flex:none;min-width:88px;height:46px;border-radius:14px;border:2px solid var(--pri);background:var(--surface);color:var(--pri);font-weight:900;font-size:16px}
+.kbtn.on{background:var(--ok);border-color:var(--ok);color:#fff;min-width:46px;width:46px;border-radius:50%;font-size:20px}
+.coach{border:1px solid rgba(0,0,0,.04);border-radius:28px;padding:22px 20px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.coach .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;opacity:.85}
+.coach h2{font-size:30px;font-weight:900;line-height:1.12;margin:8px 0 6px}
+.coach p.d{font-size:17px;font-weight:600;opacity:.92}
+.coach .ic{position:absolute;right:16px;top:16px;width:58px;height:58px;opacity:.9}
+.coach .acts{display:grid;gap:8px;margin-top:18px}
+.coach .b1{border:none;border-radius:20px;padding:17px;font-size:20px;font-weight:900;background:var(--pri);color:#FFFFFF;box-shadow:0 4px 0 rgba(40,50,140,.18)}
+.coach .b2{border:none;background:rgba(255,255,255,.75);border-radius:16px;padding:12px;font-weight:800;font-size:16px;color:inherit}
+.coach .chips .chip{background:rgba(255,255,255,.9);border-color:transparent;color:#1F2A44}
+.coach .faces button{background:rgba(255,255,255,.9);color:#1F2A44}
+.after{display:flex;align-items:center;gap:10px;margin:14px 4px 0;font-size:15px;color:var(--muted)}
+.after b{color:var(--ink)}
+.daycount{font-size:14px;font-weight:800;color:var(--pri);background:var(--pri-soft);border-radius:999px;padding:4px 10px}
+nav.tabs button{flex:1;max-width:110px;border:none;background:transparent;padding:6px 4px;border-radius:14px;font-weight:800;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="page"]{background:var(--pri-soft);color:var(--pri);font-weight:900}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:none}.sw small{display:block;color:var(--muted);font-size:14px}
+.tog{width:54px;height:32px;border-radius:99px;border:none;background:var(--line);position:relative;flex:none;padding:0}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.tog[aria-pressed="true"]{background:var(--pri)}.tog[aria-pressed="true"]::after{left:25px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs" hidden>
+  <button data-tab="bugun"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Bugün</button>
+  <button data-tab="yol"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Yolum</button>
+  <button data-tab="ogren"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Öğren</button>
+  <button data-tab="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
+</nav>
+<script>
+const CONFIG={PRICE:"299 TL",FREE_MODE:false,SHOP_URL:"#"};
+const LESSONS={
+ abdest:{w:"Abdest namaza hazırlıktır; bedenle birlikte zihni de toparlar.",t:"Abdest nasıl alınır",s:["Niyet et: “Niyet ettim Allah rızası için abdest almaya.”","Besmele çekip ellerini bileklere kadar 3 kez yıka.","Sağ elinle ağzına 3 kez su alıp çalkala.","Burnuna 3 kez su çek, sol elinle temizle.","Yüzünü alından çene altına, kulak yumuşaklarına kadar 3 kez yıka.","Önce sağ, sonra sol kolunu dirseklerle birlikte 3’er kez yıka.","Islak elinle başının en az dörtte birini mesh et.","Kulaklarını ve enseni mesh et.","Önce sağ, sonra sol ayağını topuklarla birlikte 3’er kez yıka."]},
+ aksam:{w:"Akşam, günün telaşı biterken yöneldiğin ilk vakit. İlk adımı burada atıyorsun.",t:"Akşam namazı (3 rekât farz)",s:["Kıbleye dön, niyet et ve “Allahu ekber” diyerek tekbir al.","Ellerini bağla; Sübhaneke, Eûzü-Besmele, Fatiha ve kısa bir sure oku.","Rükûya eğil, 3 kez “Sübhâne rabbiye’l-azîm” de.","“Semiallâhü limen hamideh” diyerek doğrul, “Rabbenâ leke’l-hamd” de.","Secdeye git, 3 kez “Sübhâne rabbiye’l-a’lâ” de. Otur, ikinci secdeyi yap.","İkinci rekâtta Besmele, Fatiha ve sure oku. Rükû ve iki secdeden sonra otur, Ettehiyyâtü’yü oku.","Üçüncü rekâta kalk; Besmele ve Fatiha oku, rükû ve iki secdeyi yap.","Son oturuşta Ettehiyyâtü, Salli-Bârik ve Rabbenâ dualarını oku. Önce sağa, sonra sola “Esselâmü aleyküm ve rahmetullâh” diyerek selam ver."]},
+ hareket:{w:"Her hareketin bir anlamı var: kıyamda huzurda durursun, rükûda eğilirsin, secdede en yakın olursun.",t:"Namazın hareketleri",anim:true,s:["Animasyonu baştan sona bir kez izle.","Sonra adım adım ilerleyip her hareketi kendin dene.","Her harekette ne okunduğunu altındaki yazıdan takip et."]},
+ tesbih:{w:"Tesbihler, bedeninle yaptığını dilinle de söylemektir.",t:"Rükû ve secde tesbihleri",s:["Rükûda 3 kez: “Sübhâne rabbiye’l-azîm.” (Yüce Rabbimi tüm eksiklerden uzak tutarım.)","Doğrulurken: “Semiallâhü limen hamideh.” Ayakta: “Rabbenâ leke’l-hamd.”","Secdede 3 kez: “Sübhâne rabbiye’l-a’lâ.” (En yüce Rabbimi tüm eksiklerden uzak tutarım.)"]},
+ sunnet:{w:"Sünnetler, Peygamberimizin farzlara eklediği namazlardır.",t:"Akşamın sünneti (2 rekât)",s:["Farzı bitirdikten sonra kalk, sünnete niyet et ve tekbir al.","Birinci rekât: Sübhaneke, Eûzü-Besmele, Fatiha, kısa sure; rükû ve iki secde.","İkinci rekât: Besmele, Fatiha, kısa sure; rükû ve iki secde.","Oturup Ettehiyyâtü, Salli-Bârik ve Rabbenâ dualarını oku, selam ver."]},
+ yatsi:{w:"Yatsı günü kapatır; günün son işi secde olur.",t:"Yatsı namazı",s:["Vakti akşamdan bir süre sonra girer, ertesi gün imsaka kadar sürer. Saatini Bugün ekranında gör.","İlk sünnet: 4 rekât.","Farz: 4 rekât.","Son sünnet: 2 rekât.","Vitir: 3 rekât (vacip), yatsıdan sonra kılınır.","Yeni başlarken önceliğin farz ve vitir olsun; sünnetleri zamanla ekle."]},
+ vitir:{w:"Vitir gecenin namazıdır; Hanefi mezhebine göre vaciptir.",t:"Vitir namazı (3 rekât)",s:["Yatsının farzından ve son sünnetinden sonra kılınır.","İlk iki rekât normal kılınır; ikinci rekâttan sonra oturup Ettehiyyâtü okunur.","Üçüncü rekâtta Fatiha ve sureden sonra eller kulak hizasına kaldırılıp tekbir alınır.","Eller tekrar bağlanır, Kunut duaları okunur.","Rükû, iki secde ve son oturuşla namaz tamamlanır."]},
+ dortrekat:{w:"Öğle, ikindi ve yatsının farzı aynı düzende kılınır. Birini öğrenince üçünü de öğrenmiş olursun.",t:"Dört rekâtlı farz",s:["İlk iki rekât akşamdaki gibidir: Fatiha ve sure okunur.","İkinci rekâttan sonra oturulur, yalnız Ettehiyyâtü okunup kalkılır.","Farzların üçüncü ve dördüncü rekâtında yalnız Fatiha okunur.","Dördüncü rekâttan sonra son oturuş: Ettehiyyâtü, Salli-Bârik, Rabbenâ ve selam."]},
+ ogle:{w:"Öğle, günün ortasında kısa bir mola: işten başını kaldırıp yönünü hatırlamak.",t:"Öğle namazı",s:["Vakti güneş tepe noktasını geçince girer, ikindiye kadar sürer.","İlk sünnet: 4 rekât. İlk oturuşta yalnız Ettehiyyâtü okunur.","Farz: 4 rekât.","Son sünnet: 2 rekât.","İş yerindeysen sessiz bir köşe ve öğle arasının ilk 15 dakikasını ayır."]},
+ ikindi:{w:"İkindi, günün en yorgun saatinde verilen bir söz gibidir.",t:"İkindi namazı",s:["Vakti öğleden sonra girer, akşama kadar sürer. Güneş sararmadan kılmaya çalış.","Sünnet: 4 rekât. İlk oturuşta Ettehiyyâtü, Salli ve Bârik okunur; üçüncü rekâta Sübhaneke ile başlanır.","Farz: 4 rekât; öğlenin farzı gibi kılınır."]},
+ sabah:{w:"Sabah günün ilk işidir; en zor ama en çok hissedilen vakit.",t:"Sabah namazı",s:["Vakti imsakla başlar, güneş doğana kadar sürer.","Sünnet: 2 rekât. Sabahın sünneti en kuvvetli sünnettir.","Farz: 2 rekât; ikinci rekâttan sonra son oturuşla bitirilir."]},
+ sabahhazirlik:{w:"Sabaha kalkmak irade değil hazırlık işidir; akşamdan kurulur.",t:"Sabaha kalkmak",s:["Alarmı güneşten en az 30 dakika önceye kur; saatler Bugün ekranında.","Telefonu yataktan uzağa koy, kapatmak için kalkmak zorunda kal.","Yatsıdan sonra erken yat; bu hafta her gün biraz daha erken dene.","Kaçırırsan kaza olarak kıl ve ertesi gün devam et."]},
+ besvakit:{w:"Artık amaç yeni vakit eklemek değil, eklediklerini oturtmak.",t:"Beş vakti oturtmak",s:["Her vakti, vakit girdikten sonraki ilk yarım saatte kılmayı hedefle.","İlerleme ekranından en çok kaçırdığın vakti bul.","O vakit için sabit bir yer ve an belirle: öğle arası, işten çıkınca, yemekten önce."]},
+ hafta:{w:"Geriye bakmak, önümüzdeki hafta için daha gerçekçi plan yapmanı sağlar.",t:"Haftayı değerlendir",s:["Bu hafta hangi vakit en kolay geldi? Neden?","En çok nerede zorlandın: vakti hatırlamak mı, ezber mi, üşengeçlik mi?","Gelecek haftanın yeni vakti için bugünden bir alarm kur."]},
+ devam:{w:"Şimdi pekiştirme dönemi. Her gün aynı vakitte aynı planı tekrar etmek alışkanlığı güçlendirir.",t:"Devam: sürdürmek",s:["Her gün beş vakti işaretlemeye devam et.","Haftada bir ezber kartını tekrar et.","Kazan varsa her gün bir vakit fazla kıl.","Zorlandığın vakit için planını Profil’den güncelle."]},
+ bitis:{w:"Kırk gün bir başlangıç. Araştırmalar alışkanlığın çoğu insanda iki ay civarında oturduğunu gösteriyor; yolun yarısındasın.",t:"Kırkıncı gün",s:["Zincirine bak: 40 gün önce burada hiçbir şey yoktu.","Hangi vakit artık kendiliğinden geliyor?","Kazaların varsa onlar için küçük bir plan yap: her gün bir vakit fazla.","Sertifikan İlerleme ekranında."]}
+};
+const EZBER={
+ tekbir:{t:"Niyet ve tekbir",o:"Allâhu ekber.",a:"Allah en büyüktür. Namaza bu sözle başlanır; kalbinle hangi namazı kıldığına niyet edersin."},
+ subhaneke:{t:"Sübhaneke",o:"Sübhânekellâhümme ve bi hamdik, ve tebârakesmük, ve teâlâ ceddük, ve lâ ilâhe ğayrük.",a:"Allah’ım, Seni her türlü eksiklikten uzak tutar ve överim. Adın mübarek, şanın yücedir. Senden başka ilah yoktur."},
+ fatiha:{t:"Fatiha",o:"Elhamdü lillâhi rabbil’âlemîn. Errahmânirrahîm. Mâliki yevmiddîn. İyyâke na’büdü ve iyyâke neste’în. İhdinas-sırâtal müstakîm. Sırâtallezîne en’amte aleyhim ğayril mağdûbi aleyhim ve leddâllîn.",a:"Hamd, âlemlerin Rabbi Allah’adır. O Rahmân ve Rahîm’dir, hesap gününün sahibidir. Yalnız Sana kulluk eder, yalnız Senden yardım dileriz. Bizi nimet verdiklerinin doğru yoluna ilet."},
+ ihlas:{t:"İhlâs suresi",o:"Kul hüvallâhü ehad. Allâhüssamed. Lem yelid ve lem yûled. Ve lem yekün lehû küfüven ehad.",a:"De ki: O Allah birdir. Her şey O’na muhtaçtır, O hiçbir şeye muhtaç değildir. Doğurmamış ve doğmamıştır. Hiçbir şey O’na denk değildir."},
+ ettehiyyatu:{t:"Ettehiyyâtü",o:"Ettehiyyâtü lillâhi ve’s-salevâtü ve’t-tayyibât. Esselâmü aleyke eyyühe’n-nebiyyü ve rahmetullâhi ve berekâtüh. Esselâmü aleynâ ve alâ ibâdillâhi’s-sâlihîn. Eşhedü en lâ ilâhe illallâh ve eşhedü enne Muhammeden abdühû ve rasûlüh.",a:"Bütün tazimler, dualar ve güzellikler Allah’adır. Ey Peygamber, selam, Allah’ın rahmeti ve bereketi senin üzerine olsun. Selam bizim ve Allah’ın salih kulları üzerine olsun. Şahitlik ederim ki Allah’tan başka ilah yoktur ve Muhammed O’nun kulu ve elçisidir."},
+ salli:{t:"Salli ve Bârik",o:"Allâhümme salli alâ Muhammedin ve alâ âli Muhammed, kemâ salleyte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd. Allâhümme bârik alâ Muhammedin ve alâ âli Muhammed, kemâ bârekte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd.",a:"Allah’ım, İbrahim’e ve ailesine rahmet ve bereket verdiğin gibi Muhammed’e ve ailesine de rahmet ve bereket ver. Övülmeye layık ve şanı yüce olan Sensin."},
+ rabbena:{t:"Rabbenâ duaları",o:"Rabbenâ âtinâ fi’d-dünyâ haseneten ve fi’l-âhirati haseneten ve kınâ azâbe’n-nâr. Rabbena’ğfirlî ve li-vâlideyye ve li’l-mü’minîne yevme yekûmü’l-hisâb.",a:"Rabbimiz, bize dünyada da ahirette de iyilik ver, bizi ateşin azabından koru. Rabbimiz, hesap gününde beni, anne babamı ve bütün inananları bağışla."},
+ kunut1:{t:"Kunut duası 1",o:"Allâhümme innâ nesteînüke ve nestağfirüke ve nestehdîk. Ve nü’minü bike ve netûbü ileyk. Ve netevekkelü aleyke ve nüsnî aleyke’l-hayra küllehû neşkürüke ve lâ nekfürük. Ve nahleu ve netrükü men yefcürük.",a:"Allah’ım, Senden yardım ister, bağışlanma diler, doğru yola iletilmeyi isteriz. Sana inanır, Sana yöneliriz, Sana dayanırız. Bütün iyiliklerle Seni över, Sana şükreder, nankörlük etmeyiz. Sana karşı geleni bırakır, ondan uzak dururuz."},
+ kunut2:{t:"Kunut duası 2",o:"Allâhümme iyyâke na’büdü ve leke nusallî ve nescüdü ve ileyke nes’â ve nahfidü nercû rahmeteke ve nahşâ azâbeke inne azâbeke bi’l-küffâri mülhık.",a:"Allah’ım, yalnız Sana kulluk eder, Senin için namaz kılar ve secde ederiz. Sana koşar, Sana yöneliriz. Rahmetini umar, azabından korkarız. Senin azabın inkâr edenlere ulaşır."},
+ kevser:{t:"Kevser suresi",o:"İnnâ a’taynâke’l-kevser. Fesalli li rabbike venhar. İnne şânieke hüve’l-ebter.",a:"Şüphesiz Biz sana Kevser’i verdik. Öyleyse Rabbin için namaz kıl ve kurban kes. Asıl soyu kesik olan, sana kin besleyendir."},
+ asr:{t:"Asr suresi",o:"Ve’l-asr. İnne’l-insâne lefî hüsr. İlla’llezîne âmenû ve amilu’s-sâlihâti ve tevâsav bi’l-hakkı ve tevâsav bi’s-sabr.",a:"Zamana andolsun ki insan gerçekten ziyandadır. Ancak iman edip salih işler yapan, birbirine hakkı ve sabrı tavsiye edenler müstesna."},
+ nas:{t:"Nâs suresi",o:"Kul eûzü birabbi’n-nâs. Meliki’n-nâs. İlâhi’n-nâs. Min şerri’l-vesvâsi’l-hannâs. Ellezî yüvesvisü fî sudûri’n-nâs. Mine’l-cinneti ve’n-nâs.",a:"De ki: İnsanların Rabbine, Melikine ve İlahına sığınırım; insanların göğüslerine vesvese veren sinsi vesvesecinin şerrinden, cinlerden ve insanlardan."},
+ felak:{t:"Felak suresi",o:"Kul eûzü birabbi’l-felak. Min şerri mâ halak. Ve min şerri ğâsikın izâ vekab. Ve min şerri’n-neffâsâti fi’l-ukad. Ve min şerri hâsidin izâ hased.",a:"De ki: Sabahın Rabbine sığınırım; yarattıklarının şerrinden, karanlığı çöktüğünde gecenin şerrinden, düğümlere üfleyenlerin şerrinden ve haset ettiğinde hasetçinin şerrinden."}
+};
+const NOTES=["Bir anda her şeyi değiştirmek zorunda değilsin. Bugün tek bir adım yeter.","Dün attığın adım bugün daha kolay. Alışkanlık tekrarla kurulur.","Kaçırdığın bir vakit zinciri koparmaz. Kaldığın yerden devam et.","Namazın her parçasını tanıdıkça kılmak daha kolay ve daha anlamlı olur.","Kendini başkasıyla değil, dünkü hâlinle kıyasla.","Vakit girdiğinde ilk yarım saat, bütün günün en kolay anıdır.","Yorgun olduğun gün de iki dakikalık bir abdest seni toparlar.","Mükemmel kılmayı bekleme. Kıldıkça düzelir.","Bir haftada eklenen tek vakit, bir yılda yüzlerce secde demek.","Zor gelen gün, zincirin en değerli halkasıdır.","Bugün sadece önündeki vakte odaklan.","Ezberin eksikse üzülme; her gün bir satır yeter.","Ne kadar yol aldığını görmek için İlerleme ekranına bak.","Kalbin dağınık da olsa secdeye var; toparlanma orada başlar."];
+const PLAN=(()=>{
+ const p=[
+  ["Abdestle başla","abdest","tekbir"],["Akşamı adım adım öğren","aksam","subhaneke"],["Hareketleri izle","hareket","fatiha"],["Bir sure ekle","tesbih","ihlas"],["Oturuş duası","aksam","ettehiyyatu"],["Sünneti ekle","sunnet","salli"],["İlk haftayı kapat","hafta","rabbena"],
+  ["Yatsıyla tanış","yatsi","subhaneke"],["Vitir namazı","vitir","kunut1"],["Kunut’u tamamla","vitir","kunut2"],["Yatsıda dört rekât","dortrekat","fatiha"],["Tekrar ve sebat","yatsi","ettehiyyatu"],["Tekrar ve sebat","vitir","kunut1"],["İkinci haftayı kapat","hafta","kunut2"],
+  ["Öğleyle tanış","ogle","kevser"],["Dört rekât farz","dortrekat","ihlas"],["Yeni sure","ogle","asr"],["Tekrar ve sebat","dortrekat","salli"],["Tekrar ve sebat","ogle","rabbena"],["Tekrar ve sebat","hareket","kevser"],["Üçüncü haftayı kapat","hafta","asr"],
+  ["İkindiyle tanış","ikindi","nas"],["İkindinin sünneti","ikindi","ettehiyyatu"],["Yeni sure","dortrekat","felak"],["Tekrar ve sebat","ikindi","kunut1"],["Tekrar ve sebat","tesbih","kunut2"],["Tekrar ve sebat","dortrekat","nas"],["Dördüncü haftayı kapat","hafta","felak"],
+  ["Sabahla tanış","sabah","fatiha"],["Sabaha kalkmak","sabahhazirlik","subhaneke"],["Tekrar ve sebat","sabah","ihlas"],["Tekrar ve sebat","sabahhazirlik","kevser"],["Tekrar ve sebat","sabah","asr"],["Tekrar ve sebat","hareket","ettehiyyatu"],["Beş vakit tamam","hafta","salli"],
+  ["Beş vakti oturt","besvakit","rabbena"],["Beş vakti oturt","besvakit","kunut1"],["Beş vakti oturt","besvakit","nas"],["Beş vakti oturt","besvakit","felak"],["Kırkıncı gün","bitis","fatiha"]];
+ const seen=new Set();
+ const lc=["devam","besvakit","hareket","tesbih","dortrekat"],ek=["subhaneke","fatiha","ihlas","ettehiyyatu","salli","rabbena","kunut1","kunut2","kevser","asr","nas","felak"];
+ for(let i=41;i<=90;i++)p.push(["Devam ve sebat",lc[i%lc.length],ek[i%ek.length]]);
+ return p.map((x,i)=>{const first=!seen.has(x[2]);seen.add(x[2]);return{title:x[0],lesson:x[1],ezber:x[2],tekrar:!first,note:NOTES[i%NOTES.length]}});
+})();
+const PHASES=[
+ {from:1,to:7,name:"1. hafta",what:"Akşam namazı",focus:["aksam"]},
+ {from:8,to:14,name:"2. hafta",what:"Akşam + yatsı",focus:["aksam","yatsi"]},
+ {from:15,to:21,name:"3. hafta",what:"Öğle ekleniyor",focus:["ogle","aksam","yatsi"]},
+ {from:22,to:28,name:"4. hafta",what:"İkindi ekleniyor",focus:["ogle","ikindi","aksam","yatsi"]},
+ {from:29,to:35,name:"5. hafta",what:"Sabah ekleniyor",focus:["sabah","ogle","ikindi","aksam","yatsi"]},
+ {from:36,to:40,name:"Son 5 gün",what:"Beş vakti oturt",focus:["sabah","ogle","ikindi","aksam","yatsi"]},
+ {from:41,to:90,name:"Devam",what:"Beş vakti sürdür",focus:["sabah","ogle","ikindi","aksam","yatsi"]}
+];
+const VK=[
+ {k:"sabah",n:"Sabah",t:"imsak",tl:"İmsak",to:"Sabah’a"},
+ {k:"gunes",n:"Güneş",t:"gunes",tl:"Güneş",to:"Güneş’e",sun:true},
+ {k:"ogle",n:"Öğle",t:"ogle",tl:"Öğle",to:"Öğle’ye"},
+ {k:"ikindi",n:"İkindi",t:"ikindi",tl:"İkindi",to:"İkindi’ye"},
+ {k:"aksam",n:"Akşam",t:"aksam",tl:"Akşam",to:"Akşam’a"},
+ {k:"yatsi",n:"Yatsı",t:"yatsi",tl:"Yatsı",to:"Yatsı’ya"}
+];
+const PRAY=VK.filter(v=>!v.sun);
+const CITIES=[["Adana",37.0000,35.3213],["Ankara",39.9334,32.8597],["Antalya",36.8969,30.7133],["Aydın",37.8560,27.8416],["Balıkesir",39.6484,27.8826],["Bursa",40.1885,29.0610],["Denizli",37.7765,29.0864],["Diyarbakır",37.9144,40.2306],["Elazığ",38.6810,39.2264],["Erzurum",39.9043,41.2679],["Eskişehir",39.7767,30.5206],["Gaziantep",37.0662,37.3833],["Hatay",36.2021,36.1600],["İstanbul",41.0082,28.9784],["İzmir",38.4237,27.1428],["Kahramanmaraş",37.5858,36.9371],["Kayseri",38.7312,35.4787],["Kocaeli",40.8533,29.8815],["Konya",37.8746,32.4932],["Malatya",38.3552,38.3095],["Manisa",38.6191,27.4289],["Mardin",37.3212,40.7245],["Mersin",36.8121,34.6415],["Sakarya",40.7569,30.3781],["Samsun",41.2867,36.3300],["Sivas",39.7477,37.0179],["Şanlıurfa",37.1591,38.7969],["Tekirdağ",40.9781,27.5117],["Trabzon",41.0015,39.7178],["Van",38.4891,43.4089]];
+
+const ANCHORS={def:["Ezanı duyunca hemen","Eve girince","Yemekten önce","İşten ya da okuldan çıkınca"],sabah:["Alarm çalınca, telefona bakmadan","Uyanınca ilk iş","Yatmadan abdest alıp, kalkınca hemen"]};
+const BACKUPS=["En yakın camide","Temiz bir köşede","Eve döner dönmez"];
+const WHYS=["Allah’a yakın olmak istiyorum","Huzur arıyorum","Çocuklarıma örnek olmak istiyorum","Hep istedim ama devam edemedim"];
+
+const STEPS=[["l","abdest","Abdest almayı öğren"],["l","hareket","Namazın hareketlerini izle"],["e","tekbir","Tekbir ve niyet"],["e","subhaneke","Sübhaneke"],["e","fatiha","Fatiha"],["l","tesbih","Rükû ve secde tesbihleri"],["e","ihlas","İhlâs suresi"],["e","ettehiyyatu","Ettehiyyâtü"],["e","salli","Salli ve Bârik"],["e","rabbena","Rabbenâ duaları"],["l","dortrekat","Dört rekâtlı farz"],["e","kevser","Kevser suresi"],["e","asr","Asr suresi"],["l","vitir","Vitir namazı"],["e","kunut1","Kunut duası 1"],["e","kunut2","Kunut duası 2"],["l","sunnet","Sünnet namazları"],["e","nas","Nâs suresi"],["e","felak","Felak suresi"],["l","sabahhazirlik","Sabaha kalkmak"]];
+const VCOL={sabah:{g:"linear-gradient(140deg,#FFE3EA,#FFF1E0)",t:"#5A2F3D",c:"#FF7F9E"},ogle:{g:"linear-gradient(140deg,#FFF4CC,#FFE8C2)",t:"#5A4210",c:"#F5A623"},ikindi:{g:"linear-gradient(140deg,#FFE6D6,#FFDCDC)",t:"#5A2E1A",c:"#FF7A45"},aksam:{g:"linear-gradient(140deg,#EFE6FF,#FFE4EF)",t:"#3E2A66",c:"#A66CFF"},yatsi:{g:"linear-gradient(140deg,#E3E9FF,#E9E3FF)",t:"#24306B",c:"#4D6BFF"},bos:{g:"linear-gradient(140deg,#E8EBFF,#F1E9FF)",t:"#2B2F66",c:"#5B6CFF"},step:{g:"linear-gradient(140deg,#FFEDE6,#FFE7EF)",t:"#5A2B23",c:"#FF7A59"},done:{g:"linear-gradient(140deg,#DDF8EE,#DFF2FF)",t:"#145A44",c:"#22B07D"}};
+
+const ORDER=["aksam","yatsi","ogle","ikindi","sabah"];
+
+const LEARN=[["l","abdest","Abdest almayı öğren"],["p","hareket","Namazın hareketlerini izle"],["e","tekbir","Niyet ve tekbir"],["e","subhaneke","Sübhaneke"],["e","fatiha","Fatiha"],["l","tesbih","Rükû ve secde tesbihleri"],["e","ihlas","İhlâs suresi"],["e","ettehiyyatu","Ettehiyyâtü"],["e","salli","Salli ve Bârik"],["e","rabbena","Rabbenâ duaları"],["p","deneme","2 rekâtlık namazı adım adım dene"],["e","kevser","Kevser suresi"],["t","vakitler","Vakitler ve rekât sayıları"],["r","tekrar","Tüm duaları bir kez tekrar et"]];
+const MORE=[["l","dortrekat","Dört rekâtlı farz"],["e","asr","Asr suresi"],["l","vitir","Vitir namazı"],["e","kunut1","Kunut duası 1"],["e","kunut2","Kunut duası 2"],["l","sunnet","Sünnet namazları"],["e","nas","Nâs suresi"],["e","felak","Felak suresi"],["l","sabahhazirlik","Sabaha kalkmak"]];
+
+const BARRIERS=[["unut","Unutuyorum","⏰"],["erte","Erteliyorum, üşeniyorum","🐢"],["bilgi","Nasıl kılınacağını tam bilmiyorum","📖"],["is","İş ya da okul yoğunluğu","💼"],["sabah","Sabaha kalkamıyorum","😴"],["abdest","Abdest zor geliyor","💧"],["motiv","Motivasyonum çabuk düşüyor","📉"]];
+const STRAT={unut:"Vakit girince hatırlatma + namazı günlük bir anına bağlıyoruz (örneğin eve girince).",erte:"İlk 10 dakika kuralı: vakit girer girmez kıl, sonraya bırakma.",bilgi:"Günde 5 dakikalık derslerle önce öğrenip sonra kılmaya başlıyorsun.",is:"İşteyken 5 dakikalık plan: öğle arasının ilk işi namaz.",sabah:"Sabahı en sona bırakıyoruz; zamanı gelince adım adım kalkma planı.",abdest:"Abdesti önceden al; abdest rehberi her zaman bir dokunuş uzakta.",motiv:"Kendi nedenini hatırlatıyoruz ve her hafta ilerlemeni gösteriyoruz."};
+const MISS=[["unuttum","Unuttum"],["yorgun","Yorgundum"],["disari","Dışarıdaydım"],["ertele","Erteledim"],["uyku","Uyuyakaldım"],["bilgi","Nasıl kılacağımdan emin değildim"]];
+const MISSFIX={unuttum:"Vakit girdiğinde bildirim açık olsun ve planını günün sabit bir anına bağla.",yorgun:"Yorgunken sadece farzı kıl; sünnetleri sonraya bırakmak serbest.",disari:"Dışarıdayken yedek planın: en yakın cami ya da temiz bir köşe. Profil’den güncelleyebilirsin.",ertele:"Bir dahakine ilk 10 dakika kuralını dene: vakit girer girmez kalk.",uyku:"Yatmadan önce alarm kur ve abdestini al; kalkınca hemen kıl.",bilgi:"Vaktin adına dokunup hareketleri izle; ders listesinden de tekrar edebilirsin."};
+const PHASE4=[{f:1,t:14,n:"Başlangıç",d:"Temeli kur, ilk vakit otursun"},{f:15,t:35,n:"Oturtma",d:"Aynı vakitte, aynı planla tekrar"},{f:36,t:56,n:"Genişletme",d:"Hazır oldukça yeni vakitler ekle"},{f:57,t:66,n:"Kalıcılık",d:"Kendiliğinden gelir hâle getir"}];
+const WHYS2=["Allah’a yakın olmak","Huzur bulmak","Çocuklarıma örnek olmak","Hep istedim ama devam edemedim","Hayatıma düzen getirmek"];
+const TIPS=["Namazı bir anına bağla: “eve girince”, “yemekten önce” gibi. Bağlanan davranış unutulmaz.","Tek bir vakti kaçırmak alışkanlığı bozmaz. Önemli olan ertesi gün devam etmek.","Vakit girdikten sonraki ilk 10 dakika, günün en kolay anıdır.","Yorgun günlerde sadece farzı kıl. Az ama devamlı olan, çok ama yarım kalandan iyidir.","Alışkanlık çoğu insanda iki ay civarında oturur. Acele etme, yoldasın.","Ezberin eksikse üzülme; her gün bir satır yeter.","Kendini dünkü hâlinle kıyasla, başkalarıyla değil."];
+const MILES=[["ilk","İlk namazını işaretledin"],["hafta","İlk 7 gün"],["tam","Tüm vakitlerini kıldığın ilk gün"],["ekle","İlk yeni vaktini ekledin"],["21","21 gün"],["bes","Beş vakitli ilk gün"],["66","66 gün tamam"]];
+/* ---------- namaz vakti hesabı (yerel, internet gerektirmez) ---------- */
+const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+function julian(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunPos(jd){const D=jd-2451545;const g=(357.529+0.98560028*D)%360,q=(280.459+0.98564736*D)%360;const L=(q+1.915*Math.sin(rad(g))+0.020*Math.sin(rad(2*g)))%360;const e=23.439-0.00000036*D;let RA=deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15;RA=((RA%24)+24)%24;const decl=deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L))));let eqt=((q/15-RA)%24+24)%24;if(eqt>12)eqt-=24;return{decl,eqt}}
+function prayerTimes(y,m,d,lat,lng,tz){
+  const jd=julian(y,m,d)-lng/(15*24);const {decl,eqt}=sunPos(jd+0.5);const dh=12+tz-lng/15-eqt;
+  const T=a=>{const c=(-Math.sin(rad(a))-Math.sin(rad(lat))*Math.sin(rad(decl)))/(Math.cos(rad(lat))*Math.cos(rad(decl)));return deg(Math.acos(Math.max(-1,Math.min(1,c))))/15};
+  const asrA=-deg(Math.atan(1/(1+Math.tan(rad(Math.abs(lat-decl))))));
+  const h={imsak:dh-T(18),gunes:dh-T(0.833)-7/60,ogle:dh+5/60,ikindi:dh+T(asrA)+4/60,aksam:dh+T(0.833)+7/60,yatsi:dh+T(17)+1/60};
+  for(const k in h)h[k]=Math.round(h[k]*60);return h;
+}
+const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+function left(m){m=Math.max(0,Math.ceil(m));const h=Math.floor(m/60),mm=m%60;return h?`${h} sa ${mm} dk`:`${mm} dk`}
+function tzNow(tz){const d=new Date(Date.now()+tz*3600e3);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),min:d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60}}
+const ymd=(y,m,d)=>`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+const parseYmd=s=>{const[a,b,c]=s.split("-").map(Number);return Date.UTC(a,b-1,c)};
+const addDays=(s,n)=>{const t=new Date(parseYmd(s)+n*864e5);return ymd(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate())};
+
+/* ---------- hareket animasyonu ---------- */
+const POSES={
+ tekbir:{t:0,a:25,f:172,th:0,sh:0,ft:90,hd:0,ey:.55},
+ kiyam:{t:0,a:-15,f:78,th:0,sh:0,ft:90,hd:8,ey:.55},
+ ruku:{t:88,a:-55,f:-55,th:0,sh:0,ft:90,hd:0,ey:.55},
+ kavme:{t:0,a:4,f:2,th:0,sh:0,ft:90,hd:0,ey:.55},
+ secde:{t:104,a:60,f:-80,th:5,sh:-90,ft:-100,hd:10,ey:.55},
+ celse:{t:2,a:12,f:85,th:72,sh:-90,ft:-90,hd:4,ey:.55},
+ oturus:{t:2,a:12,f:85,th:72,sh:-90,ft:-90,hd:4,ey:.55},
+ selam:{t:2,a:12,f:85,th:72,sh:-90,ft:-90,hd:4,ey:.05}
+};
+const POSES_F=Object.assign({},POSES,{
+ tekbir:{t:0,a:35,f:150,th:0,sh:0,ft:90,hd:0,ey:.55},
+ kiyam:{t:0,a:-15,f:128,th:0,sh:0,ft:90,hd:8,ey:.55},
+ ruku:{t:68,a:-30,f:-30,th:0,sh:0,ft:90,hd:0,ey:.55},
+ secde:{t:110,a:40,f:-70,th:12,sh:-90,ft:-100,hd:10,ey:.55}});
+function prayerSeq(n,farz){const q=[];
+ for(let r=1;r<=n;r++){
+  if(r===1){q.push({r,p:"tekbir",n:"Tekbir",s:"Niyet edip “Allahu ekber” de."});q.push({r,p:"kiyam",n:"Kıyam",s:"Sübhaneke, Eûzü-Besmele, Fatiha ve bir sure oku."})}
+  else q.push({r,p:"kiyam",n:"Kıyam",s:farz&&r>=3?"Besmele ve yalnız Fatiha oku.":"Besmele, Fatiha ve bir sure oku."});
+  q.push({r,p:"ruku",n:"Rükû",s:"3 kez “Sübhâne rabbiye’l-azîm”."});
+  q.push({r,p:"kavme",n:"Doğrulma",s:"“Semiallâhü limen hamideh”, sonra “Rabbenâ leke’l-hamd”."});
+  q.push({r,p:"secde",n:"Secde",s:"3 kez “Sübhâne rabbiye’l-a’lâ”."});
+  q.push({r,p:"celse",n:"Oturma",s:"“Allahu ekber” diyerek kısa bir an otur."});
+  q.push({r,p:"secde",n:"İkinci secde",s:"Yine 3 kez “Sübhâne rabbiye’l-a’lâ”."});
+  if(r===2&&n>2)q.push({r,p:"oturus",n:"İlk oturuş",s:"Yalnız Ettehiyyâtü oku, sonra kalk."});
+  if(r===n){q.push({r,p:"oturus",n:"Son oturuş",s:"Ettehiyyâtü, Salli-Bârik ve Rabbenâ dualarını oku."});q.push({r,p:"selam",n:"Selam",s:"Önce sağa, sonra sola “Esselâmü aleyküm ve rahmetullâh”."})}
+ }return q}
+const SEQ=[
+ {p:"tekbir",n:"Tekbir",s:"“Allahu ekber” diyerek eller kulak hizasına kaldırılır."},
+ {p:"kiyam",n:"Kıyam",s:"Eller bağlanır. Sübhaneke, Fatiha ve bir sure okunur."},
+ {p:"ruku",n:"Rükû",s:"Eller dizlere, sırt düz. 3 kez “Sübhâne rabbiye’l-azîm”."},
+ {p:"kavme",n:"Doğrulma",s:"“Semiallâhü limen hamideh” denir, ayakta “Rabbenâ leke’l-hamd”."},
+ {p:"secde",n:"Secde",s:"Alın, burun, eller, dizler ve ayak parmakları yerde. 3 kez “Sübhâne rabbiye’l-a’lâ”."},
+ {p:"celse",n:"İki secde arası",s:"“Allahu ekber” diyerek kısa bir süre oturulur."},
+ {p:"secde",n:"İkinci secde",s:"Tekrar secdeye gidilir, aynı tesbih okunur."},
+ {p:"oturus",n:"Oturuş",s:"İkinci rekâtın sonunda oturulur, Ettehiyyâtü okunur."},
+ {p:"selam",n:"Selam",s:"Son oturuşta önce sağa, sonra sola “Esselâmü aleyküm ve rahmetullâh”."}
+];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function solve(p){
+  const up=a=>[Math.sin(rad(a)),-Math.cos(rad(a))],dn=a=>[Math.sin(rad(a)),Math.cos(rad(a))],add=(P,v,l)=>[P[0]+v[0]*l,P[1]+v[1]*l];
+  const H=[0,0],S=add(H,up(p.t),34),hu=up(p.t+p.hd),N=add(S,hu,4),HC=add(S,hu,12),E=add(S,dn(p.a),17),W=add(E,dn(p.f),16),K=add(H,dn(p.th),22),A=add(K,dn(p.sh),21),T=add(A,dn(p.ft),7);
+  const front=[-hu[1],hu[0]],EY=[HC[0]+front[0]*p.ey*4.6,HC[1]+front[1]*p.ey*4.6-1];
+  const maxY=Math.max(HC[1]+8,W[1]+2.5,K[1]+2.5,A[1]+2.5,T[1]+2.5,H[1]+2.5),dy=39-maxY,sh=P=>[P[0],P[1]+dy];
+  return{H:sh(H),S:sh(S),N:sh(N),HC:sh(HC),E:sh(E),W:sh(W),K:sh(K),A:sh(A),T:sh(T),EY:sh(EY)};
+}
+const pts=a=>a.map(P=>P[0].toFixed(1)+" "+P[1].toFixed(1)).join(" L ");
+let FIGN=0;
+function figSVG(f){const id="hc"+(++FIGN),C=f?{top:"#9B7BEA",low:"#9B7BEA",scarf:"#6E56CF"}:{top:"#5B6CFF",low:"#2E3A63"};
+return `<svg class="stage" viewBox="-52 -68 132 116" aria-hidden="true" data-f="${f?1:0}">
+<defs><clipPath id="${id}"><circle class="hcc" r="8"/></clipPath></defs>
+<rect x="-38" y="38.5" width="108" height="5" rx="2.5" fill="#FF7A59" opacity=".3"/><rect x="-34" y="39.5" width="100" height="3" rx="1.5" fill="#FF7A59" opacity=".5"/>
+<text x="78" y="-58" text-anchor="end" font-size="7" fill="var(--muted)" font-family="Alegreya Sans, sans-serif">kıble →</text>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path class="ft" stroke="#2B2B2B" stroke-width="6"/>
+<path class="sh" stroke="${C.low}" stroke-width="${f?12:10}"/>
+<path class="th" stroke="${C.low}" stroke-width="${f?14:12}"/>
+<path class="bd" stroke="${C.top}" stroke-width="18"/>
+<path class="nk" stroke="${f?C.scarf:"#E0B48F"}" stroke-width="${f?13:6}"/>
+<path class="ua" stroke="${C.top}" stroke-width="8"/>
+<path class="fa" stroke="${C.top}" stroke-width="7"/>
+</g>
+<circle class="hn" r="3.4" fill="#E0B48F"/>
+${f?`<circle class="sc" r="10.2" fill="${C.scarf}"/><circle class="fc" r="6.3" fill="#E0B48F"/>`:`<circle class="hd" r="8" fill="#E0B48F"/><circle class="cap" r="5.6" fill="#F4F1EA" clip-path="url(#${id})"/>`}
+<circle class="ey" r="1.1" fill="#2B2B2B"/></svg>`}
+function draw(svg,p){const j=solve(p),f=svg.dataset.f==="1";
+  const P=(c,pts2)=>svg.querySelector(c).setAttribute("d","M "+pts(pts2));
+  const at=(c,x,y)=>{const e=svg.querySelector(c);if(!e)return;e.setAttribute("cx",x.toFixed(1));e.setAttribute("cy",y.toFixed(1))};
+  P(".ft",[j.A,j.T]);P(".sh",[j.K,j.A]);P(".th",[j.H,j.K]);
+  const hu=[j.HC[0]-j.S[0],j.HC[1]-j.S[1]],L=Math.hypot(hu[0],hu[1]),u=[hu[0]/L,hu[1]/L],fr=[-u[1],u[0]];
+  const S2=[j.S[0]-u[0]*3,j.S[1]-u[1]*3];
+  P(".bd",[j.H,S2]);P(".nk",[j.S,f?j.HC:j.N]);P(".ua",[S2,j.E]);P(".fa",[j.E,j.W]);at(".hn",j.W[0],j.W[1]);
+  if(f){at(".sc",j.HC[0]-u[0]*.5,j.HC[1]-u[1]*.5);at(".fc",j.HC[0]+fr[0]*2.6-u[0]*.6,j.HC[1]+fr[1]*2.6-u[1]*.6)}
+  else{at(".hd",j.HC[0],j.HC[1]);at(".hcc",j.HC[0],j.HC[1]);at(".cap",j.HC[0]+u[0]*6,j.HC[1]+u[1]*6)}
+  svg.querySelector(".ey").style.opacity=p.ey<-.3?0:1;const ef=p.ey;at(".ey",j.HC[0]+fr[0]*ef*(f?6.5:5.2)+u[0]*.6,j.HC[1]+fr[1]*ef*(f?6.5:5.2)+u[1]*.6);
+}
+const lerp=(a,b,k)=>{const o={};for(const x in a)o[x]=a[x]+(b[x]-a[x])*k;return o};
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function mountFig(el,auto,seq,fem){seq=seq||SEQ;const PZ=fem?POSES_F:POSES;
+  el.innerHTML=`<div class="fig">${figSVG(fem)}<p class="fn"></p><p class="fs"></p>
+<div class="dots">${seq.map(()=>"<i></i>").join("")}</div>
+<div class="ctl"><button class="pv" aria-label="Önceki hareket">‹</button><button class="pp"></button><button class="nx" aria-label="Sonraki hareket">›</button></div></div>`;
+  const svg=el.querySelector("svg"),fn=el.querySelector(".fn"),fs=el.querySelector(".fs"),pp=el.querySelector(".pp"),dots=[...el.querySelectorAll(".dots i")];
+  let i=0,cur={...PZ[seq[0].p]},playing=false,raf=0,timer=0;
+  const label=()=>{fn.textContent=seq[i].r?`${seq[i].r}. rekât · ${seq[i].n}`:`${i+1}. ${seq[i].n}`;fs.textContent=seq[i].s;dots.forEach((d,k)=>d.classList.toggle("on",k<=i));pp.textContent=playing?"Durdur":"Oynat"};
+  function go(n,cb){i=(n+seq.length)%seq.length;label();const from={...cur},to=PZ[seq[i].p],dur=reduce?0:900,t0=performance.now();cancelAnimationFrame(raf);
+    const step=t=>{if(!el.isConnected)return stop();const k=dur?Math.min(1,(t-t0)/dur):1;cur=lerp(from,to,ease(k));draw(svg,cur);if(k<1)raf=requestAnimationFrame(step);else if(cb)cb()};raf=requestAnimationFrame(step)}
+  function loop(){if(!playing)return;timer=setTimeout(()=>{if(!el.isConnected)return stop();go(i+1,loop)},1900)}
+  function play(){playing=true;label();go(i,loop)}
+  function stop(){playing=false;clearTimeout(timer);if(el.isConnected)label()}
+  pp.addEventListener("click",()=>playing?stop():play());
+  el.querySelector(".pv").addEventListener("click",()=>{stop();go(i-1)});
+  el.querySelector(".nx").addEventListener("click",()=>{stop();go(i+1)});
+  draw(svg,cur);label();if(auto&&!reduce)play();
+}
+
+
+/* ---------- namaz bölümleri ---------- */
+const PARTS={
+ sabah:[{n:"Sünnet",r:2,t:"sunnet",opt:true},{n:"Farz",r:2,t:"farz"}],
+ ogle:[{n:"İlk sünnet",r:4,t:"sunnet",opt:true},{n:"Farz",r:4,t:"farz"},{n:"Son sünnet",r:2,t:"sunnet",opt:true}],
+ ikindi:[{n:"Sünnet",r:4,t:"sunnetG",opt:true},{n:"Farz",r:4,t:"farz"}],
+ aksam:[{n:"Farz",r:3,t:"farz"},{n:"Sünnet",r:2,t:"sunnet",opt:true}],
+ yatsi:[{n:"İlk sünnet",r:4,t:"sunnetG",opt:true},{n:"Farz",r:4,t:"farz"},{n:"Son sünnet",r:2,t:"sunnet",opt:true},{n:"Vitir",r:3,t:"vitir"}]
+};
+const TES={ruku:{t:"Rükû tesbihi",o:"Sübhâne rabbiye’l-azîm (3 kez)"},kavme:{t:"Doğrulurken",o:"Semiallâhü limen hamideh. Ayakta: Rabbenâ leke’l-hamd."},secde:{t:"Secde tesbihi",o:"Sübhâne rabbiye’l-a’lâ (3 kez)"}};
+function stepsFor(p){const q=[],n=p.r,sure=r=>r%2?"ihlas":"kevser";
+ for(let r=1;r<=n;r++){
+  const fOnly=p.t==="farz"&&r>=3;
+  if(r===1){q.push({r,p:"tekbir",n:"Tekbir",s:"Ellerini kaldır ve “Allahu ekber” diyerek namaza başla.",rd:["tekbir"]});
+    q.push({r,p:"kiyam",n:"Kıyam",s:"Ellerini bağla. Sırayla Sübhaneke, Eûzü-Besmele, Fatiha ve kısa bir sure oku.",rd:["subhaneke","fatiha",sure(r)]})}
+  else if(r===3&&p.t==="sunnetG")q.push({r,p:"kiyam",n:"Kıyam",s:"Kalkınca Sübhaneke ile başla; sonra Eûzü-Besmele, Fatiha ve kısa bir sure oku.",rd:["subhaneke","fatiha",sure(r)]});
+  else q.push({r,p:"kiyam",n:"Kıyam",s:fOnly?"Besmele çek ve yalnız Fatiha oku.":"Besmele çek, Fatiha ve kısa bir sure oku.",rd:fOnly?["fatiha"]:["fatiha",sure(r)]});
+  if(p.t==="vitir"&&r===3)q.push({r,p:"tekbir",n:"Kunut tekbiri",s:"Sureden sonra ellerini kulak hizasına kaldırıp “Allahu ekber” de, tekrar bağla ve Kunut dualarını oku.",rd:["kunut1","kunut2"]});
+  q.push({r,p:"ruku",n:"Rükû",s:"“Allahu ekber” diyerek eğil, ellerini dizlerine koy, sırtın düz olsun.",rd:["@ruku"]});
+  q.push({r,p:"kavme",n:"Doğrulma",s:"Doğrulup bir an dik dur.",rd:["@kavme"]});
+  q.push({r,p:"secde",n:"Secde",s:"“Allahu ekber” diyerek secdeye var: alın, burun, eller, dizler ve ayak parmakları yerde.",rd:["@secde"]});
+  q.push({r,p:"celse",n:"Oturma",s:"“Allahu ekber” diyerek doğrulup kısa bir an otur.",rd:[]});
+  q.push({r,p:"secde",n:"İkinci secde",s:"Tekrar secdeye var, aynı tesbihi oku.",rd:["@secde"]});
+  if(r===2&&n>2)q.push({r,p:"oturus",n:"İlk oturuş",s:p.t==="sunnetG"?"Otur; Ettehiyyâtü, Salli ve Bârik’i oku, sonra kalk.":"Otur, yalnız Ettehiyyâtü’yü oku, sonra “Allahu ekber” diyerek kalk.",rd:p.t==="sunnetG"?["ettehiyyatu","salli"]:["ettehiyyatu"]});
+  if(r===n){q.push({r,p:"oturus",n:"Son oturuş",s:"Otur; Ettehiyyâtü, Salli-Bârik ve Rabbenâ dualarını oku.",rd:["ettehiyyatu","salli","rabbena"]});
+    q.push({r,p:"selam",n:"Selam",s:"Önce sağa, sonra sola başını çevirip “Esselâmü aleyküm ve rahmetullâh” de. Bu bölüm bitti.",rd:[]})}
+ }return q}
+
+/* ---------- gerçekçi akış: tek ekranda oynatıcı ---------- */
+POSES.diz={t:0,a:2,f:2,th:0,sh:-90,ft:-90,hd:4,ey:.55};
+POSES.selamR={...POSES.oturus,ey:.05,hd:4};POSES.selamL={...POSES.oturus,ey:-1,hd:4};
+POSES_F.diz={...POSES.diz};POSES_F.selamR={...POSES.selamR};POSES_F.selamL={...POSES.selamL};
+const LOW=new Set(["secde","celse","oturus","selam","diz","selamR","selamL"]);
+const HOLD={tekbir:1800,kiyam:3800,ruku:2600,kavme:1600,secde:2600,celse:1300,oturus:3600,selam:1200,niyet:3000};
+function buildKeys(steps){const keys=[];let prev="kavme";
+  steps.forEach((st,i)=>{const tgt=st.p==="selam"?"selamR":st.p,segs=[];
+    if(!LOW.has(prev)&&LOW.has(tgt)&&tgt!=="diz")segs.push("diz");
+    if(LOW.has(prev)&&!LOW.has(tgt))segs.push("diz");
+    segs.push(tgt);if(st.p==="selam")segs.push("selamL");
+    let hold=HOLD[st.n==="Niyet"?"niyet":st.p]||2000;if(st.p==="kiyam"&&st.rd&&st.rd.length>2)hold=5200;
+    keys.push({i,segs,hold});prev=segs[segs.length-1]});return keys}
+function mountPlayer(el,steps,f,onStep){
+  const PZ=f?POSES_F:POSES,keys=buildKeys(steps);
+  el.innerHTML=`<div class="player">${figSVG(f)}<div class="pbar">${steps.map(()=>"<i></i>").join("")}</div>
+<p class="prk"></p><h2 class="pn"></h2><p class="ps"></p>
+<div class="pctl"><button class="pv" aria-label="Önceki">‹</button><button class="pp"></button><button class="nx" aria-label="Sonraki">›</button></div><div class="prd"></div></div>`;
+  const svg=el.querySelector("svg"),bars=[...el.querySelectorAll(".pbar i")],pp=el.querySelector(".pp");
+  let cur={...PZ.kavme},i=0,play=!reduce,raf=0,tm=0,token=0;
+  const ui=()=>{const st=steps[i];el.querySelector(".prk").textContent=st.r?`${st.r}. rekât`:"";el.querySelector(".pn").textContent=st.n;el.querySelector(".ps").textContent=st.s;
+    el.querySelector(".prd").innerHTML=readsHTML(st.rd);bars.forEach((b,k)=>b.className=k<i?"d":k===i?"c":"");pp.textContent=play?"❚❚ Durdur":"▶ Oynat";if(onStep)onStep(i)};
+  const tween=(to,dur,cb)=>{const from={...cur},t0=performance.now();cancelAnimationFrame(raf);
+    const s=t=>{if(!el.isConnected)return;const k=dur?Math.min(1,(t-t0)/dur):1;cur=lerp(from,PZ[to],ease(k));draw(svg,cur);if(k<1)raf=requestAnimationFrame(s);else cb&&cb()};raf=requestAnimationFrame(s)};
+  function goStep(n,auto){i=Math.max(0,Math.min(steps.length-1,n));ui();const my=++token;clearTimeout(tm);const segs=keys[i].segs.slice();
+    const run=()=>{if(my!==token||!el.isConnected)return;const nx=segs.shift();if(nx){tween(nx,reduce?0:850,()=>{if(segs.length)tm=setTimeout(run,nx==="selamR"?900:150);else run()})}
+      else if(play&&auto!==false){tm=setTimeout(()=>{if(my!==token)return;if(i<steps.length-1)goStep(i+1);else{play=false;ui()}},keys[i].hold)}};run()}
+  pp.addEventListener("click",()=>{play=!play;if(play&&i===steps.length-1)goStep(0);else if(play)goStep(i);else{token++;clearTimeout(tm);ui()}});
+  el.querySelector(".pv").addEventListener("click",()=>{play=false;goStep(i-1,false)});
+  el.querySelector(".nx").addEventListener("click",()=>{play=false;goStep(i+1,false)});
+  draw(svg,cur);goStep(0);
+  return{stop(){token++;clearTimeout(tm)}}
+}
+function readsHTML(rd){if(!rd||!rd.length)return"";return `<div class="readbox"><p class="lbl">OKUNACAK</p>${rd.map((k,i)=>{const e=k[0]==="@"?TES[k.slice(1)]:EZBER[k];return `<div class="r"><b>${rd.length>1?(i+1)+". ":""}${e.t}</b><p>${e.o}</p></div>`}).join("")}</div>`}
+/* ===== durum ===== */
+const KEY="sebat-v10",LEN=66;
+const fresh0=()=>({paid:CONFIG.FREE_MODE,ob:1,started:false,name:"",gender:"",level:"",city:null,start:null,habits:[],plans:{},log:{},pauses:[],pauseFrom:null,lessons:{},lessonDay:{},mode:null,know:null,checks:[],barriers:[],why:"",prays:[],miss:{},miles:{},memo:{},notif:{on:true,before:15},buddy:"",zikr:0,lastCheck:null,tab:"bugun",lockOff:false,z:1,pick:[]});
+let S=(()=>{try{const r=localStorage.getItem(KEY);if(r)return Object.assign(fresh0(),JSON.parse(r))}catch(e){}return fresh0()})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=document.getElementById("app"),tabs=document.getElementById("tabs");
+const now=()=>tzNow(S.city?S.city.tz:3);
+const today=()=>{const n=now();return ymd(n.y,n.m,n.d)};
+const diff=(a,b)=>Math.round((parseYmd(b)-parseYmd(a))/864e5);
+const VN=Object.fromEntries(VK.map(v=>[v.k,v]));
+const fem=()=>S.gender==="k";
+const habitOn=(k,d)=>S.habits.some(h=>h.k===k&&parseYmd(h.from)<=parseYmd(d));
+const habitKeys=d=>PRAY.map(v=>v.k).filter(k=>habitOn(k,d));
+const paused=d=>S.pauses.some(([a,b])=>parseYmd(d)>=parseYmd(a)&&parseYmd(d)<=parseYmd(b))||(S.pauseFrom&&parseYmd(d)>=parseYmd(S.pauseFrom));
+const lg=d=>S.log[d]||(S.log[d]={});
+const dayNo=()=>diff(S.start,today())+1;
+function timesFor(d){const[a,b,c]=d.split("-").map(Number);return prayerTimes(a,b,c,S.city.lat,S.city.lng,S.city.tz)}
+function win(){const T=timesFor(today()),Tn=timesFor(addDays(today(),1));return{sabah:[T.imsak,T.gunes],ogle:[T.ogle,T.ikindi],ikindi:[T.ikindi,T.aksam],aksam:[T.aksam,T.yatsi],yatsi:[T.yatsi,1440+Tn.imsak],T}}
+const stat=(k,W,m)=>m<W[k][0]?"wait":m<W[k][1]?"cur":"past";
+const planTxt=k=>S.plans[k]?S.plans[k].charAt(0).toLowerCase()+S.plans[k].slice(1):"";
+let toastMsg="";
+function toast(t){toastMsg=t;showToast()}
+function showToast(){if(!toastMsg)return;document.querySelector(".toast")?.remove();const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=toastMsg;document.body.appendChild(d);toastMsg="";setTimeout(()=>d.remove(),2600)}
+function vIcon(k,cc){const c=cc||(VCOL[k]||VCOL.bos).c;
+  if(k==="yatsi")return `<svg viewBox="0 0 40 40"><path d="M26 7a13 13 0 1 0 7 22A11 11 0 0 1 26 7z" fill="${c}"/><circle cx="31" cy="11" r="2" fill="${c}"/></svg>`;
+  if(k==="aksam")return `<svg viewBox="0 0 40 40"><path d="M8 27a12 12 0 0 1 24 0z" fill="${c}"/><path d="M4 31h32" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
+  if(k==="sabah")return `<svg viewBox="0 0 40 40"><path d="M10 28a10 10 0 0 1 20 0z" fill="${c}"/><path d="M20 8v5M8 16l3 3M32 16l-3 3M4 32h32" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
+  if(k==="ikindi")return `<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="9" fill="${c}"/><path d="M20 6v4M6 22h4M30 22h4M10 12l3 3M30 12l-3 3" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="${c}"/><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M32 8l-3.5 3.5M11.5 28.5L8 32" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`}
+const GEAR='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+/* kaza: alışkanlık vakitlerinden kaçırılanlar */
+function beforeStart(d,k,W){return d===S.start&&S.startMin!=null&&W[k][1]<=S.startMin}
+function kazaList(){const t=today(),W=win(),m=now().min,out=[];if(!S.start)return out;
+  for(let i=0;i<=diff(S.start,t);i++){const d=addDays(S.start,i);if(paused(d))continue;
+    for(const k of habitKeys(d)){if(lg(d)[k])continue;
+      if(d===t){if(stat(k,W,m)==="past"&&!beforeStart(d,k,W))out.push([d,k])}
+      else if(!(diff(d,t)===1&&k==="yatsi"&&m<W.T.imsak)&&!(d===S.start&&S.startMin!=null&&timesFor(d)[VN[k].t]<S.startMin-0&&k!=="yatsi"&&false))out.push([d,k])}}return out}
+function markVakit(d,k,how){const was=lg(d)[k];lg(d)[k]=how;save();
+  const hk=habitKeys(d),all=hk.length&&hk.every(x=>lg(d)[x]);
+  toast(was?"Güncellendi.":all?`${VN[k].n} kaydedildi. Bugünkü vakitlerin tamam! 🌙`:`${VN[k].n} kaydedildi. Allah kabul etsin.`)}
+
+/* ===== katmanlar ===== */
+let OV=false;
+function openOv(title,body,foot,mount){closeSheet();document.querySelector(".ov")?.remove();const o=document.createElement("div");o.className="ov";o.setAttribute("role","dialog");o.setAttribute("aria-label",title);
+  o.innerHTML=`<div class="ov-h"><button class="x" aria-label="Kapat">✕</button><b>${title}</b><span style="width:42px"></span></div><div class="ov-b">${body}</div>${foot?`<div class="ov-f">${foot}</div>`:""}`;
+  document.body.appendChild(o);OV=true;tabs.hidden=true;o.querySelector(".x").addEventListener("click",closeOv);if(mount)mount(o)}
+function closeOv(){document.querySelector(".ov")?.remove();OV=false;render()}
+function openSheet(html,mount){closeSheet();const bg=document.createElement("div");bg.className="sheetbg";bg.innerHTML=`<div class="sheet" role="dialog">${html}</div>`;document.body.appendChild(bg);
+  bg.addEventListener("click",e=>{if(e.target===bg)closeSheet()});if(mount)mount(bg)}
+function closeSheet(){document.querySelector(".sheetbg")?.remove()}
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.querySelector(".sheetbg"))closeSheet();else if(OV)closeOv()});
+
+/* ===== oynatıcı katmanı ===== */
+function watch(k,opts={}){
+  const parts=PARTS[k],f=fem();let pi=parts.findIndex(p=>!p.opt);
+  const foot=opts.foot||`<button class="btn ghost" id="oc">Kapat</button>`;
+  openOv(`${VN[k].n} namazı`,`<div class="chips" style="margin-bottom:10px">${parts.map((p,j)=>`<button class="chip" data-pt="${j}" aria-pressed="${j===pi}">${p.r} rekât ${p.n.toLowerCase()}${p.opt?" · isteğe bağlı":""}</button>`).join("")}</div><div id="pl"></div>
+<details class="card" style="margin-top:14px"><summary style="font-weight:800;cursor:pointer">Abdest nasıl alınır?</summary><ol style="padding-left:20px;margin:10px 0 0">${LESSONS.abdest.s.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join("")}</ol></details>`,foot,o=>{
+    const start=()=>{const p=parts[pi],nt=p.t==="vitir"?"vitir namazını":`bugünkü ${VN[k].n.toLowerCase()} namazının ${p.t==="farz"?"farzını":"sünnetini"}`;
+      mountPlayer(o.querySelector("#pl"),[{r:0,p:"kavme",n:"Niyet",s:`Kıbleye dön, içinden niyet et: “Niyet ettim Allah rızası için ${nt} kılmaya.”`,rd:[]},...stepsFor(p)],f)};
+    start();
+    o.querySelectorAll("[data-pt]").forEach(b=>b.addEventListener("click",()=>{pi=+b.dataset.pt;o.querySelectorAll("[data-pt]").forEach(x=>x.setAttribute("aria-pressed",x===b));start()}));
+    o.querySelector("#oc")?.addEventListener("click",closeOv);if(opts.mount)opts.mount(o)});
+}
+
+/* ===== vakit kartı (alttan açılan) ===== */
+function vakitSheet(k,d){
+  d=d||today();const W=win(),m=now().min,isT=d===today(),s=isT?stat(k,W,m):"past",val=lg(d)[k],v=VN[k],p=paused(d);
+  let main,note="";
+  if(p){main=`<button class="btn" disabled>Özel gün</button>`;note="Özel gün modu açık; kaza sayılmaz."}
+  else if(val){main=`<button class="btn line" id="un">İşareti kaldır</button>`;note=val==="v"?"Vaktinde kıldın. Allah kabul etsin.":"Kaza olarak kıldın."}
+  else if(s==="wait"&&!S.lockOff){main=`<button class="btn" disabled>Kıldım</button>`;note=`Vakti ${hm(W[k][0])}’de girer. Kıldıktan sonra işaretle.`}
+  else{main=`<button class="btn" id="mk">✓ ${s==="past"?"Kaza olarak kıldım":"Kıldım"}</button>`;note=s==="cur"?`Vaktin çıkmasına ${left(W[k][1]-m)}.`:"Vakti geçti, kaza olarak kaydedilir."}
+  openSheet(`<div class="hd">${vIcon(k)}<div><b>${v.n}</b><span class="small">${hm(W.T[v.t])} · ${PARTS[k].filter(x=>!x.opt).map(x=>x.r+" rekât "+x.n.toLowerCase()).join(" + ")}</span></div></div>
+<p class="small">${note}${S.plans[k]&&!val?` Planın: ${planTxt(k)}.`:""}</p>${main}<button class="btn ghost" id="hw">▶ Nasıl kılınır, izle</button><button class="link" id="cl">Kapat</button>`,bg=>{
+    bg.querySelector("#mk")?.addEventListener("click",()=>{markVakit(d,k,s==="past"?"k":"v");closeSheet();render()});
+    bg.querySelector("#un")?.addEventListener("click",()=>{delete lg(d)[k];save();closeSheet();render()});
+    bg.querySelector("#hw").addEventListener("click",()=>watch(k));
+    bg.querySelector("#cl").addEventListener("click",closeSheet)});
+}
+
+/* ===== yardımcılar ===== */
+const ALL=[...LEARN,...MORE];
+const learning=()=>S.mode==="learn";
+const lessonsDone=()=>LEARN.filter((_,i)=>S.lessons[i]).length;
+function nextLesson(){const list=learning()?LEARN.map((x,i)=>[x,i]):MORE.map((x,i)=>[x,i+LEARN.length]);return list.find(([,i])=>!S.lessons[i])||null}
+const lessonToday=()=>!!S.lessonDay[today()];
+function markTap(k,d){d=d||today();const W=win(),m=now().min,s=d===today()?stat(k,W,m):"past";
+  if(lg(d)[k]){if(confirm(`${VN[k].n} işaretini kaldırmak istiyor musun?`)){delete lg(d)[k];save();render()}return}
+  if(paused(d))return toast("Özel gün modu açık.");
+  if(s==="wait"&&!S.lockOff)return toast(`${VN[k].n} vakti ${hm(W[k][0])}’de girer. Kıldıktan sonra işaretle.`);
+  markVakit(d,k,s==="past"?"k":"v");render()}
+
+/* ===== ders ekranı ===== */
+function openLesson(i){const[tp,key,title]=ALL[i];let body="",mount=null;
+  const tag=`<p class="small">${i<LEARN.length?`Ders ${i+1} / ${LEARN.length}`:"Devam dersi"}</p><h1 style="margin:6px 0 12px">${title}</h1>`;
+  if(tp==="e"){const e=EZBER[key];body=tag+readsHTML([key])+`<div class="card" style="margin-top:6px"><p class="small" style="font-weight:800;margin-bottom:4px">Anlamı</p><p>${e.a}</p></div><p style="margin-top:14px;font-weight:700">Bugün üç kez yüksek sesle oku.</p>`}
+  else if(tp==="l"){const l=LESSONS[key];body=tag+(l.w?`<p style="font-size:18px;margin-bottom:12px">${l.w}</p>`:"")+`<ol style="padding-left:22px;font-size:18px">${l.s.map(x=>`<li style="margin-bottom:10px">${x}</li>`).join("")}</ol>`}
+  else if(tp==="p"){body=tag+`<p style="margin-bottom:10px">${key==="deneme"?"Figürle birlikte, adım adım kendin de dene. İstediğin yerde durdur.":"Hareketleri bir kez baştan sona izle."}</p><div id="pl"></div>`;mount=o=>mountPlayer(o.querySelector("#pl"),stepsFor({n:"Farz",r:2,t:"farz"}),fem())}
+  else if(tp==="t")body=tag+`<div class="card">${[["sabah","2 sünnet + 2 farz"],["ogle","4 sünnet + 4 farz + 2 sünnet"],["ikindi","4 sünnet + 4 farz"],["aksam","3 farz + 2 sünnet"],["yatsi","4 sünnet + 4 farz + 2 sünnet + 3 vitir"]].map(([k,t])=>`<div class="row2"><span style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;display:inline-block">${vIcon(k)}</span><b>${VN[k].n}</b></span><span class="small">${t}</span></div>`).join("")}</div><p style="margin-top:12px">Yeni başlarken farzlara odaklan; sünnetleri zamanla eklersin.</p>`;
+  else if(tp==="r")body=tag+readsHTML(["subhaneke","fatiha","ihlas","ettehiyyatu","salli","rabbena"]);
+  const done=S.lessons[i];
+  openOv("Ders",body,`<button class="btn" id="dn">${done?"Kapat":"Tamamladım ✓"}</button>`,o=>{if(mount)mount(o);
+    o.querySelector("#dn").addEventListener("click",()=>{if(!done){S.lessons[i]=true;S.lessonDay[today()]=true;save()}
+      closeOv();if(!done&&learning()&&lessonsDone()===LEARN.length)readyScreen();else if(!done)toast("Harika! Yarın sıradaki ders açılacak.")})});
+}
+
+/* ===== öğrenmeden alışkanlığa geçiş ===== */
+function readyScreen(){let sel=["aksam"];
+  const body=()=>`<div style="text-align:center;font-size:56px;margin:10px 0">🎉</div><h1 style="text-align:center">Artık kılmaya hazırsın!</h1><p style="text-align:center;font-size:18px;margin:10px 0 18px">Temel duaları ve hareketleri öğrendin. Şimdi bir vakitle başlıyoruz; oturunca sıradakini ben önereceğim.</p>
+<p style="font-weight:800;margin-bottom:8px">Hangi vakitle başlayalım?</p><div style="display:grid;gap:8px">${PRAY.map(v=>`<button class="opt" data-k="${v.k}" aria-pressed="${sel.includes(v.k)}">${vIcon(v.k)}<span>${v.n}${v.k==="aksam"?'<span class="s">Önerimiz: kısa ve günün sonunda</span>':""}</span></button>`).join("")}</div>`;
+  openOv("Yeni aşama",body(),`<button class="btn" id="go">Başlayalım</button>`,o=>{
+    const bind=()=>o.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{sel=[b.dataset.k];o.querySelector(".ov-b").innerHTML=body();bind()}));bind();
+    o.querySelector("#go").addEventListener("click",()=>{S.mode="habit";S.habits=sel.map(k=>({k,from:today()}));S.lastCheck=today();save();toast(`${VN[sel[0]].n} artık senin vaktin.`);closeOv()})});
+}
+
+/* ===== satış ===== */
+function renderLanding(){
+  app.innerHTML=`<section class="land"><p class="brand">Sebat</p><h1>66 günde namaza başla, alışkanlık hâline getir.</h1>
+<p class="lead">Bilmiyorsan öğrenerek, biliyorsan alışkanlık kurarak. Sana göre ilerleyen bir yol.</p><div id="hero"></div>
+<ul class="feat"><li>Namazı bilmeyene günde 5 dakikalık dersler</li><li>Bilene tek dokunuşla vakit takibi</li><li>Şehrine göre namaz vakitleri</li><li>Her namazı hareket hareket izle</li><li>Seri baskısı yok, kaza ile tamamla</li></ul>
+<p class="price">${CONFIG.PRICE} <small>tek seferlik</small></p><button class="btn" id="buy" style="margin-top:12px">Satın al</button><button class="link" id="has">Erişim kodum var</button>
+<div id="box" hidden><input class="inp" id="cd" placeholder="Erişim kodu" autocomplete="one-time-code"><p class="err" id="er"></p><button class="btn" id="use">Uygulamayı aç</button><p class="small" style="margin-top:8px">Demo: herhangi bir kod çalışır.</p></div></section>`;
+  mountPlayer(document.getElementById("hero"),stepsFor({n:"Farz",r:2,t:"farz"}),false);
+  const show=()=>{document.getElementById("box").hidden=false;document.getElementById("cd").focus()};
+  document.getElementById("buy").addEventListener("click",()=>CONFIG.SHOP_URL!=="#"?location.href=CONFIG.SHOP_URL:show());
+  document.getElementById("has").addEventListener("click",show);
+  document.getElementById("use").addEventListener("click",()=>{if(!document.getElementById("cd").value.trim()){document.getElementById("er").textContent="Kodu yaz.";return}S.paid=true;save();render();scrollTo(0,0)});
+}
+
+/* ===== genel ===== */
+function milestone(id){if(S.miles[id])return;S.miles[id]=today();save();const m=MILES.find(x=>x[0]===id);if(m)setTimeout(()=>toast(`🏅 ${m[1]}!`),900)}
+function checkMiles(){const t=today(),days=Object.keys(S.log).filter(d=>Object.keys(S.log[d]).length).length;
+  if(days>=1)milestone("ilk");if(days>=7)milestone("hafta");if(days>=21)milestone("21");if(dayNo()>=66)milestone("66");
+  const hk=habitKeys(t);if(hk.length&&hk.every(k=>lg(t)[k]))milestone("tam");if(PRAY.every(v=>lg(t)[v.k]))milestone("bes")}
+const _mv=markVakit;markVakit=function(d,k,how){_mv(d,k,how);checkMiles()};
+const fmtCount=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%60;return h?`${h} sa ${mm} dk`:`${mm} dk`};
+function render(){
+  document.documentElement.style.setProperty("--z",S.z||1);
+  if(OV)return;
+  if(!S.paid){tabs.hidden=true;return renderLanding()}
+  if(!S.started){tabs.hidden=true;return renderOnboard()}
+  tabs.hidden=false;tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
+  ({bugun:renderToday,yol:renderPath,ogren:renderLearn,profil:renderProfile}[S.tab]||renderToday)();
+}
+
+/* ===== kurulum: teşhis + kişisel plan ===== */
+function renderOnboard(){
+  const N=8,dots=`<div class="dots">${Array.from({length:N},(_,i)=>`<i class="${S.ob>i?"on":""}"></i>`).join("")}</div>`,back=S.ob>1&&S.ob<8?'<button class="link" id="bk">‹ Geri</button>':"";
+  const nx=()=>{S.ob++;save();render();scrollTo(0,0)};let h="";
+  if(S.ob===1)h=`<h1>Hoş geldin 🌱</h1><p class="lead">Birkaç soruyla seni tanıyıp sana özel 66 günlük bir plan hazırlayacağım.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name"><p class="err" id="er"></p><button class="btn" id="go">Başlayalım</button>`;
+  if(S.ob===2)h=`<h1>Kadın mısın, erkek mi?</h1><p class="lead">Kılınışı sana doğru göstermek için.</p><button class="opt" data-g="k">👩 Kadın</button><button class="opt" data-g="e">👨 Erkek</button>${back}`;
+  if(S.ob===3)h=`<h1>Hangi şehirdesin?</h1><p class="lead">Namaz vakitleri ve kıble için.</p><select class="inp" id="ct"><option value="">Şehrini seç</option>${CITIES.map(c=>`<option>${c[0]}</option>`).join("")}</select><button class="opt" id="geo">📍 Konumumu kullan</button><p class="err" id="er"></p>${back}`;
+  if(S.ob===4)h=`<h1>Namaz kılmayı biliyor musun?</h1><button class="opt" data-kn="evet">✅<span>Biliyorum<span class="s">Kılmayı biliyorum, düzenli kılmak istiyorum</span></span></button><button class="opt" data-kn="biraz">🤏<span>Biraz biliyorum<span class="s">Eksiklerim var</span></span></button><button class="opt" data-kn="hayir">🌱<span>Bilmiyorum<span class="s">Sıfırdan öğrenmek istiyorum</span></span></button>${back}`;
+  if(S.ob===5)h=`<h1>Şu an hangi vakitleri kılıyorsun?</h1><p class="lead">Hiçbiri de olabilir, sorun değil.</p><div style="display:grid;gap:8px">${PRAY.map(v=>`<button class="opt" data-pr="${v.k}" aria-pressed="${S.prays.includes(v.k)}">${vIcon(v.k)}<span>${v.n}</span></button>`).join("")}</div><button class="btn" id="go">${S.prays.length?"Devam":"Hiçbirini kılmıyorum"}</button>${back}`;
+  if(S.ob===6)h=`<h1>Seni en çok ne zorluyor?</h1><p class="lead">Birden fazla seçebilirsin. Planını buna göre kuracağım.</p><div style="display:grid;gap:8px">${BARRIERS.map(b=>`<button class="opt" data-br="${b[0]}" aria-pressed="${S.barriers.includes(b[0])}"><span style="font-size:24px">${b[2]}</span><span>${b[1]}</span></button>`).join("")}</div><button class="btn" id="go" ${S.barriers.length?"":"disabled"}>Devam</button>${back}`;
+  if(S.ob===7)h=`<h1>Neden başlamak istiyorsun?</h1><p class="lead">Zor günlerde bunu sana hatırlatacağım.</p><div class="chips">${WHYS2.map(w=>`<button class="chip" data-wy="${esc(w)}" aria-pressed="${S.why===w}">${w}</button>`).join("")}</div><textarea class="inp" id="why" style="min-height:90px;margin-top:6px" placeholder="Ya da kendi cümlenle yaz">${WHYS2.includes(S.why)?"":esc(S.why)}</textarea><button class="btn" id="go">Planımı hazırla</button>${back}`;
+  if(S.ob===8)return renderPlanReveal();
+  app.innerHTML=`<section class="ob">${dots}${h}</section>`;
+  document.getElementById("bk")?.addEventListener("click",()=>{S.ob--;save();render()});
+  if(S.ob===1)document.getElementById("go").addEventListener("click",()=>{const n=document.getElementById("nm").value.trim();if(!n)return document.getElementById("er").textContent="Adını yaz.";S.name=n;nx()});
+  app.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{S.gender=b.dataset.g;nx()}));
+  if(S.ob===3){document.getElementById("ct").addEventListener("change",e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(c){S.city={name:c[0],lat:c[1],lng:c[2],tz:3};nx()}});
+    document.getElementById("geo").addEventListener("click",()=>{const er=document.getElementById("er");if(!navigator.geolocation)return er.textContent="Listeden seç.";er.textContent="Konum alınıyor…";
+      navigator.geolocation.getCurrentPosition(p=>{S.city={name:"Konumun",lat:p.coords.latitude,lng:p.coords.longitude,tz:-new Date().getTimezoneOffset()/60};nx()},()=>er.textContent="Konum izni yok, listeden seç.",{timeout:8000})})}
+  app.querySelectorAll("[data-kn]").forEach(b=>b.addEventListener("click",()=>{S.know=b.dataset.kn;if(S.know!=="evet")S.prays=[];S.ob=S.know==="evet"?5:6;save();render();scrollTo(0,0)}));
+  app.querySelectorAll("[data-pr]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.pr;S.prays=S.prays.includes(k)?S.prays.filter(x=>x!==k):[...S.prays,k];save();render()}));
+  if(S.ob===5)document.getElementById("go").addEventListener("click",nx);
+  app.querySelectorAll("[data-br]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.br;S.barriers=S.barriers.includes(k)?S.barriers.filter(x=>x!==k):[...S.barriers,k];save();render()}));
+  if(S.ob===6)document.getElementById("go").addEventListener("click",nx);
+  app.querySelectorAll("[data-wy]").forEach(b=>b.addEventListener("click",()=>{S.why=b.dataset.wy;save();render()}));
+  if(S.ob===7)document.getElementById("go").addEventListener("click",()=>{const w=document.getElementById("why").value.trim();if(w)S.why=w;if(!S.why)S.why=WHYS2[0];nx()});
+}
+function planFor(){const learn=S.know!=="evet";const start=learn?[]:(S.prays.length?S.prays:["aksam"]);return{learn,start}}
+function renderPlanReveal(){
+  if(!S._rev){app.innerHTML=`<div class="loader"><div class="sp"></div><h2>Planın hazırlanıyor…</h2><p class="small">Cevaplarına göre yolunu kişiselleştiriyorum.</p></div>`;setTimeout(()=>{S._rev=1;render()},reduce?100:1800);return}
+  const p=planFor(),bs=S.barriers.length?S.barriers:["motiv"];
+  app.innerHTML=`<section style="padding-top:8px"><div class="planhero"><p class="small" style="font-weight:800">${esc(S.name)}, senin planın</p><h1>${p.learn?"Önce öğren, sonra alışkanlık kur":p.start.length===5?"Beş vakti kalıcı hâle getir":"Küçük başla, sağlam ilerle"}</h1><p style="margin-top:6px">${p.learn?"İlk 14 gün günde 5 dakikalık derslerle namazı öğreneceksin. Sonra ilk vaktinle başlayacağız.":`${p.start.map(k=>VN[k].n).join(", ")} ile başlıyorsun. Hazır oldukça yeni vakitleri ben önereceğim.`}</p></div>
+<div class="card"><p style="font-weight:900;margin-bottom:4px">Engellerine karşı</p>${bs.map(b=>{const x=BARRIERS.find(y=>y[0]===b);return `<div class="pitem"><span class="e">${x[2]}</span><span><b>${x[1]}</b><span>${STRAT[b]}</span></span></div>`}).join("")}</div>
+<div class="card" style="margin-top:12px"><p style="font-weight:900;margin-bottom:10px">66 günlük yolun</p><div class="phases">${PHASE4.map((x,i)=>`<div class="ph ${i===0?"now":""}"><span class="dot">${i+1}</span><span><b>${x.n} · gün ${x.f}–${x.t}</b><span>${x.d}</span></span></div>`).join("")}</div></div>
+<div class="card" style="margin-top:12px"><p style="font-weight:900">Neden başladın</p><p style="font-size:18px;margin-top:4px">“${esc(S.why)}”</p></div>
+<button class="btn" id="go" style="margin:18px 0 30px">Planımı başlat</button></section>`;
+  document.getElementById("go").addEventListener("click",()=>{const t=today();delete S._rev;S.start=t;S.startMin=now().min;S.mode=p.learn?"learn":"habit";S.lastCheck=t;S.habits=p.learn?[]:p.start.map(k=>({k,from:t}));S.started=true;S.tab="bugun";save();render();scrollTo(0,0)});
+}
+/* ===== araçlar ===== */
+function qibla(){const r=x=>x*Math.PI/180,d=x=>x*180/Math.PI,f1=r(S.city.lat),f2=r(21.4225),dl=r(39.8262-S.city.lng);let b=d(Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl)));return(b+360)%360}
+const dirName=b=>["kuzey","kuzeydoğu","doğu","güneydoğu","güney","güneybatı","batı","kuzeybatı"][Math.round(b/45)%8];
+function openQibla(){const q=qibla();
+  openOv("Kıble",`<p class="small" style="text-align:center">${esc(S.city.name)}</p><svg class="compass" viewBox="-110 -110 220 220" aria-label="Kıble pusulası"><g id="rose"><circle r="100" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>${Array.from({length:36},(_,i)=>`<line x1="0" y1="-100" x2="0" y2="${i%9?-92:-84}" stroke="var(--muted)" stroke-width="${i%9?1:2}" transform="rotate(${i*10})"/>`).join("")}<text y="-66" text-anchor="middle" font-weight="900" font-size="16" fill="var(--warn)">K</text><text x="70" y="6" text-anchor="middle" font-weight="800" font-size="13" fill="var(--muted)">D</text><text y="78" text-anchor="middle" font-weight="800" font-size="13" fill="var(--muted)">G</text><text x="-70" y="6" text-anchor="middle" font-weight="800" font-size="13" fill="var(--muted)">B</text>
+<g transform="rotate(${q.toFixed(1)})"><path d="M0 -80 L12 -10 L0 -18 L-12 -10Z" fill="var(--pri)"/><rect x="-9" y="-98" width="18" height="18" rx="3" fill="var(--ink)"/></g></g><circle r="6" fill="var(--pri)"/></svg>
+<h2 style="text-align:center">${Math.round(q)}° · ${dirName(q)}</h2><p class="small" style="text-align:center;margin-top:6px" id="qh">Telefonu düz tut. Pusula desteklenmiyorsa kuzeyi bulup ${Math.round(q)}° dön.</p>`,`<button class="btn" id="qs">Pusulayı başlat</button><button class="link" id="qc">Kapat</button>`,o=>{
+    o.querySelector("#qc").addEventListener("click",closeOv);
+    o.querySelector("#qs").addEventListener("click",async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")throw 0}
+      const on=e=>{const hd=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(hd==null)return;const rose=o.querySelector("#rose");if(!rose)return removeEventListener("deviceorientationabsolute",on),removeEventListener("deviceorientation",on);rose.setAttribute("transform",`rotate(${(-hd).toFixed(1)})`);o.querySelector("#qh").textContent=Math.abs(((hd-q+540)%360)-180)<8?"✓ Kıbleye dönüksün":"Ok kıbleyi gösteriyor; okun ucu yukarı gelene kadar dön."};
+      addEventListener("deviceorientationabsolute",on);addEventListener("deviceorientation",on);o.querySelector("#qs").textContent="Pusula açık"}catch(e){o.querySelector("#qh").textContent="Bu cihazda pusula kullanılamıyor. Kuzeyi bulup belirtilen açıya dön."}})});
+}
+function openZikr(){const seq=[["Sübhânallah",33],["Elhamdülillâh",33],["Allâhu ekber",33]];let i=0,n=0;
+  const draw=o=>{o.querySelector(".ov-b").innerHTML=`<p class="small" style="text-align:center;margin-top:8px">Namazdan sonra tesbihat</p><p class="zw" style="margin-top:6px">${seq[i][0]}</p><button class="zk" id="tap" aria-label="Say">${n}</button><p style="text-align:center;font-weight:800">${n} / ${seq[i][1]} · ${i+1}. bölüm</p><div class="pbar" style="max-width:240px;margin:12px auto">${seq.map((_,j)=>`<i class="${j<i?"d":j===i?"c":""}"></i>`).join("")}</div>`;
+    o.querySelector("#tap").addEventListener("click",()=>{n++;navigator.vibrate&&navigator.vibrate(10);if(n>=seq[i][1]){navigator.vibrate&&navigator.vibrate([40,40,40]);if(i<seq.length-1){i++;n=0}else{toast("Tesbihat tamam. Allah kabul etsin.");S.zikr++;save();return closeOv()}}draw(o)})};
+  openOv("Zikirmatik","",`<button class="link" id="zr">Sıfırla</button>`,o=>{draw(o);o.querySelector("#zr").addEventListener("click",()=>{i=0;n=0;draw(o)})})}
+function kazaHTML(){const grp={};kazaList().forEach(([d,k])=>(grp[k]=grp[k]||[]).push(d));return Object.keys(grp).length?Object.entries(grp).map(([k,ds])=>`<div class="row2"><span style="display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px">${vIcon(k)}</span><span><b>${VN[k].n}</b><br><span class="small">${ds.length} vakit</span></span></span><button class="pill" data-kz="${k}" data-d="${ds[0]}">1 kaza kıldım</button></div>`).join(""):`<p class="small">Kaçırılan vakit yok. 👏</p>`}
+function bindKaza(root,after){root.querySelectorAll("[data-kz]").forEach(b=>b.addEventListener("click",()=>{lg(b.dataset.d)[b.dataset.kz]="k";save();toast("Kaza kaydedildi.");after()}))}
+function openKaza(){openOv("Kaza takibi",`<p class="small" style="margin-bottom:10px">Senin vakitlerinden kaçırdıkların. Kıldıkça işaretle.</p><div class="card" id="kz">${kazaHTML()}</div>`,`<button class="btn ghost" id="kc">Kapat</button>`,o=>{const re=()=>{o.querySelector("#kz").innerHTML=kazaHTML();bindKaza(o,re)};bindKaza(o,re);o.querySelector("#kc").addEventListener("click",closeOv)})}
+function openDua(k){const e=EZBER[k];openOv(e.t,`${readsHTML([k])}<div class="card" style="margin-top:6px"><p class="small" style="font-weight:800;margin-bottom:4px">Anlamı</p><p>${e.a}</p></div>`,`<button class="btn ${S.memo[k]?"ghost":""}" id="mz">${S.memo[k]?"Ezberledim ✓ (geri al)":"Ezberledim"}</button>`,o=>o.querySelector("#mz").addEventListener("click",()=>{S.memo[k]=!S.memo[k];save();closeOv()}))}
+
+/* ===== bugün ===== */
+function vakitRows(note){const t=today(),W=win(),m=now().min;
+  return `<div class="card" style="padding:4px 16px">${PRAY.map(v=>{const val=lg(t)[v.k],s=stat(v.k,W,m),mine=habitOn(v.k,t);
+    const sub=val?(val==="v"?"Kıldın ✓":"Kaza olarak kıldın ✓"):s==="cur"?"Vakit şimdi":s==="past"?"Vakti geçti":"Henüz girmedi";
+    return `<div class="row2" style="${s==="cur"&&!val?"background:var(--pri-soft);margin:0 -16px;padding:12px 16px":""}"><button data-w="${v.k}" style="display:flex;align-items:center;gap:12px;background:none;border:none;padding:0;text-align:left;flex:1;color:inherit"><span style="width:34px;height:34px;flex:none">${vIcon(v.k)}</span><span><b style="font-size:19px">${v.n}</b>${mine?' <span class="daycount" style="font-size:11px;padding:2px 8px">senin vaktin</span>':""}<br><span class="small">${hm(W.T[v.t])} · ${sub}</span></span></button>
+<button class="kbtn ${val?"on":""}" data-mk="${v.k}" aria-label="${v.n} kıldım">${val?"✓":"Kıldım"}</button></div>`}).join("")}</div>${note?`<p class="small" style="margin-top:8px">${note}</p>`:""}`}
+function renderToday(){
+  const t=today(),W=win(),m=now().min,dn=dayNo(),p=paused(t),hk=habitKeys(t),dd=hk.filter(k=>lg(t)[k]).length;
+  const hij=(()=>{try{return new Intl.DateTimeFormat("tr-TR-u-ca-islamic-umalqura",{day:"numeric",month:"long"}).format(new Date(parseYmd(t)+432e5))}catch(e){return""}})();
+  const mil=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long",weekday:"long",timeZone:"UTC"}).format(new Date(parseYmd(t)+432e5));
+  // sıradaki / şimdiki vakit kartı
+  let N;const curMine=PRAY.find(v=>stat(v.k,W,m)==="cur"&&habitOn(v.k,t)&&!lg(t)[v.k]);
+  if(m<W.T.imsak){const y=addDays(t,-1),need=habitOn("yatsi",y)&&!lg(y).yatsi;N={k:"yatsi",l:"Şimdi · yatsı vakti",cd:fmtCount(W.T.imsak-m),s:"imsaka kalan",mark:need?y:null}}
+  else if(curMine)N={k:curMine.k,l:`Şimdi · ${curMine.n} vakti`,cd:fmtCount(W[curMine.k][1]-m),s:"vaktin çıkmasına kalan",mark:t};
+  else{const nx=PRAY.find(v=>stat(v.k,W,m)==="wait"&&habitOn(v.k,t)&&!lg(t)[v.k])||PRAY.find(v=>stat(v.k,W,m)==="wait");if(nx)N={k:nx.k,l:`Sıradaki · ${nx.n}`,cd:fmtCount(W[nx.k][0]-m),s:`${hm(W[nx.k][0])}’de vakit giriyor`};else{const c=PRAY.find(v=>stat(v.k,W,m)==="cur")||VN.yatsi;N={k:c.k,l:`Şimdi · ${c.n} vakti`,cd:fmtCount(W[c.k][1]-m),s:"vaktin çıkmasına kalan"}}}
+  const col=VCOL[N.k],plan=habitOn(N.k,t)&&S.plans[N.k]?`<span class="pl">Planın: ${planTxt(N.k)}</span>`:"";
+  const nextCard=p?`<div class="next" style="background:${VCOL.bos.g};color:${VCOL.bos.t}"><p class="l">Özel gün modu</p><p class="cd" style="font-size:30px">Dinlenme günü</p><p class="s">Namaz yok, kaza sayılmaz.</p><div class="acts"><button class="b1" id="pz2">Özel günüm bitti</button></div></div>`:
+    `<div class="next" style="background:${col.g};color:${col.t}"><span class="ic">${vIcon(N.k)}</span><p class="l">${N.l}</p><p class="cd" id="cd">${N.cd}</p><p class="s">${N.s}</p>${plan}<div class="acts">${N.mark?`<button class="b1" id="nk" data-d="${N.mark}">✓ Kıldım</button>`:""}<button class="b2" id="nw">${VN[N.k].n} nasıl kılınır? İzle</button></div></div>`;
+  // ders kartı (öğrenme yolu)
+  let lessonCard="";if(learning()){const nl=nextLesson();lessonCard=lessonToday()||!nl?`<div class="coach" style="background:${VCOL.done.g};color:${VCOL.done.t};margin-bottom:14px"><span class="tag">Bugünün dersi</span><h2>Tamamlandı ✓</h2><p class="d">${nl?`Yarın: ${nl[0][2]}. `:""}Ders ${lessonsDone()} / ${LEARN.length}</p></div>`:`<div class="coach" style="background:${VCOL.step.g};color:${VCOL.step.t};margin-bottom:14px"><span class="tag">Bugünün dersi · ${nl[1]+1}/${LEARN.length}</span><h2>${nl[0][2]}</h2><p class="d">5 dakika. 14 derste kılmaya hazır olacaksın.</p><div class="acts"><button class="b1" id="les" data-i="${nl[1]}">Derse başla</button></div></div>`}
+  // koçluk kartları
+  let coach="";
+  if(!learning()&&!p){
+    const missK=hk.find(k=>!lg(t)[k]&&stat(k,W,m)==="past"&&!beforeStart(t,k,W));
+    if(missK){const r=(S.miss[t]||{})[missK];coach+=r?`<div class="miss"><h3>${VN[missK].n} için önerim</h3><p style="margin-top:4px">${MISSFIX[r]}</p><button class="btn" style="margin-top:12px" data-kq="${missK}">✓ Kaza olarak kıldım</button></div>`:
+      `<div class="miss"><h3>${VN[missK].n} kaçtı, sorun değil. Ne oldu?</h3><p class="small">Sebebini bilirsem sana uygun bir çözüm öneririm.</p><div class="chips">${MISS.map(x=>`<button class="chip" data-mr="${x[0]}" data-k="${missK}">${x[1]}</button>`).join("")}</div></div>`}
+    const np=S.habits.map(h=>h.k).find(k=>!S.plans[k]);
+    if(np)coach+=`<div class="chk"><h3>${VN[np].n} vakti girince ne yapacaksın?</h3><p class="small">Önceden kurulan plan, unutmayı azaltır.</p><div class="chips" style="margin-top:10px">${(np==="sabah"?ANCHORS.sabah:ANCHORS.def).map(a=>`<button class="chip" data-pa="${esc(a)}" data-k="${np}">${a}</button>`).join("")}</div></div>`;
+    if(diff(S.lastCheck||S.start,t)>=7&&S.habits.length){const k=S.habits[S.habits.length-1].k;coach+=`<div class="chk"><h3>Haftalık değerlendirme</h3><p>${VN[k].n} kılmak artık kendiliğinden geliyor mu?</p><div class="faces">${[["😣","Hiç"],["😕","Biraz"],["🙂","Orta"],["😊","Çoğu"],["😍","Tamamen"]].map((x,i)=>`<button data-sc="${i+1}"><span>${x[0]}</span>${x[1]}</button>`).join("")}</div></div>`}
+  }
+  const yest=addDays(t,-1);const missY=!learning()&&dn>1&&!paused(yest)&&habitKeys(yest).some(k=>!lg(yest)[k]);
+  const kzN=learning()?0:kazaList().length,nl2=!learning()?nextLesson():null;
+  app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>Selam ${esc(S.name)}</b><span>${mil}${hij?" · "+hij:""} · ${esc(S.city.name)}</span></span><span class="daycount">Gün ${Math.min(dn,66)}</span></div>
+${lessonCard}${nextCard}
+${missY&&S.why?`<div class="tip"><span class="e">💛</span><span><b>Hatırla</b>Dün olmadı ama başlarken şöyle demiştin: “${esc(S.why)}”</span></div>`:""}
+${coach}
+${!learning()&&hk.length?`<div class="prog"><span class="dots5">${PRAY.map(v=>`<i class="${lg(t)[v.k]?"d":habitOn(v.k,t)?"m":""}"></i>`).join("")}</span><span>Bugün senin vakitlerin: ${dd}/${hk.length}</span></div>`:""}
+<p class="sec">Bugünün vakitleri</p>${vakitRows(learning()?"Öğreniyorsun; işaretlemek isteğe bağlı. Vaktin adına dokun, nasıl kılındığını izle.":"Vaktin adına dokun: nasıl kılındığını izle.")}
+<p class="sec">Araçlar</p><div class="tools"><button class="tool" id="t-q"><span class="e">🧭</span>Kıble<small>${Math.round(qibla())}°</small></button><button class="tool" id="t-z"><span class="e">📿</span>Zikirmatik<small>33×3</small></button><button class="tool" id="t-k"><span class="e">🗓️</span>Kaza<small>${kzN} bekliyor</small></button><button class="tool" id="t-d"><span class="e">📖</span>Dualar<small>${Object.values(S.memo).filter(Boolean).length}/${Object.keys(EZBER).length}</small></button></div>
+<div class="tip"><span class="e">💡</span><span><b>Günün hatırlatması</b>${TIPS[(dn-1)%TIPS.length]}</span></div>
+${nl2&&!lessonToday()?`<button class="step" id="les" data-i="${nl2[1]}"><span class="e">🌱</span><span><b>İsteğe bağlı ders: ${nl2[0][2]}</b><span>5 dakika</span></span></button>`:""}
+${fem()&&!p?'<button class="link" id="pz">Özel gün modunu aç</button>':""}`;
+  const on=(id,f)=>document.getElementById(id)?.addEventListener("click",f);
+  on("nk",e=>{markVakit(e.currentTarget.dataset.d,N.k,"v");render()});on("nw",()=>watch(N.k));on("pz",togglePause);on("pz2",togglePause);
+  on("t-q",openQibla);on("t-z",openZikr);on("t-k",openKaza);on("t-d",()=>{S.tab="ogren";save();render();setTimeout(()=>document.getElementById("dualar")?.scrollIntoView(),50)});
+  app.querySelectorAll("#les").forEach(b=>b.addEventListener("click",()=>openLesson(+b.dataset.i)));
+  app.querySelectorAll("[data-mk]").forEach(b=>b.addEventListener("click",()=>markTap(b.dataset.mk)));
+  app.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>watch(b.dataset.w)));
+  app.querySelectorAll("[data-mr]").forEach(b=>b.addEventListener("click",()=>{(S.miss[t]=S.miss[t]||{})[b.dataset.k]=b.dataset.mr;save();render()}));
+  app.querySelectorAll("[data-kq]").forEach(b=>b.addEventListener("click",()=>{markVakit(t,b.dataset.kq,"k");render()}));
+  app.querySelectorAll("[data-pa]").forEach(b=>b.addEventListener("click",()=>{S.plans[b.dataset.k]=b.dataset.pa;save();toast("Planın kaydedildi.");render()}));
+  app.querySelectorAll("[data-sc]").forEach(b=>b.addEventListener("click",()=>doCheck(+b.dataset.sc)));
+}
+function togglePause(){const t=today();if(S.pauseFrom){const y=addDays(t,-1);if(parseYmd(y)>=parseYmd(S.pauseFrom))S.pauses.push([S.pauseFrom,y]);S.pauseFrom=null;toast("Özel gün modu kapandı.")}else{S.pauseFrom=t;toast("Özel gün modu açık. Kaza sayılmaz.")}save();render()}
+function nextSug(){return ORDER.find(k=>!S.habits.some(h=>h.k===k))}
+function doCheck(sc){const t=today(),k=S.habits[S.habits.length-1].k;let cons=0;for(let i=1;i<=7;i++)if(lg(addDays(t,-i))[k])cons++;
+  S.checks.push({d:t,k,sc,cons});S.lastCheck=t;save();const nk=nextSug();
+  if(sc>=4&&cons>=5&&nk)openOv("Yeni vakit",`<div style="text-align:center;font-size:56px;margin:10px 0">🎉</div><h1 style="text-align:center">${VN[k].n} oturdu!</h1><p style="text-align:center;font-size:18px;margin:10px 0 18px">Son 7 günün ${cons}’inde kıldın ve kendiliğinden geliyor dedin. Sıradaki vakit:</p><div class="coach" style="background:${VCOL[nk].g};color:${VCOL[nk].t}"><span class="ic">${vIcon(nk)}</span><span class="tag">Önerim</span><h2>${VN[nk].n} namazı</h2><p class="d">${hm(win().T[VN[nk].t])}</p></div>`,`<button class="btn" id="ad">Ekle</button><button class="link" id="lt">Bir hafta daha bekle</button>`,o=>{
+    o.querySelector("#ad").addEventListener("click",()=>{S.habits.push({k:nk,from:t});milestone("ekle");save();toast(`${VN[nk].n} eklendi. Planını Bugün ekranında seç.`);closeOv()});o.querySelector("#lt").addEventListener("click",closeOv)});
+  else{const reasons={};Object.values(S.miss).forEach(o=>Object.values(o).forEach(r=>reasons[r]=(reasons[r]||0)+1));const top=Object.entries(reasons).sort((a,b)=>b[1]-a[1])[0];
+    openOv("Haftalık özet",`<h1 style="margin:10px 0">${cons}/7 gün</h1><p style="font-size:19px">${VN[k].n} namazını son 7 günde ${cons} gün kıldın.</p><div class="card" style="margin-top:16px"><p>${cons>=5?"Çok iyi gidiyor.":"Acele yok."} Bir hafta daha aynı vakitle devam. Alışkanlık çoğu insanda iki ay civarında oturuyor; hazır olduğunda sıradaki vakti ben önereceğim.</p></div>${top?`<div class="tip"><span class="e">🧩</span><span><b>En sık engelin</b>${MISS.find(x=>x[0]===top[0])[1]}. ${MISSFIX[top[0]]}</span></div>`:""}`,`<button class="btn" id="ok">Tamam</button>`,o=>o.querySelector("#ok").addEventListener("click",closeOv))}}
+
+/* ===== yolum ===== */
+function renderPath(){
+  const t=today(),dn=dayNo();let days=0,v=0,k=0;Object.values(S.log).forEach(L=>{const x=Object.values(L);if(x.length)days++;x.forEach(y=>y==="v"?v++:k++)});
+  const cells=Array.from({length:66},(_,i)=>{const d=addDays(S.start,i);if(i>=dn)return'<i class="n"></i>';const L=lg(d),c=Object.keys(L).length;if(d===t)return`<i class="t"></i>`;const hk=habitKeys(d);return `<i class="${hk.length&&hk.every(x=>L[x])?"f":c?"p":""}"></i>`}).join("");
+  const ph=PHASE4.findIndex(x=>dn>=x.f&&dn<=x.t);
+  const reasons={};Object.values(S.miss).forEach(o=>Object.values(o).forEach(r=>reasons[r]=(reasons[r]||0)+1));const top=Object.entries(reasons).sort((a,b)=>b[1]-a[1])[0];
+  const strength=S.habits.map(h=>{const c=[...S.checks].reverse().find(x=>x.k===h.k);let w=0;for(let i=0;i<7;i++)if(lg(addDays(t,-i))[h.k])w++;
+    return `<div class="str">${vIcon(h.k)}<span class="n">${VN[h.k].n}</span><span class="b">${[1,2,3,4,5].map(i=>`<i class="${c&&c.sc>=i?"on":""}"></i>`).join("")}</span><span class="x">${c?["","çok zayıf","zayıf","orta","güçlü","kalıcı"][c.sc]:"ölçülmedi"}<br>${w}/7 gün</span></div>`}).join("");
+  app.innerHTML=`<div class="head"><h1>Yolum</h1><span class="daycount">Gün ${Math.min(dn,66)}/66</span></div>
+${dn>=66?`<div class="coach" style="background:${VCOL.done.g};color:${VCOL.done.t};text-align:center;margin-bottom:14px"><span class="tag">Sertifika</span><h2>${esc(S.name)}</h2><p class="d">Sebat 66 günlük yolunu tamamladı · ${days} gün namaz</p></div>`:""}
+<div class="card"><p style="font-weight:900;margin-bottom:10px">Aşamalar</p><div class="phases">${PHASE4.map((x,i)=>`<div class="ph ${i<ph?"done":i===ph?"now":""}"><span class="dot">${i<ph?"✓":i+1}</span><span><b>${x.n} · gün ${x.f}–${x.t}</b><span>${x.d}</span></span></div>`).join("")}</div></div>
+<div class="stat3"><div><b>${days}</b><span>namaz kıldığın gün</span></div><div><b>${v+k}</b><span>kılınan vakit</span></div><div><b>${v+k?Math.round(v/(v+k)*100):0}%</b><span>vaktinde</span></div></div>
+<div class="card" style="margin-top:12px"><p style="font-weight:900">66 gün</p><div class="grid66">${cells}</div><p class="small" style="margin-top:10px">Mavi: tüm vakitlerin · turuncu: bir kısmı · gri: olmadı. Seri yok, her gün ayrı sayılır.</p></div>
+${learning()?`<div class="card" style="margin-top:12px"><p style="font-weight:900">Öğrenme</p><div class="road" style="margin:8px 0 0"><span class="b"><i style="width:${lessonsDone()/LEARN.length*100}%"></i></span><span>${lessonsDone()}/${LEARN.length} ders</span></div></div>`:`<p class="sec">Alışkanlık gücü</p><div class="card">${strength||'<p class="small">Henüz vaktin yok.</p>'}<p class="small" style="margin-top:6px">Haftalık değerlendirmedeki cevaplarına göre ölçülür.</p></div>`}
+${top?`<div class="tip"><span class="e">🧩</span><span><b>En sık engelin: ${MISS.find(x=>x[0]===top[0])[1]}</b>${MISSFIX[top[0]]}</span></div>`:""}
+<p class="sec">Kilometre taşları</p><div class="card" style="padding:4px 16px">${MILES.map(x=>`<div class="mile ${S.miles[x[0]]?"on":"off"}"><span class="m">${S.miles[x[0]]?"🏅":"○"}</span><span style="flex:1;font-weight:700">${x[1]}</span></div>`).join("")}</div>
+${learning()?"":`<p class="sec">Kaza</p><div class="card" id="kzc">${kazaHTML()}</div>`}`;
+  bindKaza(app,render);
+}
+
+/* ===== öğren ===== */
+function renderLearn(){
+  const open=i=>i<LEARN.length?(learning()?i<=lessonsDone():true):!learning();
+  app.innerHTML=`<div class="head"><h1>Öğren</h1></div>
+<p class="sec" style="margin-top:6px">Namazı izle</p>
+<div class="vgrid">${PRAY.map(v=>`<button class="vbtn" data-w="${v.k}" style="background:${VCOL[v.k].g};color:${VCOL[v.k].t}">${v.n}<span>${PARTS[v.k].filter(p=>!p.opt).map(p=>p.r).join("+")} rekât</span>${vIcon(v.k)}</button>`).join("")}<button class="vbtn" data-l="0" style="background:${VCOL.done.g};color:${VCOL.done.t}">Abdest<span>9 adım</span></button></div>
+<p class="sec">Dersler</p><div class="card" style="padding:4px 16px"><ul class="list">${ALL.map((s,i)=>`<li><button class="li ${S.lessons[i]?"ok":""}" data-l="${i}" ${open(i)||S.lessons[i]?"":"disabled style='opacity:.45'"}><span class="n">${S.lessons[i]?"✓":i+1}</span><b>${s[2]}</b><span class="small">${open(i)||S.lessons[i]?"›":"🔒"}</span></button></li>`).join("")}</ul></div>
+<p class="sec" id="dualar">Dualar ve sureler</p><div class="card" style="padding:4px 16px"><ul class="list">${Object.keys(EZBER).map(k=>`<li><button class="li ${S.memo[k]?"ok":""}" data-du="${k}"><span class="n">${S.memo[k]?"✓":"·"}</span><b>${EZBER[k].t}</b><span class="small">${S.memo[k]?"ezberlendi":"›"}</span></button></li>`).join("")}</ul></div>`;
+  app.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>watch(b.dataset.w)));
+  app.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",()=>openLesson(+b.dataset.l)));
+  app.querySelectorAll("[data-du]").forEach(b=>b.addEventListener("click",()=>openDua(b.dataset.du)));
+}
+
+/* ===== profil ===== */
+function renderProfile(){
+  const sel=(id,opts,cur)=>`<select id="${id}" style="border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);max-width:55%">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+  app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>${esc(S.name)}</b><span>${learning()?"Öğrenme yolu":"Alışkanlık yolu"} · Gün ${Math.min(dayNo(),66)}</span></span></div>
+<p class="sec" style="margin-top:4px">Planım</p>
+<div class="card"><p style="font-weight:800">Neden başladım</p><textarea class="inp" id="why" style="min-height:70px;font-size:17px;margin-top:6px">${esc(S.why)}</textarea>
+<p style="font-weight:800;margin-top:10px">Engellerim</p><div class="chips" style="margin-top:6px">${BARRIERS.map(b=>`<button class="chip" data-br="${b[0]}" aria-pressed="${S.barriers.includes(b[0])}">${b[2]} ${b[1]}</button>`).join("")}</div></div>
+${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight:800;margin-bottom:4px">Vakitlerim ve planlarım</p>${PRAY.map(v=>{const on=S.habits.some(h=>h.k===v.k);return `<div class="sw"><span>${v.n}${on?`<small>${S.plans[v.k]?"Plan: "+planTxt(v.k):"Plan yok"}</small>`:"<small>Takipte değil</small>"}</span><span style="display:flex;gap:8px;align-items:center">${on?sel("pl-"+v.k,[["","Plan seç"],...(v.k==="sabah"?ANCHORS.sabah:ANCHORS.def).map(a=>[a,a])],S.plans[v.k]||""):""}<button class="tog" data-hb="${v.k}" aria-pressed="${on}" aria-label="${v.n}"></button></span></div>`}).join("")}</div>`}
+<p class="sec">Hatırlatmalar</p>
+<div class="card"><div class="sw"><span>Vakit hatırlatması<small>Senin vakitlerin girince</small></span><button class="tog" id="nt" aria-pressed="${S.notif.on}"></button></div>
+<div class="sw"><span>Vakit çıkmadan uyar</span>${sel("nb",[["15","15 dk önce"],["30","30 dk önce"],["60","1 saat önce"]],String(S.notif.before))}</div>
+<p class="small" style="padding:8px 0">Bildirimler yayın sürümünde telefonuna gelir.</p></div>
+<p class="sec">Destekçi</p>
+<div class="card"><p>Yakının seni haftalık özetle desteklesin. Sadece kaç gün devam ettiğini görür, vakitlerini görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet linkini kopyala</button></div>
+<p class="sec">Genel</p>
+<div class="card"><div class="sw"><span>Şehir<small>${esc(S.city.name)}</small></span>${sel("ct",[["","Değiştir"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
+${fem()?`<div class="sw"><span>Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
+<div class="sw"><span>Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div></div>
+<details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
+<div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
+<div class="sw"><span>Saat kilidini kaldır</span><button class="tog" id="lk" aria-pressed="${S.lockOff}"></button></div>
+${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button class="pill" id="ul">Aç</button></div><div class="sw"><span>Tüm dersleri bitir</span><button class="pill" id="fl">Bitir</button></div>`:`<div class="sw"><span>Haftalık değerlendirmeyi göster</span><button class="pill" id="ck">Göster</button></div>`}
+<div class="sw"><span>Her şeyi sıfırla</span><button class="pill" id="rs" style="background:var(--warn-soft);color:var(--warn)">Sıfırla</button></div></details>`;
+  const $=id=>document.getElementById(id);
+  $("why").addEventListener("change",e=>{S.why=e.target.value.trim();save();toast("Kaydedildi.")});
+  app.querySelectorAll("[data-br]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.br;S.barriers=S.barriers.includes(k)?S.barriers.filter(x=>x!==k):[...S.barriers,k];save();render()}));
+  app.querySelectorAll("[id^=pl-]").forEach(s=>s.addEventListener("change",e=>{const k=e.target.id.slice(3);if(e.target.value)S.plans[k]=e.target.value;else delete S.plans[k];save();toast("Plan güncellendi.");render()}));
+  app.querySelectorAll("[data-hb]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.hb;if(S.habits.some(h=>h.k===k)){if(S.habits.length===1)return toast("En az bir vakit kalmalı.");S.habits=S.habits.filter(h=>h.k!==k)}else S.habits.push({k,from:today()});save();render()}));
+  $("nt").addEventListener("click",()=>{S.notif.on=!S.notif.on;save();render()});
+  $("nb").addEventListener("change",e=>{S.notif.before=+e.target.value;save()});
+  $("bdb").addEventListener("click",()=>{S.buddy=$("bd").value.trim();save();const link=`https://sebat.app/destek/${encodeURIComponent((S.buddy||"davet").toLowerCase())}`;(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("Davet linki kopyalandı."),()=>toast("Link: "+link))});
+  $("ct").addEventListener("change",e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(c){S.city={name:c[0],lat:c[1],lng:c[2],tz:3};save();render()}});
+  $("pz")?.addEventListener("click",togglePause);
+  $("zz").addEventListener("click",()=>{S.z=S.z>1?1:1.15;save();render()});
+  $("dj").addEventListener("change",e=>{const ns=addDays(today(),-(+e.target.value-1));S.habits.forEach(h=>h.from=ns);S.start=ns;S.startMin=null;S.lastCheck=ns;S.pauses=[];S.pauseFrom=null;save();toast(`Gün ${e.target.value}`);render()});
+  $("lk").addEventListener("click",()=>{S.lockOff=!S.lockOff;save();render()});
+  $("ck")?.addEventListener("click",()=>{S.lastCheck=addDays(today(),-7);S.tab="bugun";save();render()});
+  $("ul")?.addEventListener("click",()=>{delete S.lessonDay[today()];S.tab="bugun";save();render()});
+  $("fl")?.addEventListener("click",()=>{LEARN.forEach((_,i)=>S.lessons[i]=true);save();readyScreen()});
+  $("rs").addEventListener("click",()=>{if(confirm("Tüm ilerleme silinsin mi?")){S=fresh0();save();render()}});
+}
+
+tabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{S.tab=b.dataset.tab;save();render();scrollTo(0,0)}));
+let sig="";setInterval(()=>{if(!S.started||OV||document.querySelector(".sheetbg"))return;const W=win(),m=now().min,s=PRAY.map(v=>stat(v.k,W,m)).join()+today();if(s!==sig){sig=s;render()}else if(S.tab==="bugun")render()},60000);
+render();
+</script>
+</body></html>
