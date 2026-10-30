@@ -34,5 +34,6 @@ export default defineConfig({
       cleanupOutdatedCaches:true
     }
   })],
-  test:{environment:"node",include:["tests/**/*.test.js"]}
+  build:{chunkSizeWarningLimit:700},
+  test:{environment:"node",include:["tests/**/*.test.js"],exclude:process.env.FIRESTORE_EMULATOR_HOST?[]:["tests/emulator/**"]}
 });

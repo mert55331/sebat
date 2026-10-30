@@ -6,6 +6,7 @@ import {togglePause} from "./today.js";
 import {dayNo,fem,learning,planTxt,today} from "../state/logic.js";
 import {S,replaceState,save} from "../state/store.js";
 import {env,openInstall} from "../ui/pwa.js";
+import {session,signedIn} from "../cloud/session.js";
 import {app,esc,render,toast} from "../ui/dom.js";
 
 export function renderProfile(){
@@ -26,6 +27,9 @@ ${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight
 ${fem()?`<div class="sw"><span>Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
 <div class="sw"><span>Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div>
 ${env().standalone?"":`<div class="sw"><span>Ana ekrana ekle<small>Uygulama gibi açılır, internetsiz çalışır</small></span><button class="pill" id="ins">Nasıl?</button></div>`}</div>
+${signedIn()?`<p class="sec">Hesap</p>
+<div class="card"><div class="sw"><span>E-posta<small>${esc(session.owner.email||"")}</small></span><button class="pill" id="lo">Çıkış yap</button></div>
+<p class="small" style="padding:8px 0 0">İlerlemen hesabına kaydediliyor; başka bir telefonda aynı e-postayla giriş yaparsan kaldığın yerden devam edersin.</p></div>`:""}
 <details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
 <div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
 <div class="sw"><span>Saat kilidini kaldır</span><button class="tog" id="lk" aria-pressed="${S.lockOff}"></button></div>
@@ -42,6 +46,7 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("ct").addEventListener("change",e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(c){S.city={name:c[0],lat:c[1],lng:c[2],tz:3};save();render()}});
   $("pz")?.addEventListener("click",togglePause);
   $("ins")?.addEventListener("click",openInstall);
+  $("lo")?.addEventListener("click",()=>{if(confirm("Çıkış yapılsın mı? İlerlemen hesabında kalır."))import("../cloud/account.js").then(m=>m.logout())});
   $("zz").addEventListener("click",()=>{S.z=S.z>1?1:1.15;save();render()});
   $("dj").addEventListener("change",e=>{const ns=addDays(today(),-(+e.target.value-1));S.habits.forEach(h=>h.from=ns);S.start=ns;S.startMin=null;S.lastCheck=ns;S.pauses=[];S.pauseFrom=null;save();toast(`Gün ${e.target.value}`);render()});
   $("lk").addEventListener("click",()=>{S.lockOff=!S.lockOff;save();render()});

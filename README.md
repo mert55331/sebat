@@ -9,6 +9,9 @@ Onaylanmış tıklanabilir prototip `sebat-v10.html` dosyasında referans olarak
 npm install
 npm run dev      # geliştirme sunucusu
 npm test         # birim testleri (Vitest)
+npm run test:emulator  # Firestore güvenlik kuralı testleri (Firebase emülatörü, Java gerekir)
+npm run test:e2e       # hesap akışı uçtan uca (emülatör + Playwright: npm i -D playwright && npx playwright install chromium)
+npm run emulators      # geliştirme için yerel Firebase (auth + firestore)
 npm run lint     # ESLint
 npm run build    # dist/ içine üretim derlemesi (service worker dahil)
 npm run preview  # derlenmiş sürümü yerelde aç (PWA ve çevrimdışı denemek için)
@@ -33,7 +36,8 @@ src/state/
   logic.js            alan mantığı: vakit durumu, kaza, özel gün, dersler, kilometre taşları
 src/ui/               ortak arayüz: katman/kart/toast, ikonlar, hareket oynatıcısı,
                       pwa.js: service worker kaydı ve "Ana ekrana ekle" yönlendirmesi
-src/screens/          ekranlar: satış, kurulum, Bugün, Yolum, Öğren, Profil, araçlar, ders, vakit kartı
+src/cloud/            hesap: Firebase ayarları, oturum, giriş ve eşitleme (account.js gerektiğinde yüklenir)
+src/screens/          ekranlar: giriş, satış, kurulum, Bugün, Yolum, Öğren, Profil, araçlar, ders, vakit kartı
 tests/                Vitest testleri
 public/icons/         PWA ve iOS ikonları (scripts/make-icons.mjs üretir)
 ```
@@ -44,3 +48,17 @@ public/icons/         PWA ve iOS ikonları (scripts/make-icons.mjs üretir)
 - Nunito yazı tipi Google Fonts yerine pakete gömülü (`@fontsource/nunito`): çevrimdışı çalışır, kullanıcı IP'si Google'a gitmez.
 - Yeni sürüm yayınlanınca kullanıcıyı bölmeden, uygulamadan çıktığında etkinleşir.
 - "Ana ekrana ekle": Android/Chrome'da tarayıcının kendi penceresi; açılamıyorsa menü talimatı. iPhone'da Paylaş → Ana Ekrana Ekle talimatı. Instagram/Facebook gibi uygulama içi tarayıcılarda önce tarayıcıda açma talimatı.
+
+## Hesap ve veri (Firebase)
+
+- Giriş e-posta linkiyle (şifresiz). Uygulama durumu `users/{uid}/data/state` belgesinde JSON olarak saklanır; cihazda da önbellek olarak tutulur, internetsiz açılır ve değişiklikler bağlanınca gönderilir. Başka cihazdaki değişiklik canlı gelir.
+- Cihaza özel alanlar (seçili sekme, büyük yazı, kurulum kartı) hesaba yazılmaz: `src/cloud/merge.js`.
+- Güvenlik kuralları `firestore.rules`: herkes yalnız kendi belgesine erişir; profil belgesine (4. adımda ödeme bilgisi) istemci ilk oluşturmadan sonra yazamaz.
+- Firebase ayarı girilmezse uygulama yalnız cihazda çalışır (giriş ekranı görünmez).
+
+### Firebase projesini bağlama
+1. Firebase konsolunda proje oluştur, bir **Web uygulaması** ekle; `firebaseConfig` değerlerini `.env.example`'ı `.env.local` olarak kopyalayıp doldur.
+2. **Authentication > Sign-in method > Email/Password** aç ve **Email link (passwordless sign-in)** seçeneğini etkinleştir.
+3. **Authentication > Settings > Authorized domains** listesine uygulamanın alan adını ekle (yayın adımında).
+4. **Firestore Database** oluştur (bölge: `eur3` ya da `europe-west`), sonra kuralları yükle: `npx firebase deploy --only firestore:rules --project <proje-id>`.
+5. İsteğe bağlı: **Authentication > Templates** içinde giriş e-postasının dilini Türkçe yap.

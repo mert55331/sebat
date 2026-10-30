@@ -10,11 +10,14 @@ import "@fontsource/nunito/latin-ext-800.css";
 import "@fontsource/nunito/latin-900.css";
 import "@fontsource/nunito/latin-ext-900.css";
 import "./styles.css";
-import {S,save} from "./state/store.js";
+import {S,save,onSave} from "./state/store.js";
 import {now,today,win,stat} from "./state/logic.js";
 import {PRAY} from "./content/vakit.js";
 import {tabs,setRender,ovOpen} from "./ui/dom.js";
 import {setupSW} from "./ui/pwa.js";
+import {cloudEnabled} from "./cloud/config.js";
+import {session,signedIn,markUnsent} from "./cloud/session.js";
+import {renderLogin} from "./screens/login.js";
 import {renderLanding} from "./screens/landing.js";
 import {renderOnboard} from "./screens/onboard.js";
 import {renderToday} from "./screens/today.js";
@@ -25,6 +28,9 @@ import {renderProfile} from "./screens/profile.js";
 function render(){
   document.documentElement.style.setProperty("--z",S.z||1);
   if(ovOpen())return;
+  if(cloudEnabled&&(!signedIn()||session.loading)){tabs.hidden=true;
+    // Giriş yapılmamış: satış sayfası; erişim kodu girilmiş, "Giriş yap" seçilmiş ya da linkle gelinmişse giriş ekranı.
+    return S.paid||session.wantLogin||session.stage!=="email"||session.loading?renderLogin():renderLanding()}
   if(!S.paid){tabs.hidden=true;return renderLanding()}
   if(!S.started){tabs.hidden=true;return renderOnboard()}
   tabs.hidden=false;tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
@@ -34,5 +40,6 @@ setRender(render);
 
 tabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{S.tab=b.dataset.tab;save();render();scrollTo(0,0)}));
 let sig="";setInterval(()=>{if(!S.started||ovOpen()||document.querySelector(".sheetbg"))return;const W=win(),m=now().min,s=PRAY.map(v=>stat(v.k,W,m)).join()+today();if(s!==sig){sig=s;render()}else if(S.tab==="bugun")render()},60000);
+if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start())}
 render();
 setupSW();

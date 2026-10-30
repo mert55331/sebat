@@ -1,0 +1,29 @@
+rules_version = '2';
+// Sebat güvenlik kuralları: her kullanıcı yalnız kendi belgelerine erişir.
+// Ödeme ve cihaz bilgisi (4. adım) yalnız sunucudan (Cloud Functions, Admin SDK) yazılır; kurallar onları istemciye kapatır.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if me(uid);
+      // İstemci profili yalnız ilk girişte oluşturur: e-posta (oturumdakiyle aynı) ve oluşturulma zamanı.
+      allow create: if me(uid)
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+
+      // Uygulama durumu: tek belge, JSON metni olarak.
+      match /data/state {
+        allow read: if me(uid);
+        allow write: if me(uid)
+          && request.resource.data.keys().hasOnly(['v', 'json', 'updatedAt'])
+          && request.resource.data.json is string
+          && request.resource.data.json.size() < 900000
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if me(uid);
+      }
+    }
+  }
+}
