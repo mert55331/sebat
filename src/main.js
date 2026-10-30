@@ -13,8 +13,9 @@ import "./styles.css";
 import {S,save,onSave} from "./state/store.js";
 import {now,today,win,stat} from "./state/logic.js";
 import {PRAY} from "./content/vakit.js";
-import {tabs,setRender,ovOpen} from "./ui/dom.js";
+import {app,tabs,setRender,ovOpen} from "./ui/dom.js";
 import {setupSW} from "./ui/pwa.js";
+import {applyTheme} from "./ui/theme.js";
 import {cloudEnabled} from "./cloud/config.js";
 import {session,signedIn,markUnsent} from "./cloud/session.js";
 import {renderLogin} from "./screens/login.js";
@@ -38,8 +39,11 @@ function render(){
 }
 setRender(render);
 
-tabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{S.tab=b.dataset.tab;save();render();scrollTo(0,0)}));
+/* Sekme değişince içerik sırayla yükselerek gelir (dakikalık yenilemelerde değil). */
+function enter(){app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter");clearTimeout(enter.t);enter.t=setTimeout(()=>app.classList.remove("enter"),700)}
+tabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{if(S.tab===b.dataset.tab){scrollTo({top:0,behavior:"smooth"});return}S.tab=b.dataset.tab;save();render();enter();scrollTo(0,0)}));
 let sig="";setInterval(()=>{if(!S.started||ovOpen()||document.querySelector(".sheetbg"))return;const W=win(),m=now().min,s=PRAY.map(v=>stat(v.k,W,m)).join()+today();if(s!==sig){sig=s;render()}else if(S.tab==="bugun")render()},60000);
+applyTheme();
 if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start())}
-render();
+render();enter();
 setupSW();

@@ -1,33 +1,51 @@
 import {ANCHORS,LEARN,MISS,MISSFIX,TIPS} from "../content/coach.js";
 import {EZBER} from "../content/texts.js";
 import {PRAY,VCOL,VN} from "../content/vakit.js";
-import {addDays,diff,fmtCount,hm,parseYmd} from "../lib/time.js";
+import {addDays,diff,hm,parseYmd} from "../lib/time.js";
 import {openLesson} from "./lesson.js";
 import {openKaza,openQibla,openZikr} from "./tools.js";
 import {markTap,watch} from "./vakit.js";
-import {beforeStart,dayNo,fem,habitKeys,habitOn,kazaList,learning,lessonToday,lessonsDone,lg,milestone,nextLesson,nextSug,now,paused,planTxt,qibla,stat,today,win,lastWeekCount,topMissReason} from "../state/logic.js";
+import {beforeStart,dayNo,fem,habitKeys,habitOn,kazaList,learning,lessonToday,lessonsDone,lg,milestone,nextLesson,nextSug,now,paused,planTxt,qibla,stat,timesFor,today,win,lastWeekCount,topMissReason} from "../state/logic.js";
 import {S,save} from "../state/store.js";
-import {app,closeOv,esc,markVakit,openOv,render,toast,milestoneToast} from "../ui/dom.js";
-import {vIcon} from "../ui/icons.js";
+import {app,closeOv,esc,markVakit,openOv,render,toast,milestoneToast,lastMark} from "../ui/dom.js";
+import {vIcon,ico} from "../ui/icons.js";
+import {effectiveTheme,toggleTheme} from "../ui/theme.js";
 import {showInstallCard,hideInstallCard,openInstall} from "../ui/pwa.js";
 
 export function vakitRows(note){const t=today(),W=win(),m=now().min;
-  return `<div class="card" style="padding:4px 16px">${PRAY.map(v=>{const val=lg(t)[v.k],s=stat(v.k,W,m),mine=habitOn(v.k,t);
-    const sub=val?(val==="v"?"Kıldın ✓":"Kaza olarak kıldın ✓"):s==="cur"?"Vakit şimdi":s==="past"?"Vakti geçti":"Henüz girmedi";
-    return `<div class="row2" style="${s==="cur"&&!val?"background:var(--pri-soft);margin:0 -16px;padding:12px 16px":""}"><button data-w="${v.k}" style="display:flex;align-items:center;gap:12px;background:none;border:none;padding:0;text-align:left;flex:1;color:inherit"><span style="width:34px;height:34px;flex:none">${vIcon(v.k)}</span><span><b style="font-size:19px">${v.n}</b>${mine?' <span class="daycount" style="font-size:11px;padding:2px 8px">senin vaktin</span>':""}<br><span class="small">${hm(W.T[v.t])} · ${sub}</span></span></button>
-<button class="kbtn ${val?"on":""}" data-mk="${v.k}" aria-label="${v.n} kıldım">${val?"✓":"Kıldım"}</button></div>`}).join("")}</div>${note?`<p class="small" style="margin-top:8px">${note}</p>`:""}`}
+  return `<div class="card vlist">${PRAY.map(v=>{const val=lg(t)[v.k],s=stat(v.k,W,m),mine=habitOn(v.k,t);
+    const sub=val?(val==="v"?"Kıldın":"Kaza olarak kıldın"):s==="cur"?"Vakit şimdi":s==="past"?"Vakti geçti":"Henüz girmedi";
+    return `<div class="row2 ${s==="cur"&&!val?"cur":""}"><button data-w="${v.k}" style="display:flex;align-items:center;gap:12px;background:none;border:none;padding:0;text-align:left;flex:1;min-width:0;color:inherit"><span style="width:36px;height:36px;flex:none">${vIcon(v.k)}</span><span><b style="font-size:19px">${v.n}</b>${mine?'<span class="tagmine">senin vaktin</span>':""}<br><span class="small when">${hm(W.T[v.t])} · ${sub}</span></span></button>
+<button class="kbtn ${val?"on":""}" data-mk="${v.k}" aria-label="${v.n} kıldım">${val?ico("tik"):"Kıldım"}</button></div>`}).join("")}</div>${note?`<p class="small" style="margin:8px 4px 0">${note}</p>`:""}`}
+
+/* Saniye saniye geri sayım: yalnız sayaç ve halka güncellenir, ekran yeniden çizilmez. */
+let ticker=0;
+const RING=2*Math.PI*52;
+const clock=sec=>{sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,s=sec%60,p=n=>String(n).padStart(2,"0");return h?`${h}<small>sa</small> ${p(m)}<small>dk</small> ${p(s)}<small>sn</small>`:`${m}<small>dk</small> ${p(s)}<small>sn</small>`};
+function startTicker(from,to){clearInterval(ticker);
+  const upd=()=>{const cd=document.getElementById("cd");if(!cd){clearInterval(ticker);return}
+    const m=now().min,left=(to-m)*60;if(left<=0){clearInterval(ticker);render();return}
+    cd.innerHTML=clock(left);const pr=document.getElementById("ringp");if(pr)pr.style.strokeDashoffset=String(RING*(1-Math.min(1,Math.max(0,(m-from)/(to-from)))))};
+  upd();ticker=setInterval(upd,1000)}
+
 export function renderToday(){
   const t=today(),W=win(),m=now().min,dn=dayNo(),p=paused(t),hk=habitKeys(t),dd=hk.filter(k=>lg(t)[k]).length;
   const hij=(()=>{try{return new Intl.DateTimeFormat("tr-TR-u-ca-islamic-umalqura",{day:"numeric",month:"long"}).format(new Date(parseYmd(t)+432e5))}catch(e){return""}})();
   const mil=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long",weekday:"long",timeZone:"UTC"}).format(new Date(parseYmd(t)+432e5));
-  // sıradaki / şimdiki vakit kartı
+  // sıradaki / şimdiki vakit kartı: from–to aralığı halkayı, to geri sayımı belirler
+  const marks=[W.T.imsak,W.T.gunes,W.T.ogle,W.T.ikindi,W.T.aksam,W.T.yatsi];
   let N;const curMine=PRAY.find(v=>stat(v.k,W,m)==="cur"&&habitOn(v.k,t)&&!lg(t)[v.k]);
-  if(m<W.T.imsak){const y=addDays(t,-1),need=habitOn("yatsi",y)&&!lg(y).yatsi;N={k:"yatsi",l:"Şimdi · yatsı vakti",cd:fmtCount(W.T.imsak-m),s:"imsaka kalan",mark:need?y:null}}
-  else if(curMine)N={k:curMine.k,l:`Şimdi · ${curMine.n} vakti`,cd:fmtCount(W[curMine.k][1]-m),s:"vaktin çıkmasına kalan",mark:t};
-  else{const nx=PRAY.find(v=>stat(v.k,W,m)==="wait"&&habitOn(v.k,t)&&!lg(t)[v.k])||PRAY.find(v=>stat(v.k,W,m)==="wait");if(nx)N={k:nx.k,l:`Sıradaki · ${nx.n}`,cd:fmtCount(W[nx.k][0]-m),s:`${hm(W[nx.k][0])}’de vakit giriyor`};else{const c=PRAY.find(v=>stat(v.k,W,m)==="cur")||VN.yatsi;N={k:c.k,l:`Şimdi · ${c.n} vakti`,cd:fmtCount(W[c.k][1]-m),s:"vaktin çıkmasına kalan"}}}
+  if(m<W.T.imsak){const y=addDays(t,-1),need=habitOn("yatsi",y)&&!lg(y).yatsi;N={k:"yatsi",l:"Şimdi · yatsı vakti",from:timesFor(y).yatsi-1440,to:W.T.imsak,s:"imsaka kalan",mark:need?y:null}}
+  else if(curMine)N={k:curMine.k,l:`Şimdi · ${curMine.n} vakti`,from:W[curMine.k][0],to:W[curMine.k][1],s:"vaktin çıkmasına kalan",mark:t};
+  else{const nx=PRAY.find(v=>stat(v.k,W,m)==="wait"&&habitOn(v.k,t)&&!lg(t)[v.k])||PRAY.find(v=>stat(v.k,W,m)==="wait");
+    if(nx){const to=W[nx.k][0];N={k:nx.k,l:`Sıradaki · ${nx.n}`,from:Math.max(...marks.filter(x=>x<=m),to-360),to,s:`${hm(to)}’de vakit giriyor`}}
+    else{const c=PRAY.find(v=>stat(v.k,W,m)==="cur")||VN.yatsi;N={k:c.k,l:`Şimdi · ${c.n} vakti`,from:W[c.k][0],to:W[c.k][1],s:"vaktin çıkmasına kalan"}}}
   const col=VCOL[N.k],plan=habitOn(N.k,t)&&S.plans[N.k]?`<span class="pl">Planın: ${planTxt(N.k)}</span>`:"";
-  const nextCard=p?`<div class="next" style="background:${VCOL.bos.g};color:${VCOL.bos.t}"><p class="l">Özel gün modu</p><p class="cd" style="font-size:30px">Dinlenme günü</p><p class="s">Namaz yok, kaza sayılmaz.</p><div class="acts"><button class="b1" id="pz2">Özel günüm bitti</button></div></div>`:
-    `<div class="next" style="background:${col.g};color:${col.t}"><span class="ic">${vIcon(N.k)}</span><p class="l">${N.l}</p><p class="cd" id="cd">${N.cd}</p><p class="s">${N.s}</p>${plan}<div class="acts">${N.mark?`<button class="b1" id="nk" data-d="${N.mark}">✓ Kıldım</button>`:""}<button class="b2" id="nw">${VN[N.k].n} nasıl kılınır? İzle</button></div></div>`;
+  const nextCard=p?`<div class="next" data-k="bos" style="background:${VCOL.bos.g};color:${VCOL.bos.t}"><span class="stars"></span><p class="l">Özel gün modu</p><p class="cd" style="font-size:30px">Dinlenme günü</p><p class="s">Namaz yok, kaza sayılmaz.</p><div class="acts"><button class="b1" id="pz2">Özel günüm bitti</button></div></div>`:
+    `<div class="next" data-k="${N.k}" style="background:${col.g};color:${col.t}"><span class="stars"></span>
+<div class="row"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="pr" id="ringp" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${RING.toFixed(1)}" stroke-dashoffset="${RING.toFixed(1)}" style="stroke:${col.c}"/></svg><span class="ic">${vIcon(N.k)}</span></div>
+<div style="min-width:0"><p class="l">${N.l}</p><p class="cd" id="cd"></p><p class="s">${N.s}</p></div></div>${plan}
+<div class="acts">${N.mark?`<button class="b1" id="nk" data-d="${N.mark}">✓ Kıldım</button>`:""}<button class="b2" id="nw">${ico("oynat")}${VN[N.k].n} nasıl kılınır? İzle</button></div></div>`;
   // ders kartı (öğrenme yolu)
   let lessonCard="";if(learning()){const nl=nextLesson();lessonCard=lessonToday()||!nl?`<div class="coach" style="background:${VCOL.done.g};color:${VCOL.done.t};margin-bottom:14px"><span class="tag">Bugünün dersi</span><h2>Tamamlandı ✓</h2><p class="d">${nl?`Yarın: ${nl[0][2]}. `:""}Ders ${lessonsDone()} / ${LEARN.length}</p></div>`:`<div class="coach" style="background:${VCOL.step.g};color:${VCOL.step.t};margin-bottom:14px"><span class="tag">Bugünün dersi · ${nl[1]+1}/${LEARN.length}</span><h2>${nl[0][2]}</h2><p class="d">5 dakika. 14 derste kılmaya hazır olacaksın.</p><div class="acts"><button class="b1" id="les" data-i="${nl[1]}">Derse başla</button></div></div>`}
   // koçluk kartları
@@ -41,21 +59,28 @@ export function renderToday(){
     if(diff(S.lastCheck||S.start,t)>=7&&S.habits.length){const k=S.habits[S.habits.length-1].k;coach+=`<div class="chk"><h3>Haftalık değerlendirme</h3><p>${VN[k].n} kılmak artık kendiliğinden geliyor mu?</p><div class="faces">${[["😣","Hiç"],["😕","Biraz"],["🙂","Orta"],["😊","Çoğu"],["😍","Tamamen"]].map((x,i)=>`<button data-sc="${i+1}"><span>${x[0]}</span>${x[1]}</button>`).join("")}</div></div>`}
   }
   const yest=addDays(t,-1);const missY=!learning()&&dn>1&&!paused(yest)&&habitKeys(yest).some(k=>!lg(yest)[k]);
-  const kzN=learning()?0:kazaList().length,nl2=!learning()?nextLesson():null;
-  app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>Selam ${esc(S.name)}</b><span>${mil}${hij?" · "+hij:""} · ${esc(S.city.name)}</span></span><span class="daycount">Gün ${Math.min(dn,66)}</span></div>
+  const kzN=learning()?0:kazaList().length,nl2=!learning()?nextLesson():null,dark=effectiveTheme()==="dark";
+  app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>Selam ${esc(S.name)}</b><span>${mil}${hij?" · "+hij:""} · ${esc(S.city.name)}</span></span><span class="daycount">Gün ${Math.min(dn,66)}</span><button class="iconbtn" id="thm" aria-label="${dark?"Gündüz temasına geç":"Gece temasına geç"}">${ico(dark?"gunes":"ay")}</button></div>
+<div class="today-grid"><div>
 ${lessonCard}${nextCard}
-${missY&&S.why?`<div class="tip"><span class="e">💛</span><span><b>Hatırla</b>Dün olmadı ama başlarken şöyle demiştin: “${esc(S.why)}”</span></div>`:""}
-${coach}
 ${!learning()&&hk.length?`<div class="prog"><span class="dots5">${PRAY.map(v=>`<i class="${lg(t)[v.k]?"d":habitOn(v.k,t)?"m":""}"></i>`).join("")}</span><span>Bugün senin vakitlerin: ${dd}/${hk.length}</span></div>`:""}
-<p class="sec">Bugünün vakitleri</p>${vakitRows(learning()?"Öğreniyorsun; işaretlemek isteğe bağlı. Vaktin adına dokun, nasıl kılındığını izle.":"Vaktin adına dokun: nasıl kılındığını izle.")}
-<p class="sec">Araçlar</p><div class="tools"><button class="tool" id="t-q"><span class="e">🧭</span>Kıble<small>${Math.round(qibla())}°</small></button><button class="tool" id="t-z"><span class="e">📿</span>Zikirmatik<small>33×3</small></button><button class="tool" id="t-k"><span class="e">🗓️</span>Kaza<small>${kzN} bekliyor</small></button><button class="tool" id="t-d"><span class="e">📖</span>Dualar<small>${Object.values(S.memo).filter(Boolean).length}/${Object.keys(EZBER).length}</small></button></div>
-<div class="tip"><span class="e">💡</span><span><b>Günün hatırlatması</b>${TIPS[(dn-1)%TIPS.length]}</span></div>
-${nl2&&!lessonToday()?`<button class="step" id="les" data-i="${nl2[1]}"><span class="e">🌱</span><span><b>İsteğe bağlı ders: ${nl2[0][2]}</b><span>5 dakika</span></span></button>`:""}
-${showInstallCard()?`<button class="step" id="ins"><span class="e">📲</span><span><b>Sebat’ı ana ekrana ekle</b><span>Tek dokunuşla aç, internetsiz de çalışsın</span></span></button><button class="link" id="insx" style="padding-top:4px">Şimdi değil</button>`:""}
-${fem()&&!p?'<button class="link" id="pz">Özel gün modunu aç</button>':""}`;
+${missY&&S.why?`<div class="tip"><span class="e">${ico("kalp")}</span><span><b>Hatırla</b>Dün olmadı ama başlarken şöyle demiştin: “${esc(S.why)}”</span></div>`:""}
+${coach}
+<div class="tip"><span class="e">${ico("ampul")}</span><span><b>Günün hatırlatması</b>${TIPS[(dn-1)%TIPS.length]}</span></div>
+</div><div>
+<p class="sec">Bugünün vakitleri<small>${esc(S.city.name)}</small></p>${vakitRows(learning()?"Öğreniyorsun; işaretlemek isteğe bağlı. Vaktin adına dokun, nasıl kılındığını izle.":"Vaktin adına dokun: nasıl kılındığını izle.")}
+<p class="sec">Araçlar</p><div class="tools"><button class="tool" id="t-q"><span class="tic">${ico("kible")}</span>Kıble<small>${Math.round(qibla())}°</small></button><button class="tool" id="t-z"><span class="tic">${ico("tesbih")}</span>Zikirmatik<small>33×3</small></button><button class="tool" id="t-k"><span class="tic">${ico("takvim")}</span>Kaza<small>${kzN} bekliyor</small></button><button class="tool" id="t-d"><span class="tic">${ico("kitap")}</span>Dualar<small>${Object.values(S.memo).filter(Boolean).length}/${Object.keys(EZBER).length}</small></button></div>
+${nl2&&!lessonToday()?`<button class="step" id="les" data-i="${nl2[1]}"><span class="e">${ico("filiz")}</span><span><b>İsteğe bağlı ders: ${nl2[0][2]}</b><span>5 dakika</span></span></button>`:""}
+${showInstallCard()?`<button class="step" id="ins"><span class="e">${ico("telefon")}</span><span><b>Sebat’ı ana ekrana ekle</b><span>Tek dokunuşla aç, internetsiz de çalışsın</span></span></button><button class="link" id="insx" style="padding-top:4px">Şimdi değil</button>`:""}
+${fem()&&!p?'<button class="link" id="pz">Özel gün modunu aç</button>':""}
+</div></div>`;
+  if(!p)startTicker(N.from,N.to);
+  const lm=lastMark();if(lm&&lm.d===t)document.querySelector(`[data-mk="${lm.k}"]`)?.classList.add("pop");
+  if(lm&&N.mark===lm.d&&N.k===lm.k)document.getElementById("nk")?.classList.add("pop");
   const on=(id,f)=>document.getElementById(id)?.addEventListener("click",f);
+  on("thm",()=>{toggleTheme();render()});
   on("nk",e=>{markVakit(e.currentTarget.dataset.d,N.k,"v");render()});on("nw",()=>watch(N.k));on("pz",togglePause);on("pz2",togglePause);
-  on("ins",openInstall);on("insx",hideInstallCard);on("t-q",openQibla);on("t-z",openZikr);on("t-k",openKaza);on("t-d",()=>{S.tab="ogren";save();render();setTimeout(()=>document.getElementById("dualar")?.scrollIntoView(),50)});
+  on("ins",openInstall);on("insx",hideInstallCard);on("t-q",openQibla);on("t-z",openZikr);on("t-k",openKaza);on("t-d",()=>{S.tab="ogren";save();render();setTimeout(()=>document.getElementById("dualar")?.scrollIntoView({behavior:"smooth"}),50)});
   app.querySelectorAll("#les").forEach(b=>b.addEventListener("click",()=>openLesson(+b.dataset.i)));
   app.querySelectorAll("[data-mk]").forEach(b=>b.addEventListener("click",()=>markTap(b.dataset.mk)));
   app.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>watch(b.dataset.w)));

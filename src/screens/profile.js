@@ -6,11 +6,12 @@ import {togglePause} from "./today.js";
 import {dayNo,fem,learning,planTxt,today} from "../state/logic.js";
 import {S,replaceState,save} from "../state/store.js";
 import {env,openInstall} from "../ui/pwa.js";
+import {setTheme} from "../ui/theme.js";
 import {session,signedIn} from "../cloud/session.js";
 import {app,esc,render,toast} from "../ui/dom.js";
 
 export function renderProfile(){
-  const sel=(id,opts,cur)=>`<select id="${id}" style="border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);max-width:55%">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+  const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?"selected":""}>${o[1]}</option>`).join("")}</select>`;
   app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>${esc(S.name)}</b><span>${learning()?"Öğrenme yolu":"Alışkanlık yolu"} · Gün ${Math.min(dayNo(),66)}</span></span></div>
 <p class="sec" style="margin-top:4px">Planım</p>
 <div class="card"><p style="font-weight:800">Neden başladım</p><textarea class="inp" id="why" style="min-height:70px;font-size:17px;margin-top:6px">${esc(S.why)}</textarea>
@@ -25,6 +26,7 @@ ${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight
 <p class="sec">Genel</p>
 <div class="card"><div class="sw"><span>Şehir<small>${esc(S.city.name)}</small></span>${sel("ct",[["","Değiştir"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
 ${fem()?`<div class="sw"><span>Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
+<div class="sw"><span>Görünüm</span><span class="seg" role="group" aria-label="Görünüm">${[["system","Sistem"],["light","Gündüz"],["dark","Gece"]].map(([v,l])=>`<button data-th="${v}" aria-pressed="${(S.theme||"system")===v}">${l}</button>`).join("")}</span></div>
 <div class="sw"><span>Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div>
 ${env().standalone?"":`<div class="sw"><span>Ana ekrana ekle<small>Uygulama gibi açılır, internetsiz çalışır</small></span><button class="pill" id="ins">Nasıl?</button></div>`}</div>
 ${signedIn()?`<p class="sec">Hesap</p>
@@ -47,6 +49,7 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("pz")?.addEventListener("click",togglePause);
   $("ins")?.addEventListener("click",openInstall);
   $("lo")?.addEventListener("click",()=>{if(confirm("Çıkış yapılsın mı? İlerlemen hesabında kalır."))import("../cloud/account.js").then(m=>m.logout())});
+  app.querySelectorAll("[data-th]").forEach(b=>b.addEventListener("click",()=>{setTheme(b.dataset.th);render()}));
   $("zz").addEventListener("click",()=>{S.z=S.z>1?1:1.15;save();render()});
   $("dj").addEventListener("change",e=>{const ns=addDays(today(),-(+e.target.value-1));S.habits.forEach(h=>h.from=ns);S.start=ns;S.startMin=null;S.lastCheck=ns;S.pauses=[];S.pauseFrom=null;save();toast(`Gün ${e.target.value}`);render()});
   $("lk").addEventListener("click",()=>{S.lockOff=!S.lockOff;save();render()});

@@ -30,23 +30,24 @@ export function solve(p){
 }
 export const pts=a=>a.map(P=>P[0].toFixed(1)+" "+P[1].toFixed(1)).join(" L ");
 let FIGN=0;
-export function figSVG(f){const id="hc"+(++FIGN),C=f?{top:"#9B7BEA",low:"#9B7BEA",scarf:"#6E56CF"}:{top:"#5B6CFF",low:"#2E3A63"};
+export function figSVG(f){const id="hc"+(++FIGN),C=f?{top:"var(--fig-f)",low:"var(--fig-f)",scarf:"var(--fig-scarf)"}:{top:"var(--fig-top)",low:"var(--fig-low)"};
+const st=(k,c)=>`style="${k}:${c}"`;
 return `<svg class="stage" viewBox="-52 -68 132 116" aria-hidden="true" data-f="${f?1:0}">
 <defs><clipPath id="${id}"><circle class="hcc" r="8"/></clipPath></defs>
-<rect x="-38" y="38.5" width="108" height="5" rx="2.5" fill="#FF7A59" opacity=".3"/><rect x="-34" y="39.5" width="100" height="3" rx="1.5" fill="#FF7A59" opacity=".5"/>
-<text x="78" y="-58" text-anchor="end" font-size="7" fill="var(--muted)" font-family="Alegreya Sans, sans-serif">kıble →</text>
+<rect x="-38" y="38.5" width="108" height="5" rx="2.5" ${st("fill","var(--fig-mat)")} opacity=".3"/><rect x="-34" y="39.5" width="100" height="3" rx="1.5" ${st("fill","var(--fig-mat)")} opacity=".5"/>
+<text x="78" y="-58" text-anchor="end" font-size="7" ${st("fill","var(--muted)")} font-family="Nunito, sans-serif">kıble →</text>
 <g stroke-linecap="round" stroke-linejoin="round" fill="none">
-<path class="ft" stroke="#2B2B2B" stroke-width="6"/>
-<path class="sh" stroke="${C.low}" stroke-width="${f?12:10}"/>
-<path class="th" stroke="${C.low}" stroke-width="${f?14:12}"/>
-<path class="bd" stroke="${C.top}" stroke-width="18"/>
-<path class="nk" stroke="${f?C.scarf:"#E0B48F"}" stroke-width="${f?13:6}"/>
-<path class="ua" stroke="${C.top}" stroke-width="8"/>
-<path class="fa" stroke="${C.top}" stroke-width="7"/>
+<path class="ft" ${st("stroke","var(--fig-dark)")} stroke-width="6"/>
+<path class="sh" ${st("stroke",C.low)} stroke-width="${f?12:10}"/>
+<path class="th" ${st("stroke",C.low)} stroke-width="${f?14:12}"/>
+<path class="bd" ${st("stroke",C.top)} stroke-width="18"/>
+<path class="nk" ${st("stroke",f?C.scarf:"var(--fig-skin)")} stroke-width="${f?13:6}"/>
+<path class="ua" ${st("stroke",C.top)} stroke-width="8"/>
+<path class="fa" ${st("stroke",C.top)} stroke-width="7"/>
 </g>
-<circle class="hn" r="3.4" fill="#E0B48F"/>
-${f?`<circle class="sc" r="10.2" fill="${C.scarf}"/><circle class="fc" r="6.3" fill="#E0B48F"/>`:`<circle class="hd" r="8" fill="#E0B48F"/><circle class="cap" r="5.6" fill="#F4F1EA" clip-path="url(#${id})"/>`}
-<circle class="ey" r="1.1" fill="#2B2B2B"/></svg>`}
+<circle class="hn" r="3.4" ${st("fill","var(--fig-skin)")}/>
+${f?`<circle class="sc" r="10.2" ${st("fill",C.scarf)}/><circle class="fc" r="6.3" ${st("fill","var(--fig-skin)")}/>`:`<circle class="hd" r="8" ${st("fill","var(--fig-skin)")}/><circle class="cap" r="5.6" ${st("fill","var(--fig-cap)")} clip-path="url(#${id})"/>`}
+<circle class="ey" r="1.1" ${st("fill","var(--fig-dark)")}/></svg>`}
 export const lerp=(a,b,k)=>{const o={};for(const x in a)o[x]=a[x]+(b[x]-a[x])*k;return o};
 export const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 

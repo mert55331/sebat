@@ -14,4 +14,7 @@ png(src,512,"maskable-512.png");
 png(src,180,"apple-touch-icon.png");
 png(rounded,32,"favicon-32.png");
 writeFileSync(new URL("icon.svg",out),rounded);
+// Uygulama içinde (satış sayfası, kurulum talimatı) kullanılan logo.
+mkdirSync(new URL("../src/assets/",import.meta.url),{recursive:true});
+writeFileSync(new URL("../src/assets/logo.svg",import.meta.url),rounded);
 console.log("ikonlar public/icons/ içinde");

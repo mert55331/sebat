@@ -27,4 +27,7 @@ export function closeSheet(){document.querySelector(".sheetbg")?.remove()}
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.querySelector(".sheetbg"))closeSheet();else if(OV)closeOv()});
 
 /** Vakti işaretler, mesajı ve yeni kilometre taşlarını gösterir. */
-export function markVakit(d,k,how){toast(logVakit(d,k,how));checkMiles().forEach(milestoneToast)}
+let last=null;
+/** Son işaretlenen vakit (1,5 sn içinde): ekran yeniden çizilince düğmesi canlandırılır. */
+export const lastMark=()=>last&&Date.now()-last.at<1500?last:null;
+export function markVakit(d,k,how){toast(logVakit(d,k,how));last={d,k,at:Date.now()};navigator.vibrate?.(18);checkMiles().forEach(milestoneToast)}

@@ -1,6 +1,7 @@
 // PWA: service worker kaydı, sessiz güncelleme ve "Ana ekrana ekle" yönlendirmesi (iPhone ve Android ayrı).
 import {registerSW} from "virtual:pwa-register";
 import {detectEnv} from "../lib/platform.js";
+import LOGO from "../assets/logo.svg";
 import {S,save} from "../state/store.js";
 import {addDays,parseYmd} from "../lib/time.js";
 import {today} from "../state/logic.js";
@@ -31,7 +32,7 @@ export function hideInstallCard(){S.installHide=addDays(today(),7);save();render
 
 const SHARE='<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-4px" fill="none" stroke="var(--pri)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Paylaş simgesi"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 const PLUS='<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-4px" fill="none" stroke="var(--pri)" stroke-width="2" stroke-linecap="round" aria-label="Ekle simgesi"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-const ICON='<img src="/icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px">';
+const ICON=`<img src="${LOGO}" alt="" width="52" height="52">`;
 const steps=a=>`<ol style="padding-left:22px;margin:4px 0 6px">${a.map(x=>`<li style="margin-bottom:10px">${x}</li>`).join("")}</ol>`;
 
 function sheet(sub,body,extra=""){

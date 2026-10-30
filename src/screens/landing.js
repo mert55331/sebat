@@ -1,4 +1,5 @@
 import {CONFIG} from "../config.js";
+import ICON from "../assets/logo.svg";
 import {cloudEnabled} from "../cloud/config.js";
 import {session} from "../cloud/session.js";
 import {stepsFor} from "../lib/figure.js";
@@ -7,7 +8,7 @@ import {app,render} from "../ui/dom.js";
 import {mountPlayer} from "../ui/player.js";
 
 export function renderLanding(){
-  app.innerHTML=`<section class="land"><p class="brand">Sebat</p><h1>66 günde namaza başla, alışkanlık hâline getir.</h1>
+  app.innerHTML=`<section class="land"><p class="brand"><img src="${ICON}" alt="">Sebat</p><h1>66 günde namaza başla, alışkanlık hâline getir.</h1>
 <p class="lead">Bilmiyorsan öğrenerek, biliyorsan alışkanlık kurarak. Sana göre ilerleyen bir yol.</p><div id="hero"></div>
 <ul class="feat"><li>Namazı bilmeyene günde 5 dakikalık dersler</li><li>Bilene tek dokunuşla vakit takibi</li><li>Şehrine göre namaz vakitleri</li><li>Her namazı hareket hareket izle</li><li>Seri baskısı yok, kaza ile tamamla</li></ul>
 <p class="price">${CONFIG.PRICE} <small>tek seferlik</small></p><button class="btn" id="buy" style="margin-top:12px">Satın al</button><button class="link" id="has">Erişim kodum var</button>${cloudEnabled?'<button class="link" id="lgn" style="padding-top:0">Hesabın var mı? Giriş yap</button>':""}
