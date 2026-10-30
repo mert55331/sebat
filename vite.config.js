@@ -1,4 +1,38 @@
 import {defineConfig} from "vite";
+import {VitePWA} from "vite-plugin-pwa";
+
 export default defineConfig({
+  plugins:[VitePWA({
+    // Yeni sürüm kendiliğinden kurulmaz; ui/pwa.js kullanıcı uygulamadan çıkınca etkinleştirir.
+    registerType:"prompt",
+    injectRegister:false,
+    includeAssets:["icons/apple-touch-icon.png","icons/favicon-32.png","icons/icon.svg"],
+    manifest:{
+      id:"/",
+      name:"Sebat – namaz koçu",
+      short_name:"Sebat",
+      description:"66 günde namaza başla, alışkanlık hâline getir.",
+      lang:"tr",
+      dir:"ltr",
+      start_url:"/",
+      scope:"/",
+      display:"standalone",
+      orientation:"portrait",
+      background_color:"#F4F7FF",
+      theme_color:"#F4F7FF",
+      categories:["lifestyle","education"],
+      icons:[
+        {src:"icons/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
+        {src:"icons/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},
+        {src:"icons/maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}
+      ]
+    },
+    workbox:{
+      // Uygulama kabuğu, yazı tipleri ve ikonlar önbellekte: internet olmadan tamamen açılır.
+      globPatterns:["**/*.{js,css,html,woff2,png,svg}"],
+      navigateFallback:"index.html",
+      cleanupOutdatedCaches:true
+    }
+  })],
   test:{environment:"node",include:["tests/**/*.test.js"]}
 });

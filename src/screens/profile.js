@@ -5,6 +5,7 @@ import {readyScreen} from "./lesson.js";
 import {togglePause} from "./today.js";
 import {dayNo,fem,learning,planTxt,today} from "../state/logic.js";
 import {S,replaceState,save} from "../state/store.js";
+import {env,openInstall} from "../ui/pwa.js";
 import {app,esc,render,toast} from "../ui/dom.js";
 
 export function renderProfile(){
@@ -23,7 +24,8 @@ ${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight
 <p class="sec">Genel</p>
 <div class="card"><div class="sw"><span>Şehir<small>${esc(S.city.name)}</small></span>${sel("ct",[["","Değiştir"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
 ${fem()?`<div class="sw"><span>Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
-<div class="sw"><span>Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div></div>
+<div class="sw"><span>Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div>
+${env().standalone?"":`<div class="sw"><span>Ana ekrana ekle<small>Uygulama gibi açılır, internetsiz çalışır</small></span><button class="pill" id="ins">Nasıl?</button></div>`}</div>
 <details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
 <div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
 <div class="sw"><span>Saat kilidini kaldır</span><button class="tog" id="lk" aria-pressed="${S.lockOff}"></button></div>
@@ -39,6 +41,7 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("bdb").addEventListener("click",()=>{S.buddy=$("bd").value.trim();save();const link=`https://sebat.app/destek/${encodeURIComponent((S.buddy||"davet").toLowerCase())}`;(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("Davet linki kopyalandı."),()=>toast("Link: "+link))});
   $("ct").addEventListener("change",e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(c){S.city={name:c[0],lat:c[1],lng:c[2],tz:3};save();render()}});
   $("pz")?.addEventListener("click",togglePause);
+  $("ins")?.addEventListener("click",openInstall);
   $("zz").addEventListener("click",()=>{S.z=S.z>1?1:1.15;save();render()});
   $("dj").addEventListener("change",e=>{const ns=addDays(today(),-(+e.target.value-1));S.habits.forEach(h=>h.from=ns);S.start=ns;S.startMin=null;S.lastCheck=ns;S.pauses=[];S.pauseFrom=null;save();toast(`Gün ${e.target.value}`);render()});
   $("lk").addEventListener("click",()=>{S.lockOff=!S.lockOff;save();render()});

@@ -1,9 +1,20 @@
 // Giriş noktası: ekran seçimi, sekmeler ve dakikalık yenileme.
+import "@fontsource/nunito/latin-400.css";
+import "@fontsource/nunito/latin-ext-400.css";
+import "@fontsource/nunito/latin-600.css";
+import "@fontsource/nunito/latin-ext-600.css";
+import "@fontsource/nunito/latin-700.css";
+import "@fontsource/nunito/latin-ext-700.css";
+import "@fontsource/nunito/latin-800.css";
+import "@fontsource/nunito/latin-ext-800.css";
+import "@fontsource/nunito/latin-900.css";
+import "@fontsource/nunito/latin-ext-900.css";
 import "./styles.css";
 import {S,save} from "./state/store.js";
 import {now,today,win,stat} from "./state/logic.js";
 import {PRAY} from "./content/vakit.js";
 import {tabs,setRender,ovOpen} from "./ui/dom.js";
+import {setupSW} from "./ui/pwa.js";
 import {renderLanding} from "./screens/landing.js";
 import {renderOnboard} from "./screens/onboard.js";
 import {renderToday} from "./screens/today.js";
@@ -24,3 +35,4 @@ setRender(render);
 tabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{S.tab=b.dataset.tab;save();render();scrollTo(0,0)}));
 let sig="";setInterval(()=>{if(!S.started||ovOpen()||document.querySelector(".sheetbg"))return;const W=win(),m=now().min,s=PRAY.map(v=>stat(v.k,W,m)).join()+today();if(s!==sig){sig=s;render()}else if(S.tab==="bugun")render()},60000);
 render();
+setupSW();
