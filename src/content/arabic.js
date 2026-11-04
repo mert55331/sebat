@@ -1,13 +1,13 @@
-// Namazda ve zikirde okunanların Arapça metinleri. Kur'an'dan olanlar (Fatiha, sureler, Rabbenâ) hafız kaydıyla
-// çalınır (content/audio.js); buradakiler kayıt yokken cihazın Arapça sesiyle okunur. Hafız kaydı eklenince
-// (audio.js'e aynı anahtarla) kayıt öncelikli olur. Metinler din görevlisi kontrolünden geçmelidir.
+// Namazda ve zikirde okunanların Arapça metinleri (ekranda gösterilir). Ses yalnız hafız kaydıyla çalınır:
+// Kur'an'dan olanlar AlQuran Cloud'dan, diğerleri src/assets/audio/<anahtar>.mp3 eklenince (docs/SES-KAYITLARI.md).
+// Metinler din görevlisi kontrolünden geçmelidir.
 export const ARABIC={
   tekbir:"اللَّهُ أَكْبَرُ",
   // Besmele Fatiha kaydının 1. ayetinde (ve sure kayıtlarının başında) okunur; burada yalnız Eûzü.
   euzu:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
   subhaneke:"سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَٰهَ غَيْرُكَ",
   ruku:"سُبْحَانَ رَبِّيَ الْعَظِيمِ",
-  kavme:"سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ. رَبَّنَا لَكَ الْحَمْدُ",
+  kavme:"سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ. رَبَّنَا وَلَكَ الْحَمْدُ، حَمْداً كَثِيراً طَيِّباً مُبَارَكاً فِيهِ",
   secde:"سُبْحَانَ رَبِّيَ الْأَعْلَى",
   ettehiyyatu:"التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ. السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ. أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
   salli:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
