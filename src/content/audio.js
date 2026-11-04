@@ -1,9 +1,8 @@
 // Kayıtlı sesler: her anahtar bir ses adresi ya da sırayla çalınacak adres listesi. Uygulamada tek hoca okur.
 // - Sureler ve Kur'an'dan olan dualar: Mişari Raşid el-Afasi, AlQuran Cloud CDN'inden ayet ayet.
-// - Kur'an'dan olmayanlar: src/assets/audio/<anahtar>.mp3 kendiliğinden kullanılır. Şu an tekbir, Eûzü, Sübhaneke,
-//   rükû/secde tesbihleri, Semiallâhü+Rabbenâ, Ettehiyyâtü, Salli-Bârik, Kunut 2, Sübhânallah ve Allâhu ekber var: Hisnü'l-Müslim kayıtları, okuyan
-//   Hamad ed-Düreyhim (kaynak ve lisans notu: docs/SES-KAYITLARI.md). Kaydı olmayanın sesi yoktur;
-//   cihazın konuşma sesiyle Arapça okunmaz.
+// - Kur'an'dan olmayanlar (tekbir, Sübhaneke, tesbihler, Ettehiyyâtü, Salli-Bârik, Kunut, selam, zikirler):
+//   hocanın kaydı src/assets/audio/<anahtar>.mp3 olarak konunca kendiliğinden kullanılır (liste ve kayıt
+//   rehberi: docs/SES-KAYITLARI.md). Kaydı olmayanın sesi yoktur; cihazın konuşma sesi kullanılmaz.
 // - "vakit": vakit girince çalan ses (yoksa uygulama zil sesi üretir).
 import {surahUrls,ayahUrl} from "../lib/quran.js";
 
@@ -24,4 +23,4 @@ export const AUDIO={
 };
 // Zikirmatikteki "Allâhu ekber" ayrı kaydı yoksa tekbir kaydıyla okunur.
 if(!AUDIO.allahuekber&&AUDIO.tekbir)AUDIO.allahuekber=AUDIO.tekbir;
-export const AUDIO_CREDIT="Kur’an: Mişari Raşid el-Afasi · Dualar: Hamad ed-Düreyhim (Hisnü’l-Müslim)";
+export const AUDIO_CREDIT="Okuyan: Mişari Raşid el-Afasi";

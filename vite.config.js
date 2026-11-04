@@ -29,8 +29,9 @@ export default defineConfig({
     },
     workbox:{
       // Uygulama kabuğu, yazı tipleri ve ikonlar önbellekte: internet olmadan tamamen açılır.
-      globPatterns:["**/*.{js,css,html,woff2,png,svg,mp3}"],
-      maximumFileSizeToCacheInBytes:6*1024*1024,
+      // Ses dosyaları servis çalışanından geçirilmez: iPhone Safari ses için parça parça (Range) istek atar,
+      // önbellekten tam yanıt gelince çalmayabiliyor. Sesler ui/sound.js içinde ayrıca önbelleğe alınır.
+      globPatterns:["**/*.{js,css,html,woff2,png,svg}"],
       navigateFallback:"index.html",
       cleanupOutdatedCaches:true
     }

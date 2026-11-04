@@ -68,7 +68,7 @@ export function openZikr(){const seq=[["Sübhânallah","subhanallah",33,"Allah h
 <div class="pbar" style="max-width:240px;margin:12px auto">${seq.map((_,j)=>`<i class="${j<i?"d":j===i?"c":""}"></i>`).join("")}</div>
 ${hasRec?`<div class="sw" style="max-width:320px;margin:0 auto"><span>Sesli zikir<small>Her sayımda hafız okur</small></span><button class="tog" id="zv" aria-pressed="${voiceOn()}"></button></div>`:""}`;
     o.querySelector("#zv")?.addEventListener("click",()=>{S.zikrVoice=!voiceOn();save();if(!voiceOn())stopAudio();draw(o)});
-    o.querySelector("#tap").addEventListener("pointerdown",e=>{e.preventDefault();n++;const rec=voiceOn()&&canRecite(key);
+    o.querySelector("#tap").addEventListener("click",()=>{n++;const rec=voiceOn()&&canRecite(key);
       if(rec)recite([key]);
       if(n>=max){if(!rec)sfx.done();buzz([40,40,40]);if(i<seq.length-1){i++;n=0}else{toast("Tesbihat tamam. Allah kabul etsin.");S.zikr++;save();setTimeout(closeOv,rec?1500:0);return}}else{if(!rec)sfx.tick();buzz(12)}
       draw(o)})};

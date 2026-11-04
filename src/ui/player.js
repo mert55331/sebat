@@ -5,7 +5,7 @@ import {ARABIC} from "../content/arabic.js";
 import {S,save} from "../state/store.js";
 import {ico} from "./icons.js";
 import {toast} from "./dom.js";
-import {stopAudio,sayAll,canRecite} from "./sound.js";
+import {stopAudio,sayAll,canRecite,primeAudio} from "./sound.js";
 
 export const reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function draw(svg,p){const j=solve(p),f=svg.dataset.f==="1";
@@ -42,11 +42,12 @@ export function mountPlayer(el,steps,f,onStep){
       if(recs.length)sayAll(recs.map(k=>({ar:k})),()=>{if(my!==token)return;spoken=true;next()});else spoken=true}
     const run=()=>{if(my!==token||!el.isConnected)return;const nx=segs.shift();if(nx){tween(nx,reduce?0:850,()=>{if(segs.length)tm=setTimeout(run,nx==="selamR"?900:150);else run()})}
       else{moved=true;next()}};run()}
-  pp.addEventListener("click",()=>{play=!play;if(play&&i===steps.length-1)goStep(0);else if(play)goStep(i);else{token++;clearTimeout(tm);stopAudio();ui()}});
-  el.querySelector(".vo")?.addEventListener("click",e=>{S.voice=!S.voice;save();const b=e.currentTarget;b.setAttribute("aria-pressed",S.voice);b.innerHTML=ico(S.voice?"ses":"sessiz");
+  pp.addEventListener("click",()=>{if(S.voice)primeAudio();play=!play;if(play&&i===steps.length-1)goStep(0);else if(play)goStep(i);else{token++;clearTimeout(tm);stopAudio();ui()}});
+  el.querySelector(".vo")?.addEventListener("click",e=>{S.voice=!S.voice;save();if(S.voice)primeAudio();const b=e.currentTarget;b.setAttribute("aria-pressed",S.voice);b.innerHTML=ico(S.voice?"ses":"sessiz");
     if(S.voice){goStep(i)}else stopAudio()});
   el.querySelector(".pv").addEventListener("click",()=>{play=false;goStep(i-1,false)});
   el.querySelector(".nx").addEventListener("click",()=>{play=false;goStep(i+1,false)});
+  if(S.voice)primeAudio();   // oynatıcı bir dokunuşla açılır
   draw(svg,cur);goStep(0);
   return{stop(){token++;clearTimeout(tm);stopAudio()}}
 }
