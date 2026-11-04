@@ -3,8 +3,8 @@
 Uygulamada Arapça okumalar yalnız gerçek hafız sesiyle çalınır; telefonun konuşma sesiyle Arapça okunmaz.
 
 - **Kur'an'dan olanlar:** Fatiha, sureler ve Rabbenâ Mişari Raşid el-Afasi'nin sesiyle çalıyor (AlQuran Cloud).
-- **Namaz duaları (Hisnü'l-Müslim):** Sübhaneke, rükû ve secde tesbihleri, Semiallâhü + Rabbenâ, Ettehiyyâtü, Salli-Bârik ve Kunut 2 için `src/assets/audio/` içinde kayıt var.
-- **Kayıt gerekenler:** Tekbir, Eûzü, selam, Kunut 1 ve zikirler (Sübhânallah, Elhamdülillâh, Allâhu ekber). Bunlar tek başına hiçbir kaynakta bulunamadı; kaydı gelene kadar uygulamada Arapça yazısı görünür, sesi çalınmaz.
+- **Namaz duaları (Hisnü'l-Müslim):** Tekbir, Eûzü, Sübhaneke, rükû ve secde tesbihleri, Semiallâhü + Rabbenâ, Ettehiyyâtü, Salli-Bârik, Kunut 2, Sübhânallah ve Allâhu ekber (zikir) için `src/assets/audio/` içinde kayıt var.
+- **Kayıt gerekenler:** Selam, Kunut 1 ve Elhamdülillâh. Bunlar tek başına hiçbir kaynakta bulunamadı; kaydı gelene kadar uygulamada Arapça yazısı görünür, sesi çalınmaz. (Projede ses dosyası olmayan, yalnız metin içeren kaynaklar da incelendi: fitrahive/dua-dhikr.)
 
 ## Hisnü'l-Müslim kayıtları: kaynak ve lisans
 
@@ -20,12 +20,15 @@ Uygulamada Arapça okumalar yalnız gerçek hafız sesiyle çalınır; telefonun
 | `ettehiyyatu.mp3` | 52 | Olduğu gibi |
 | `salli.mp3` | 53 | Olduğu gibi |
 | `kunut2.mp3` | 118 | Olduğu gibi |
+| `tekbir.mp3` (zikirmatikte "Allâhu ekber" de bu) | 241 ("Allâhu ekber!", sevinç anındaki tekbir) | Olduğu gibi (1,9 sn) |
+| `euzu.mp3` | 193 | Yalnız ilk parça (0–2,75 sn); arkasındaki, metinde olmayan parça atıldı |
+| `subhanallah.mp3` | 240 ("Sübhânallah!") | Yalnız ilk parça (0–3,6 sn) |
 
 Bütün dosyalarda baştaki ve sondaki sessizlik kesildi, ses seviyesi eşitlendi (loudnorm −16 LUFS) ve dosyalar 80 kbps mono MP3'e çevrildi.
 
 > **Lisans uyarısı:** Kaynak repoda bir lisans dosyası yok. Bu kayıtlar ücretli bir uygulamada kullanılmadan önce hisnmuslim.com'dan ya da hak sahibinden yazılı izin alınmalı. İzin alınamazsa aynı dosya adlarıyla kendi kayıtlarınızı koymanız yeterli; kod değişmez.
 >
-> 33 ve 41 numaralı kayıtlarda tesbihten sonra başka konuşma parçaları da var (muhtemelen metindeki "üç kere" notu okunmuş). Uygulamada yalnız ilk parça kullanılıyor. Doğru kesildiğini bir kez dinleyerek kontrol edin.
+> 33, 41, 193 ve 240 numaralı kayıtlarda, metinde olmayan ek konuşma parçaları var (muhtemelen "üç kere" gibi notlar okunmuş). Uygulamada yalnız ilk parça kullanılıyor. Doğru kesildiğini bir kez dinleyerek kontrol edin. 241 ve 240 numaralı kayıtlar hayret/sevinç anındaki zikirlerdir; tonlamanın namaz için uygun olduğu dinlenerek onaylanmalı.
 
 ## Nasıl eklenir
 
