@@ -1,69 +1,80 @@
-// Sesler: kısa efektler (Web Audio ile üretilir: zil, tık) ve gerçek hafız kayıtları. Konuşma sentezi (TTS) yok.
-// Tarayıcılar ses için önce bir dokunuş ister; ilk dokunuşta ses motoru hazırlanır.
+// Sesler. Konuşma sentezi (TTS) yoktur.
+// 1) Efektler (zikir tıkı, zil): uygulama kısa WAV dosyaları üretir ve HTML ses öğesiyle çalar. Web Audio
+//    kullanılmaz: iPhone sessiz moddayken Web Audio susar, ses öğesi ise medya olarak çalar.
+// 2) Hafız kayıtları (content/audio.js): tek bir ses öğesiyle, dokunuşun içinde hemen başlatılarak çalınır.
+//    iPhone, dokunuşla başlamayan ilk çalmayı engeller; aynı öğe sonra dokunuşsuz da çalabilir (ayet ayet okuma).
 import {S} from "../state/store.js";
 import {AUDIO} from "../content/audio.js";
 
-let ctx=null;
-const ac=()=>{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==="suspended")ctx.resume().catch(()=>{});return ctx};
-addEventListener("pointerdown",()=>ac(),{once:true,capture:true});
 export const soundOn=()=>S.sound!==false;
-
-/** Tek bir yumuşak nota: f (Hz), başlangıç gecikmesi, süre, ses düzeyi, dalga tipi. */
-function tone(f,at=0,dur=.25,vol=.18,type="sine"){const a=ac();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();
-  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
-/** Zil: temel nota ve üst armonikleri (çan rengi). */
-const bell=(f,at=0,vol=.16)=>{tone(f,at,1.6,vol);tone(f*2.01,at,1.1,vol*.35);tone(f*3.02,at,.7,vol*.15)};
-
-export const sfx={
-  tick(){if(soundOn())tone(1450,0,.045,.09,"triangle")},
-  /** Zikirde 33'e ulaşınca, işaretlemede */
-  done(){if(soundOn()){bell(659.3);bell(987.8,.14,.12)}},
-  /** Vakit girdi: üç notalı sakin zil */
-  vakit(){if(!soundOn())return;if(AUDIO.vakit){play(AUDIO.vakit);return}bell(523.3);bell(659.3,.35);bell(784,.7,.14)},
-  /** Kıbleye dönüldü */
-  aligned(){if(soundOn())bell(880,0,.12)},
-  tap(){if(soundOn())tone(520,0,.06,.07,"sine")}
-};
 export const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
 
-/* ===== kayıtlı sesler ===== */
-// Bir kez dinlenen ses telefondaki önbelleğe (Cache Storage) dosya olarak yazılır, sonra internetsiz de çalar.
-// Önbellekten çalarken blob adresi kullanılır: iPhone Safari'de servis çalışanı üzerinden ses akışı güvenilir değil.
-const CACHE="sebat-ses-v1";
-const canCache=()=>typeof caches!=="undefined";
-async function resolveSrc(url){
-  if(!canCache()||!/^https?:/.test(url))return url;
-  try{const c=await caches.open(CACHE),hit=await c.match(url);if(hit)return URL.createObjectURL(await hit.blob())}catch(e){}
-  // Arka planda indir (sunucu izin verirse); başarısız olursa doğrudan akıştan çalmaya devam edilir.
-  fetch(url,{mode:"cors"}).then(r=>{if(r.ok)return caches.open(CACHE).then(c=>c.put(url,r))}).catch(()=>{});
-  return url;
-}
-// Tek bir ses öğesi yeniden kullanılır: iPhone, dokunuşla açılan öğenin sonraki ayetleri de çalmasına izin verir,
-// her ayet için yeni öğe yaratılırsa ikinciden sonrasını engeller.
-let el=null,seq=0,blob=null,unlocked=false;
+/* ===== efektler ===== */
+/** fn(t) → [-1,1] örneklerinden mono 16 bit WAV üretir, blob adresi döndürür. */
+function wav(fn,dur,rate=22050){const n=Math.floor(dur*rate),b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,fn(i/rate)))*32767,true);
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+const TAU=2*Math.PI;
+/** Çan: temel nota ve sönen üst armonikler. */
+const bell=(f,t0,vol)=>t=>{if(t<t0)return 0;const x=t-t0,e=Math.min(1,x/.006)*Math.exp(-x/.5);
+  return vol*e*(Math.sin(TAU*f*x)+.35*Math.exp(-x*1.5)*Math.sin(TAU*f*2.01*x)+.15*Math.exp(-x*3)*Math.sin(TAU*f*3.02*x))};
+const mix=(...fs)=>t=>fs.reduce((s,f)=>s+f(t),0);
+const SFX={
+  tick:[t=>.55*Math.min(1,t/.002)*Math.exp(-t/.012)*Math.sin(TAU*1450*t),.07],
+  done:[mix(bell(659.3,0,.32),bell(987.8,.14,.22)),1.9],
+  vakit:[mix(bell(523.3,0,.3),bell(659.3,.35,.3),bell(784,.7,.26)),2.7],
+  aligned:[bell(880,0,.28),1.4]
+};
+const pools={};
+/** Efekti çalar; hızlı art arda dokunuşlar için her efektin 4 ses öğesi sırayla kullanılır. */
+function fx(name){if(!soundOn())return;
+  const p=pools[name]||(pools[name]={url:wav(...SFX[name]),els:[],i:0});
+  let a=p.els[p.i];if(!a){a=p.els[p.i]=new Audio(p.url);a.preload="auto"}p.i=(p.i+1)%4;
+  try{a.currentTime=0}catch(e){}a.play().catch(()=>{})}
+export const sfx={
+  tick:()=>fx("tick"),
+  /** Zikirde 33'e ulaşınca, işaretlemede */
+  done:()=>fx("done"),
+  /** Vakit girdi (uygulama açıkken) */
+  vakit(){if(!soundOn())return;if(AUDIO.vakit){play(AUDIO.vakit);return}fx("vakit")},
+  /** Kıbleye dönüldü */
+  aligned:()=>fx("aligned")
+};
+
+/* ===== hafız kayıtları ===== */
+// Dinlenen kayıt arka planda telefona (Cache Storage) indirilir; sonraki çalmalarda oradan (blob adresiyle)
+// çalınır, internetsiz de çalışır. Çalma hiçbir zaman önbelleği beklemez.
+const CACHE="sebat-ses-v1",ready=new Map(),warming=new Set();
+async function warm(url){
+  if(ready.has(url)||warming.has(url)||typeof caches==="undefined"||!/^https?:/.test(url))return;warming.add(url);
+  try{const c=await caches.open(CACHE);let r=await c.match(url);
+    if(!r){const f=await fetch(url,{mode:"cors"});if(!f.ok)return;await c.put(url,f.clone());r=f}
+    ready.set(url,URL.createObjectURL(await r.blob()))}catch(e){}finally{warming.delete(url)}}
+let el=null,seq=0,rtok=0,silent=null;
 const player=()=>el||(el=new Audio());
-// iPhone: ses öğesi ancak bir dokunuşun içinde çalınırsa "açılır"; sonra dokunuşsuz da çalar (sure ayetleri,
-// oynatıcıda anlatımdan sonra gelen okuma). İlk dokunuşlarda kısa bir sessizlik çalınarak öğe açılır.
-const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
-addEventListener("pointerdown",()=>{if(unlocked)return;const a=player();if(!a.paused)return;a.src=SILENT;a.play().then(()=>{unlocked=true;a.pause()},()=>{})},{capture:true});
-const freeBlob=()=>{if(blob){URL.revokeObjectURL(blob);blob=null}};
-let rtok=0;
-export function stopAudio(){seq++;rtok++;if(el){el.pause();el.onended=el.onerror=null}freeBlob()}
+/**
+ * Bir dokunuşun içinde çağrılır (Oynat, ses düğmesi): ortak ses öğesi kısa bir sessizlikle çalınıp hazırlanır.
+ * Böylece birkaç saniye sonra dokunuşsuz başlayan okuma (oynatıcıda kıyam adımı) iPhone'da engellenmez.
+ * Bir kayıt çalarken hiçbir şey yapmaz.
+ */
+export function primeAudio(){const a=player();if(!a.paused||a.onended)return;
+  a.src=silent||(silent=wav(()=>0,.05));a.play().then(()=>{if(!a.onended)a.pause()},()=>{})}
+/** Çalan her kaydı durdurur ve bekleyen okuma sıralarını iptal eder. */
+export function stopAudio(){seq++;rtok++;if(el){el.onended=el.onerror=null;el.pause()}}
 /**
  * Kaydı (ya da kayıt listesini sırayla) çalar. Bitince onEnd(true); çalınamazsa onEnd(false).
  * opts.start: listede başlanacak sıra, opts.onItem(i): her öğe başlarken (vurgulama için).
- * Çalan öğenin sıradakini arka planda önbelleğe indirir, öğeler arası bekleme kısalır.
  */
 export function play(src,onEnd,opts={}){stopAudio();playList(src,onEnd,opts)}
-/** play'in durdurmadan çalan hâli (recite sırasının içinde kullanılır). */
 function playList(src,onEnd,opts={}){seq++;const list=[].concat(src),my=seq,a=player();let i=opts.start||0;
-  const fail=()=>{if(my===seq){a.onended=a.onerror=null;onEnd?.(false)}};
-  const next=async()=>{if(my!==seq)return;freeBlob();if(i>=list.length){a.onended=a.onerror=null;onEnd?.(true);return}
-    const k=i++,url=await resolveSrc(list[k]);if(my!==seq){if(url.startsWith("blob:"))URL.revokeObjectURL(url);return}
-    if(url.startsWith("blob:"))blob=url;
-    a.onended=next;a.onerror=fail;a.src=url;opts.onItem?.(k);a.play().catch(fail);
-    if(i<list.length)resolveSrc(list[i]).then(u=>{if(u.startsWith("blob:"))URL.revokeObjectURL(u)});
+  const end=ok=>{if(my!==seq)return;a.onended=a.onerror=null;onEnd?.(ok)};
+  const next=()=>{if(my!==seq)return;if(i>=list.length){end(true);return}
+    const k=i++,u=list[k];a.onended=next;a.onerror=()=>end(false);a.src=ready.get(u)||u;opts.onItem?.(k);
+    a.play().catch(()=>end(false));
+    warm(u);for(let j=i;j<Math.min(i+2,list.length);j++)warm(list[j]);
   };
   next();
 }
@@ -72,19 +83,18 @@ export const resumeAudio=()=>el?.play().catch(()=>{});
 export const audioPaused=()=>!el||el.paused;
 export const hasRecording=k=>!!AUDIO[k];
 
-/* ===== okuma: yalnız gerçek ses kayıtları (cihazın konuşma sesi hiçbir yerde kullanılmaz) ===== */
-/** Bu anahtarın hafız kaydı var mı? (Arapça yalnız kayıtla okunur; cihaz sesiyle okunmaz.) */
+/* ===== okuma sırası ===== */
+/** Bu anahtarın hafız kaydı var mı? */
 export const canRecite=k=>!!AUDIO[k];
 /**
  * Okuma sırasını çalar: {ar:"anahtar"} hafız kaydı (kaydı yoksa atlanır).
- * opts.onItem(i,öğe): her öğe başlarken (vurgulama). Bitince onEnd(ok); bir kayıt çalınamadıysa ok=false.
+ * opts.onItem(i,öğe): her öğe başlarken. Bitince onEnd(ok); bir kayıt çalınamadıysa ok=false.
  */
 export function sayAll(list,onEnd,opts={}){stopAudio();const my=rtok;let i=0,failed=false;
   const next=()=>{if(my!==rtok)return;if(i>=list.length){onEnd?.(!failed);return}const it=list[i++];opts.onItem?.(i-1,it);
-    const k=it.ar;
-    if(AUDIO[k]){playList(AUDIO[k],ok=>{if(my!==rtok)return;if(!ok)failed=true;next()});return}
-    next()};   // kaydı yoksa atlanır
+    if(AUDIO[it.ar]){playList(AUDIO[it.ar],ok=>{if(my!==rtok)return;if(!ok)failed=true;next()});return}
+    next()};
   next();
 }
-/** Arapça okumaları sırayla seslendirir (["tekbir","ruku","ruku","ruku"] gibi). */
+/** Okumaları sırayla çalar (["fatiha","ihlas"] gibi). */
 export const recite=(keys,onEnd,opts)=>sayAll(keys.map(k=>({ar:k})),onEnd,opts);

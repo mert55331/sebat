@@ -353,3 +353,13 @@ nav.tabs button[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
 .qbar .pctl .vo{font-size:22px}
 .lhl{background:var(--gold-soft);border-radius:12px;box-shadow:0 0 0 6px var(--gold-soft);transition:background .3s}
 .soon{font-size:11px;font-weight:800;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap}
+/* plan hazırlanıyor */
+.prep-list{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:12px;text-align:left;font-weight:800;color:var(--muted)}
+.prep-list li{display:flex;align-items:center;gap:12px;opacity:.35;transition:opacity .35s,color .35s}
+.prep-list li.on{opacity:1;color:var(--ink)}
+.prep-list .pk{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--line);flex:none;display:grid;place-items:center;transition:all .3s}
+.prep-list li.on .pk{border-color:var(--pri);border-top-color:transparent;animation:spin .8s linear infinite}
+.prep-list li.done .pk{animation:none;border-color:var(--ok);background:var(--ok)}
+.prep-list li.done .pk::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ob-in>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.ob-in>*:nth-child(2){animation-delay:.05s}.ob-in>*:nth-child(3){animation-delay:.1s}.ob-in>*:nth-child(n+4){animation-delay:.15s}
