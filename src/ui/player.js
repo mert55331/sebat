@@ -5,7 +5,7 @@ import {ARABIC} from "../content/arabic.js";
 import {S,save} from "../state/store.js";
 import {ico} from "./icons.js";
 import {toast} from "./dom.js";
-import {stopAudio,sayAll,canSpeak,canRecite} from "./sound.js";
+import {stopAudio,sayAll,canRecite} from "./sound.js";
 
 export const reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function draw(svg,p){const j=solve(p),f=svg.dataset.f==="1";
@@ -23,22 +23,23 @@ export function mountPlayer(el,steps,f,onStep){
   const PZ=f?POSES_F:POSES,keys=buildKeys(steps);
   el.innerHTML=`<div class="player">${figSVG(f)}<div class="pbar">${steps.map(()=>"<i></i>").join("")}</div>
 <p class="prk"></p><h2 class="pn"></h2><p class="ps"></p>
-<div class="pctl"><button class="pv" aria-label="Önceki">‹</button><button class="pp"></button><button class="nx" aria-label="Sonraki">›</button>${canSpeak()?`<button class="vo" aria-label="Sesli anlatım" aria-pressed="${!!S.voice}">${ico(S.voice?"ses":"sessiz")}</button>`:""}</div><div class="prd"></div></div>`;
+<div class="pctl"><button class="pv" aria-label="Önceki">‹</button><button class="pp"></button><button class="nx" aria-label="Sonraki">›</button>${steps.some(st=>reciteKeys(st).some(canRecite))?`<button class="vo" aria-label="Hafız sesi" aria-pressed="${!!S.voice}">${ico(S.voice?"ses":"sessiz")}</button>`:""}</div><div class="prd"></div></div>`;
   const svg=el.querySelector("svg"),bars=[...el.querySelectorAll(".pbar i")],pp=el.querySelector(".pp");
   let cur={...PZ.kavme},i=0,play=!reduce,raf=0,tm=0,token=0;
   const ui=()=>{const st=steps[i];el.querySelector(".prk").textContent=st.r?`${st.r}. rekât`:"";el.querySelector(".pn").textContent=st.n;el.querySelector(".ps").textContent=st.s;
     el.querySelector(".prd").innerHTML=readsHTML(st.rd);bars.forEach((b,k)=>b.className=k<i?"d":k===i?"c":"");pp.textContent=play?"❚❚ Durdur":"▶ Oynat";if(onStep)onStep(i)};
   const tween=(to,dur,cb)=>{const from={...cur},t0=performance.now();cancelAnimationFrame(raf);
     const s=t=>{if(!el.isConnected)return;const k=dur?Math.min(1,(t-t0)/dur):1;cur=lerp(from,PZ[to],ease(k));draw(svg,cur);if(k<1)raf=requestAnimationFrame(s);else cb&&cb()};raf=requestAnimationFrame(s)};
-  // Sesli okuma açıksa: adımın Türkçe tarifi okunur, sonra o duruşta okunanların hafız kaydı (olanlar) çalınır
+  // Ses açıksa o duruşta okunanların hafız kaydı çalınır; ilerleme hareket ve kayıt bitince olur
   // (Kur'an'dan olanlar hafız kaydıyla, diğerleri cihazın Arapça sesiyle). İlerleme ikisi de bitince olur.
   function goStep(n,auto){i=Math.max(0,Math.min(steps.length-1,n));ui();const my=++token;clearTimeout(tm);const segs=keys[i].segs.slice();
     let spoken=!S.voice,moved=false;if(S.voice)stopAudio();
     const next=()=>{if(my!==token||!el.isConnected||!moved||!spoken||!play||auto===false)return;
-      tm=setTimeout(()=>{if(my!==token)return;if(i<steps.length-1)goStep(i+1);else{play=false;ui()}},S.voice?450:keys[i].hold)};
+      tm=setTimeout(()=>{if(my!==token)return;if(i<steps.length-1)goStep(i+1);else{play=false;ui()}},S.voice&&reciteKeys(steps[i]).some(canRecite)?450:keys[i].hold)};
     if(S.voice){const st=steps[i],ks=reciteKeys(st);
-      // Önce Türkçe tarif (ne yapılacağı), sonra o duruşta okunanların Arapçası.
-      sayAll([{tr:st.n==="Niyet"?st.s:`${st.n}. ${st.s}`},...ks.map(k=>({ar:k}))],()=>{if(my!==token)return;spoken=true;next()})}
+      // O duruşta okunanların hafız kayıtları; kaydı olmayan adımda normal bekleme süresi uygulanır.
+      const recs=ks.filter(canRecite);
+      if(recs.length)sayAll(recs.map(k=>({ar:k})),()=>{if(my!==token)return;spoken=true;next()});else spoken=true}
     const run=()=>{if(my!==token||!el.isConnected)return;const nx=segs.shift();if(nx){tween(nx,reduce?0:850,()=>{if(segs.length)tm=setTimeout(run,nx==="selamR"?900:150);else run()})}
       else{moved=true;next()}};run()}
   pp.addEventListener("click",()=>{play=!play;if(play&&i===steps.length-1)goStep(0);else if(play)goStep(i);else{token++;clearTimeout(tm);stopAudio();ui()}});
@@ -49,11 +50,9 @@ export function mountPlayer(el,steps,f,onStep){
   draw(svg,cur);goStep(0);
   return{stop(){token++;clearTimeout(tm);stopAudio()}}
 }
-/** Okunacaklar kutusu. "Dinle": hafız kaydı + Türkçe anlam; kaydı yoksa yalnız "Anlamı" (Türkçe). */
+/** Okunacaklar kutusu. "Dinle" yalnız hafız kaydı olanlarda; diğerlerinde "Hafız kaydı yakında". */
 export function readsHTML(rd){if(!rd||!rd.length)return"";return `<div class="readbox"><p class="lbl">OKUNACAK</p>${rd.map((k,i)=>{const e=k[0]==="@"?TES[k.slice(1)]:EZBER[k],key=k[0]==="@"?k.slice(1):k;
-  const meaning=e.a&&canSpeak()?e.a:null;
-  const btn=canRecite(key)?`<button class="listen" data-listen="${key}">${ico("oynat")}Dinle</button>`
-    :`<span style="display:inline-flex;gap:6px;align-items:center">${meaning?`<button class="listen" data-listen="${key}">${ico("ses")}Anlamı</button>`:""}<span class="soon">Hafız kaydı yakında</span></span>`;
+  const btn=canRecite(key)?`<button class="listen" data-listen="${key}">${ico("oynat")}Dinle</button>`:`<span class="soon">Hafız kaydı yakında</span>`;
   return `<div class="r"><b><span>${rd.length>1?(i+1)+". ":""}${e.t}</span>${btn}</b>${ARABIC[key]?`<p class="ar" style="font-size:22px;line-height:1.9;margin:2px 0 6px">${ARABIC[key]}</p>`:""}<p>${e.o}</p></div>`}).join("")}</div>`}
 let listening=null;
 document.addEventListener("click",e=>{const b=e.target.closest?.("[data-listen]");if(!b)return;
@@ -61,6 +60,5 @@ document.addEventListener("click",e=>{const b=e.target.closest?.("[data-listen]"
   if(listening===b){stopAudio();off();return}
   off();listening=b;b.classList.add("on");const k=b.dataset.listen;
   sayAll(listenSeq(k),ok=>{if(!ok)toast(navigator.onLine?"Ses çalınamadı, tekrar dene.":"Bu ses için internet gerekiyor.");if(listening===b)off()})});
-/** Bir duanın dinleme sırası: hafız kaydı varsa Arapçası (tesbihler 3 kez), ardından Türkçe anlamı. */
-export function listenSeq(k){const e=EZBER[k]||TES[k],n={ruku:3,secde:3}[k]||1;
-  return[...(canRecite(k)?Array(n).fill({ar:k}):[]),...(e&&e.a?[{tr:"Anlamı: "+e.a}]:[])]}
+/** Bir duanın dinleme sırası: hafız kaydı (tesbihler 3 kez); kaydı yoksa boş. */
+export function listenSeq(k){const n={ruku:3,secde:3}[k]||1;return canRecite(k)?Array(n).fill({ar:k}):[]}

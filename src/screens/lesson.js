@@ -6,7 +6,7 @@ import {ALL,fem,learning,lessonsDone,today} from "../state/logic.js";
 import {S,save} from "../state/store.js";
 import {closeOv,openOv,toast} from "../ui/dom.js";
 import {vIcon,ico} from "../ui/icons.js";
-import {sayAll,stopAudio,canSpeak} from "../ui/sound.js";
+import {sayAll,stopAudio} from "../ui/sound.js";
 import {mountPlayer,readsHTML,listenSeq} from "../ui/player.js";
 
 const TIMES=[["sabah","2 sünnet + 2 farz"],["ogle","4 sünnet + 4 farz + 2 sünnet"],["ikindi","4 sünnet + 4 farz"],["aksam","3 farz + 2 sünnet"],["yatsi","4 sünnet + 4 farz + 2 sünnet + 3 vitir"]];
@@ -17,18 +17,16 @@ export function openLesson(i){const[tp,key,title]=ALL[i];let body="",mount=null;
   else if(tp==="p"){body=tag+`<p style="margin-bottom:10px">${key==="deneme"?"Figürle birlikte, adım adım kendin de dene. İstediğin yerde durdur.":"Hareketleri bir kez baştan sona izle."}</p><div id="pl"></div>`;mount=o=>mountPlayer(o.querySelector("#pl"),stepsFor({n:"Farz",r:2,t:"farz"}),fem())}
   else if(tp==="t")body=tag+`<div class="card">${TIMES.map(([k,t])=>`<div class="row2"><span style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;display:inline-block">${vIcon(k)}</span><b>${VN[k].n}</b></span><span class="small">${t}</span></div>`).join("")}</div><p style="margin-top:12px">Yeni başlarken farzlara odaklan; sünnetleri zamanla eklersin.</p>`;
   else if(tp==="r")body=tag+readsHTML(["subhaneke","fatiha","ihlas","ettehiyyatu","salli","rabbena"]);
-  // Dersi dinle: anlatım dersleri Türkçe (okunan adım vurgulanır); dualar önce Arapça, sonra Türkçe anlamı.
+  // Dersi dinle: yalnız hafız kaydı olan dua dersleri (anlatım derslerinin sesi yok; TTS kullanılmaz).
   let seq=[];
-  if(tp==="l"){const l=LESSONS[key];seq=[{tr:title},...(l.w?[{tr:l.w,el:"#lw"}]:[]),...l.s.map((x,j)=>({tr:x,el:`[data-st="${j}"]`}))]}
-  else if(tp==="e")seq=[{tr:title},...listenSeq(key)];
-  else if(tp==="r")seq=["subhaneke","fatiha","ihlas","ettehiyyatu","salli","rabbena"].flatMap(k=>[{tr:EZBER[k].t},{ar:k}]);
-  else if(tp==="t")seq=[{tr:"Vakitler ve rekât sayıları."},...TIMES.map(([k,t])=>({tr:`${VN[k].n}: ${t}.`})),{tr:"Yeni başlarken farzlara odaklan; sünnetleri zamanla eklersin."}];
-  if(seq.length&&canSpeak())body=body.replace("</h1>",`</h1><button class="btn ghost" id="lsn" style="margin-bottom:14px">${ico("ses")}Dersi dinle</button>`);
+  if(tp==="e")seq=listenSeq(key);
+  else if(tp==="r")seq=["subhaneke","fatiha","ihlas","ettehiyyatu","salli","rabbena"].flatMap(listenSeq);
+  if(seq.length)body=body.replace("</h1>",`</h1><button class="btn ghost" id="lsn" style="margin-bottom:14px">${ico("oynat")}Dersi dinle</button>`);
   const done=S.lessons[i];
   openOv("Ders",body,`<button class="btn" id="dn">${done?"Kapat":"Tamamladım ✓"}</button>`,o=>{if(mount)mount(o);
     const lb=o.querySelector("#lsn");let on=false;
     const hl=sel=>{o.querySelectorAll(".lhl").forEach(e=>e.classList.remove("lhl"));const e=sel&&o.querySelector(sel);if(e){e.classList.add("lhl");e.scrollIntoView({block:"center",behavior:"smooth"})}};
-    const reset=()=>{on=false;if(lb)lb.innerHTML=`${ico("ses")}Dersi dinle`;hl(null)};
+    const reset=()=>{on=false;if(lb)lb.innerHTML=`${ico("oynat")}Dersi dinle`;hl(null)};
     lb?.addEventListener("click",()=>{if(on){stopAudio();reset();return}on=true;lb.innerHTML="❚❚ Durdur";
       sayAll(seq,ok=>{if(!ok)toast(navigator.onLine?"Bir ses çalınamadı.":"Sureler için internet gerekiyor.");reset()},{onItem:(_,it)=>hl(it.el)})});
     o.querySelector("#dn").addEventListener("click",()=>{if(!done){S.lessons[i]=true;S.lessonDay[today()]=true;save()}
