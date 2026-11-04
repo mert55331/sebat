@@ -39,6 +39,10 @@ export default defineConfig({
       // önbellekten tam yanıt gelince çalmayabiliyor. Sesler ui/sound.js içinde ayrıca önbelleğe alınır.
       globPatterns:["**/*.{js,css,html,woff2,png,svg}"],
       navigateFallback:"index.html",
+      // Netlify fonksiyonları (bildirim aboneliği) uygulama kabuğuna yönlendirilmez
+      navigateFallbackDenylist:[/^\/\.netlify\//],
+      // Bildirimleri gösteren kod (public/push-sw.js)
+      importScripts:["push-sw.js"],
       cleanupOutdatedCaches:true
     }
   })],

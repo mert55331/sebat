@@ -11,6 +11,9 @@ import {app,closeOv,esc,markVakit,openOv,render,toast,milestoneToast,lastMark} f
 import {vIcon,ico} from "../ui/icons.js";
 import {effectiveTheme,toggleTheme} from "../ui/theme.js";
 import {showInstallCard,hideInstallCard,openInstall} from "../ui/pwa.js";
+import {pushState,pushOn,enablePush} from "../ui/push.js";
+/** Bildirim kartı: desteklenen cihazda, kapalıysa ve "Şimdi değil" ile gizlenmediyse. */
+const showPushCard=()=>!pushOn()&&pushState()==="ok"&&!(S.pushHide&&parseYmd(today())<parseYmd(S.pushHide));
 
 export function vakitRows(note){const t=today(),W=win(),m=now().min;
   return `<div class="card vlist">${PRAY.map(v=>{const val=lg(t)[v.k],s=stat(v.k,W,m),mine=habitOn(v.k,t);
@@ -71,6 +74,7 @@ ${coach}
 <p class="sec">Bugünün vakitleri<small>${esc(S.city.name)}</small></p>${vakitRows(learning()?"Öğreniyorsun; işaretlemek isteğe bağlı. Vaktin adına dokun, nasıl kılındığını izle.":"Vaktin adına dokun: nasıl kılındığını izle.")}
 <p class="sec">Araçlar</p><div class="tools"><button class="tool" id="t-q"><span class="tic">${ico("kible")}</span>Kıble<small>${Math.round(qibla())}°</small></button><button class="tool" id="t-z"><span class="tic">${ico("tesbih")}</span>Zikirmatik<small>33×3</small></button><button class="tool" id="t-k"><span class="tic">${ico("takvim")}</span>Kaza<small>${kzN} bekliyor</small></button><button class="tool" id="t-d"><span class="tic">${ico("kitap")}</span>Dualar<small>${Object.values(S.memo).filter(Boolean).length}/${Object.keys(EZBER).length}</small></button></div>
 ${nl2&&!lessonToday()?`<button class="step" id="les" data-i="${nl2[1]}"><span class="e">${ico("filiz")}</span><span><b>İsteğe bağlı ders: ${nl2[0][2]}</b><span>5 dakika</span></span></button>`:""}
+${showPushCard()?`<button class="step" id="pon"><span class="e" style="background:var(--pri-soft);color:var(--pri)">🔔</span><span><b>Vakit bildirimlerini aç</b><span>Uygulama kapalıyken de vakit girince haber vereyim</span></span></button><button class="link" id="ponx" style="padding-top:4px">Şimdi değil</button>`:""}
 ${showInstallCard()?`<button class="step" id="ins"><span class="e">${ico("telefon")}</span><span><b>Sebat’ı ana ekrana ekle</b><span>Tek dokunuşla aç, internetsiz de çalışsın</span></span></button><button class="link" id="insx" style="padding-top:4px">Şimdi değil</button>`:""}
 ${fem()&&!p?'<button class="link" id="pz">Özel gün modunu aç</button>':""}
 </div></div>`;
@@ -80,6 +84,8 @@ ${fem()&&!p?'<button class="link" id="pz">Özel gün modunu aç</button>':""}
   const on=(id,f)=>document.getElementById(id)?.addEventListener("click",f);
   on("thm",()=>{toggleTheme();render()});
   on("nk",e=>{markVakit(e.currentTarget.dataset.d,N.k,"v");render()});on("nw",()=>watch(N.k));on("pz",togglePause);on("pz2",togglePause);
+  on("pon",async e=>{e.currentTarget.disabled=true;try{await enablePush();toast("Bildirimler açık. Vakit girince haber vereceğim.")}catch(err){toast(String(err?.message)==="denied"?"Bildirim izni verilmedi. Profil > Hatırlatmalar’dan sonra açabilirsin.":"Bildirimler açılamadı. Profil > Hatırlatmalar’dan tekrar dene.")}render()});
+  on("ponx",()=>{S.pushHide=addDays(today(),7);save();render()});
   on("ins",openInstall);on("insx",hideInstallCard);on("t-q",openQibla);on("t-z",openZikr);on("t-k",openKaza);on("t-d",()=>{S.tab="ogren";save();render();setTimeout(()=>document.getElementById("dualar")?.scrollIntoView({behavior:"smooth"}),50)});
   app.querySelectorAll("#les").forEach(b=>b.addEventListener("click",()=>openLesson(+b.dataset.i)));
   app.querySelectorAll("[data-mk]").forEach(b=>b.addEventListener("click",()=>markTap(b.dataset.mk)));

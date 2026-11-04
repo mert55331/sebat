@@ -6,6 +6,7 @@ import {togglePause} from "./today.js";
 import {dayNo,fem,learning,planTxt,today} from "../state/logic.js";
 import {S,replaceState,save} from "../state/store.js";
 import {env,openInstall} from "../ui/pwa.js";
+import {pushState,pushOn,enablePush,disablePush,testPush} from "../ui/push.js";
 import {setTheme} from "../ui/theme.js";
 import {sfx} from "../ui/sound.js";
 import {session,signedIn} from "../cloud/session.js";
@@ -20,11 +21,13 @@ export function renderProfile(){
 <p style="font-weight:800;margin-top:10px">Engellerim</p><div class="chips" style="margin-top:6px">${BARRIERS.map(b=>`<button class="chip" data-br="${b[0]}" aria-pressed="${S.barriers.includes(b[0])}">${b[2]} ${b[1]}</button>`).join("")}</div></div>
 ${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight:800;margin-bottom:4px">Vakitlerim ve planlarım</p>${PRAY.map(v=>{const on=S.habits.some(h=>h.k===v.k);return `<div class="sw"><span>${v.n}${on?`<small>${S.plans[v.k]?"Plan: "+planTxt(v.k):"Plan yok"}</small>`:"<small>Takipte değil</small>"}</span><span style="display:flex;gap:8px;align-items:center">${on?sel("pl-"+v.k,[["","Plan seç"],...(v.k==="sabah"?ANCHORS.sabah:ANCHORS.def).map(a=>[a,a])],S.plans[v.k]||""):""}<button class="tog" data-hb="${v.k}" aria-pressed="${on}" aria-label="${v.n}"></button></span></div>`}).join("")}</div>`}
 <p class="sec">Hatırlatmalar</p>
-<div class="card"><div class="sw"><span>Vakit hatırlatması<small>Senin vakitlerin girince</small></span><button class="tog" id="nt" aria-pressed="${S.notif.on}"></button></div>
-<div class="sw"><span>Vakit çıkmadan uyar</span>${sel("nb",[["15","15 dk önce"],["30","30 dk önce"],["60","1 saat önce"]],String(S.notif.before))}</div>
+<div class="card"><div class="sw"><span>Vakit bildirimleri<small>${pushNote()}</small></span>${pushState()==="install"?'<button class="pill" id="pinst">Ana ekrana ekle</button>':`<button class="tog" id="pt" aria-pressed="${pushOn()}" ${pushState()==="ok"||pushOn()?"":"disabled"}></button>`}</div>
+<div class="sw"><span>Hangi vakitler</span><span class="seg" role="group" aria-label="Hangi vakitler">${[["mine","Benim vakitlerim"],["all","Beş vakit"]].map(([v,l])=>`<button data-nall="${v}" aria-pressed="${(S.notif.all?"all":"mine")===v}">${l}</button>`).join("")}</span></div>
+<div class="sw"><span>Vakit çıkmadan hatırlat</span>${sel("nb",[["0","Kapalı"],["15","15 dk önce"],["30","30 dk önce"],["60","1 saat önce"]],String(S.notif.before??30))}</div>
+<div class="sw"><span>Gece sessiz saatleri<small>23:00–06:00 bildirim yok (sabah vakti hariç)</small></span><button class="tog" id="nq" aria-pressed="${S.notif.quiet!==false}"></button></div>
+${pushOn()?'<div class="sw"><span>Deneme<small>Bildirimlerin geldiğini kontrol et</small></span><button class="pill" id="ptest">Test bildirimi gönder</button></div>':""}
 <div class="sw"><span>Vakit girince ses<small>Uygulama açıkken zil çalar</small></span><button class="tog" id="vs" aria-pressed="${S.notif.sound!==false}"></button></div>
-<div class="sw"><span>Uygulama sesleri<small>Zikirmatik, işaretleme, kıble</small></span><button class="tog" id="snd" aria-pressed="${S.sound!==false}"></button></div>
-<p class="small" style="padding:8px 0">Uygulama kapalıyken gelen bildirimler yayın sürümünde açılacak.</p></div>
+<div class="sw"><span>Uygulama sesleri<small>Zikirmatik, işaretleme, kıble</small></span><button class="tog" id="snd" aria-pressed="${S.sound!==false}"></button></div></div>
 <p class="sec">Destekçi</p>
 <div class="card"><p>Yakının seni haftalık özetle desteklesin. Sadece kaç gün devam ettiğini görür, vakitlerini görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet linkini kopyala</button></div>
 <p class="sec">Genel</p>
@@ -50,7 +53,13 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   app.querySelectorAll("[data-hb]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.hb;if(S.habits.some(h=>h.k===k)){if(S.habits.length===1)return toast("En az bir vakit kalmalı.");S.habits=S.habits.filter(h=>h.k!==k)}else S.habits.push({k,from:today()});save();render()}));
   $("vs").addEventListener("click",()=>{S.notif.sound=S.notif.sound===false;save();if(S.notif.sound)sfx.vakit();render()});
   $("snd").addEventListener("click",()=>{S.sound=S.sound===false;save();if(S.sound)sfx.done();render()});
-  $("nt").addEventListener("click",()=>{S.notif.on=!S.notif.on;save();render()});
+  $("pt")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;
+    try{if(pushOn()){await disablePush();toast("Bildirimler kapandı.")}else{await enablePush();toast("Bildirimler açık. Vakit girince haber vereceğim.")}}
+    catch(err){toast(pushError(err))}render()});
+  $("pinst")?.addEventListener("click",openInstall);
+  $("ptest")?.addEventListener("click",async e=>{const b=e.currentTarget;b.textContent="Gönderiliyor…";try{await testPush();toast("Test bildirimi gönderildi; birkaç saniyede gelir.")}catch(err){toast("Test bildirimi gönderilemedi. Bildirimleri kapatıp yeniden aç.")}b.textContent="Test bildirimi gönder"});
+  app.querySelectorAll("[data-nall]").forEach(b=>b.addEventListener("click",()=>{S.notif.all=b.dataset.nall==="all";save();render()}));
+  $("nq").addEventListener("click",()=>{S.notif.quiet=S.notif.quiet===false;save();render()});
   $("nb").addEventListener("change",e=>{S.notif.before=+e.target.value;save()});
   $("bdb").addEventListener("click",()=>{S.buddy=$("bd").value.trim();save();const link=`https://sebat.app/destek/${encodeURIComponent((S.buddy||"davet").toLowerCase())}`;(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("Davet linki kopyalandı."),()=>toast("Link: "+link))});
   // Konum değişikliği onaylatılır: yeni yerin vakitleri ve kıblesi gösterilir.
@@ -72,3 +81,15 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("fl")?.addEventListener("click",()=>{LEARN.forEach((_,i)=>S.lessons[i]=true);save();readyScreen()});
   $("rs").addEventListener("click",()=>{if(confirm("Tüm ilerleme silinsin mi?")){replaceState();save();render()}});
 }
+
+function pushNote(){const st=pushState();
+  if(pushOn())return"Açık · vakit girince ve çıkmadan önce";
+  if(st==="install")return"iPhone’da bildirim için önce Sebat’ı ana ekrana ekle";
+  if(st==="unsupported")return"Bu tarayıcı bildirimleri desteklemiyor";
+  if(st==="denied")return"İzin verilmedi: telefon ayarlarından Sebat’a bildirim izni ver";
+  return"Uygulama kapalıyken de vakitleri haber verir"}
+function pushError(e){const m=String(e?.message||e);
+  if(m==="denied")return"Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.";
+  if(m==="install")return"iPhone’da önce Sebat’ı ana ekrana ekle.";
+  if(m.startsWith("server"))return"Bildirim sunucusuna ulaşılamadı. Biraz sonra tekrar dene.";
+  return"Bildirimler açılamadı ("+m+")."}

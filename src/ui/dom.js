@@ -1,6 +1,7 @@
 // Ortak arayüz parçaları: kök elemanlar, bildirim baloncuğu (toast), tam ekran katman ve alttan açılan kart.
 import {logVakit,checkMiles} from "../state/logic.js";
 import {stopAudio,sfx} from "./sound.js";
+import {pushDone} from "./push.js";
 
 export const app=document.getElementById("app"),tabs=document.getElementById("tabs");
 export const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -31,4 +32,4 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.q
 let last=null;
 /** Son işaretlenen vakit (1,5 sn içinde): ekran yeniden çizilince düğmesi canlandırılır. */
 export const lastMark=()=>last&&Date.now()-last.at<1500?last:null;
-export function markVakit(d,k,how){toast(logVakit(d,k,how));last={d,k,at:Date.now()};navigator.vibrate?.(18);sfx.done();checkMiles().forEach(milestoneToast)}
+export function markVakit(d,k,how){toast(logVakit(d,k,how));pushDone(d,k);last={d,k,at:Date.now()};navigator.vibrate?.(18);sfx.done();checkMiles().forEach(milestoneToast)}
