@@ -35,4 +35,4 @@ export const EZBER={
 };
 
 // Namazda okunan tesbihler (oynatıcıdaki "OKUNACAK" kutusu için).
-export const TES={ruku:{t:"Rükû tesbihi",o:"Sübhâne rabbiye’l-azîm (3 kez)"},kavme:{t:"Doğrulurken",o:"Semiallâhü limen hamideh. Ayakta: Rabbenâ leke’l-hamd."},secde:{t:"Secde tesbihi",o:"Sübhâne rabbiye’l-a’lâ (3 kez)"}};
+export const TES={ruku:{t:"Rükû tesbihi",o:"Sübhâne rabbiye’l-azîm (3 kez)",a:"Yüce Rabbimi her türlü eksiklikten uzak tutarım."},kavme:{t:"Doğrulurken",o:"Semiallâhü limen hamideh. Ayakta: Rabbenâ leke’l-hamd.",a:"Allah, kendisine hamd edeni işitir. Rabbimiz, hamd yalnız Sana’dır."},secde:{t:"Secde tesbihi",o:"Sübhâne rabbiye’l-a’lâ (3 kez)",a:"En yüce Rabbimi her türlü eksiklikten uzak tutarım."}};

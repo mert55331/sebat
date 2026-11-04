@@ -351,3 +351,4 @@ nav.tabs button[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
 .besm{text-align:center;border:none;background:none;display:block;margin:0 0 6px;padding:6px;border-radius:var(--r)}
 .besm.on{background:var(--gold-soft)}
 .qbar .pctl .vo{font-size:22px}
+.lhl{background:var(--gold-soft);border-radius:12px;box-shadow:0 0 0 6px var(--gold-soft);transition:background .3s}
