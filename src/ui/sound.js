@@ -1,4 +1,4 @@
-// Sesler: kısa efektler (Web Audio ile üretilir, dosya gerekmez), kayıtlı sesler (public/audio) ve Türkçe sesli anlatım.
+// Sesler: kısa efektler (Web Audio ile üretilir: zil, tık) ve gerçek hafız kayıtları. Konuşma sentezi (TTS) yok.
 // Tarayıcılar ses için önce bir dokunuş ister; ilk dokunuşta ses motoru hazırlanır.
 import {S} from "../state/store.js";
 import {AUDIO} from "../content/audio.js";
@@ -49,7 +49,7 @@ const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAAB
 addEventListener("pointerdown",()=>{if(unlocked)return;const a=player();if(!a.paused)return;a.src=SILENT;a.play().then(()=>{unlocked=true;a.pause()},()=>{})},{capture:true});
 const freeBlob=()=>{if(blob){URL.revokeObjectURL(blob);blob=null}};
 let rtok=0;
-export function stopAudio(){seq++;rtok++;if(el){el.pause();el.onended=el.onerror=null}freeBlob();stopSpeech()}
+export function stopAudio(){seq++;rtok++;if(el){el.pause();el.onended=el.onerror=null}freeBlob()}
 /**
  * Kaydı (ya da kayıt listesini sırayla) çalar. Bitince onEnd(true); çalınamazsa onEnd(false).
  * opts.start: listede başlanacak sıra, opts.onItem(i): her öğe başlarken (vurgulama için).
@@ -72,38 +72,15 @@ export const resumeAudio=()=>el?.play().catch(()=>{});
 export const audioPaused=()=>!el||el.paused;
 export const hasRecording=k=>!!AUDIO[k];
 
-/* ===== cihaz sesi: Türkçe anlatım ve Arapça okuma ===== */
-const synth=typeof speechSynthesis!=="undefined"?speechSynthesis:null;
-const voices={tr:null,ar:null};
-const PREF=/yelda|maged|tarik|laila|majed|google|enhanced|premium|natural/i;
-function pickVoice(){if(!synth)return;const all=synth.getVoices();
-  for(const l of ["tr","ar"]){const vs=all.filter(v=>v.lang.toLowerCase().startsWith(l));voices[l]=vs.find(v=>PREF.test(v.name))||vs[0]||null}}
-synth?.addEventListener?.("voiceschanged",pickVoice);pickVoice();
-export const canSpeak=()=>!!synth;
-export const hasTurkishVoice=()=>{pickVoice();return !!voices.tr};
-export const hasArabicVoice=()=>{pickVoice();return !!voices.ar};
-export function stopSpeech(){synth?.cancel()}
-/** Metni cihaz sesiyle okur (lang: "tr" ya da "ar"); bitince (ya da okunamazsa) onEnd çağrılır. */
-export function speak(text,onEnd,lang="tr"){
-  if(!synth){onEnd?.();return}
-  synth.cancel();const t=lang==="tr"?String(text).replace(/[“”"’']/g,"").replace(/·/g,","):String(text);
-  const u=new SpeechSynthesisUtterance(t);u.lang=lang==="ar"?"ar-SA":"tr-TR";if(voices[lang])u.voice=voices[lang];
-  u.rate=lang==="ar"?.85:.95;let done=false;const fin=()=>{if(!done){done=true;onEnd?.()}};
-  u.onend=fin;u.onerror=fin;synth.speak(u);
-  // Bazı tarayıcılar onend'i hiç tetiklemez: metin uzunluğuna göre güvenlik süresi.
-  setTimeout(fin,2000+t.length*(lang==="ar"?110:95));
-}
-
-/* ===== okuma: Arapça yalnız hafız kaydıyla, Türkçe anlatım cihaz sesiyle ===== */
+/* ===== okuma: yalnız gerçek ses kayıtları (cihazın konuşma sesi hiçbir yerde kullanılmaz) ===== */
 /** Bu anahtarın hafız kaydı var mı? (Arapça yalnız kayıtla okunur; cihaz sesiyle okunmaz.) */
 export const canRecite=k=>!!AUDIO[k];
 /**
- * Karışık sırayı seslendirir: {ar:"anahtar"} hafız kaydı (yoksa atlanır), {tr:"metin"} Türkçe anlatım.
+ * Okuma sırasını çalar: {ar:"anahtar"} hafız kaydı (kaydı yoksa atlanır).
  * opts.onItem(i,öğe): her öğe başlarken (vurgulama). Bitince onEnd(ok); bir kayıt çalınamadıysa ok=false.
  */
 export function sayAll(list,onEnd,opts={}){stopAudio();const my=rtok;let i=0,failed=false;
   const next=()=>{if(my!==rtok)return;if(i>=list.length){onEnd?.(!failed);return}const it=list[i++];opts.onItem?.(i-1,it);
-    if(it.tr!=null){speak(it.tr,next,"tr");return}
     const k=it.ar;
     if(AUDIO[k]){playList(AUDIO[k],ok=>{if(my!==rtok)return;if(!ok)failed=true;next()});return}
     next()};   // kaydı yoksa atlanır
