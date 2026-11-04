@@ -2,6 +2,7 @@
 // Tarayıcılar ses için önce bir dokunuş ister; ilk dokunuşta ses motoru hazırlanır.
 import {S} from "../state/store.js";
 import {AUDIO} from "../content/audio.js";
+import {ARABIC} from "../content/arabic.js";
 
 let ctx=null;
 const ac=()=>{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==="suspended")ctx.resume().catch(()=>{});return ctx};
@@ -41,16 +42,23 @@ async function resolveSrc(url){
 }
 // Tek bir ses öğesi yeniden kullanılır: iPhone, dokunuşla açılan öğenin sonraki ayetleri de çalmasına izin verir,
 // her ayet için yeni öğe yaratılırsa ikinciden sonrasını engeller.
-let el=null,seq=0,blob=null;
+let el=null,seq=0,blob=null,unlocked=false;
 const player=()=>el||(el=new Audio());
+// iPhone: ses öğesi ancak bir dokunuşun içinde çalınırsa "açılır"; sonra dokunuşsuz da çalar (sure ayetleri,
+// oynatıcıda anlatımdan sonra gelen okuma). İlk dokunuşlarda kısa bir sessizlik çalınarak öğe açılır.
+const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
+addEventListener("pointerdown",()=>{if(unlocked)return;const a=player();if(!a.paused)return;a.src=SILENT;a.play().then(()=>{unlocked=true;a.pause()},()=>{})},{capture:true});
 const freeBlob=()=>{if(blob){URL.revokeObjectURL(blob);blob=null}};
-export function stopAudio(){seq++;if(el){el.pause();el.onended=el.onerror=null}freeBlob();stopSpeech()}
+let rtok=0;
+export function stopAudio(){seq++;rtok++;if(el){el.pause();el.onended=el.onerror=null}freeBlob();stopSpeech()}
 /**
  * Kaydı (ya da kayıt listesini sırayla) çalar. Bitince onEnd(true); çalınamazsa onEnd(false).
  * opts.start: listede başlanacak sıra, opts.onItem(i): her öğe başlarken (vurgulama için).
  * Çalan öğenin sıradakini arka planda önbelleğe indirir, öğeler arası bekleme kısalır.
  */
-export function play(src,onEnd,opts={}){stopAudio();const list=[].concat(src),my=seq,a=player();let i=opts.start||0;
+export function play(src,onEnd,opts={}){stopAudio();playList(src,onEnd,opts)}
+/** play'in durdurmadan çalan hâli (recite sırasının içinde kullanılır). */
+function playList(src,onEnd,opts={}){seq++;const list=[].concat(src),my=seq,a=player();let i=opts.start||0;
   const fail=()=>{if(my===seq){a.onended=a.onerror=null;onEnd?.(false)}};
   const next=async()=>{if(my!==seq)return;freeBlob();if(i>=list.length){a.onended=a.onerror=null;onEnd?.(true);return}
     const k=i++,url=await resolveSrc(list[k]);if(my!==seq){if(url.startsWith("blob:"))URL.revokeObjectURL(url);return}
@@ -65,20 +73,35 @@ export const resumeAudio=()=>el?.play().catch(()=>{});
 export const audioPaused=()=>!el||el.paused;
 export const hasRecording=k=>!!AUDIO[k];
 
-/* ===== sesli anlatım (cihazın Türkçe sesi) ===== */
+/* ===== cihaz sesi: Türkçe anlatım ve Arapça okuma ===== */
 const synth=typeof speechSynthesis!=="undefined"?speechSynthesis:null;
-let voice=null;
-function pickVoice(){if(!synth)return;const vs=synth.getVoices().filter(v=>/^tr/i.test(v.lang));voice=vs.find(v=>/yelda|google|enhanced|premium/i.test(v.name))||vs[0]||null}
+const voices={tr:null,ar:null};
+const PREF=/yelda|maged|tarik|laila|majed|google|enhanced|premium|natural/i;
+function pickVoice(){if(!synth)return;const all=synth.getVoices();
+  for(const l of ["tr","ar"]){const vs=all.filter(v=>v.lang.toLowerCase().startsWith(l));voices[l]=vs.find(v=>PREF.test(v.name))||vs[0]||null}}
 synth?.addEventListener?.("voiceschanged",pickVoice);pickVoice();
 export const canSpeak=()=>!!synth;
-export const hasTurkishVoice=()=>{pickVoice();return !!voice};
+export const hasTurkishVoice=()=>{pickVoice();return !!voices.tr};
+export const hasArabicVoice=()=>{pickVoice();return !!voices.ar};
 export function stopSpeech(){synth?.cancel()}
-/** Metni Türkçe okur; bitince (ya da okunamazsa) onEnd çağrılır. Tırnak ve özel işaretler sadeleştirilir. */
-export function speak(text,onEnd){
+/** Metni cihaz sesiyle okur (lang: "tr" ya da "ar"); bitince (ya da okunamazsa) onEnd çağrılır. */
+export function speak(text,onEnd,lang="tr"){
   if(!synth){onEnd?.();return}
-  synth.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/[“”"’']/g,"").replace(/·/g,","));
-  u.lang="tr-TR";if(voice)u.voice=voice;u.rate=.95;let done=false;const fin=()=>{if(!done){done=true;onEnd?.()}};
+  synth.cancel();const t=lang==="tr"?String(text).replace(/[“”"’']/g,"").replace(/·/g,","):String(text);
+  const u=new SpeechSynthesisUtterance(t);u.lang=lang==="ar"?"ar-SA":"tr-TR";if(voices[lang])u.voice=voices[lang];
+  u.rate=lang==="ar"?.85:.95;let done=false;const fin=()=>{if(!done){done=true;onEnd?.()}};
   u.onend=fin;u.onerror=fin;synth.speak(u);
   // Bazı tarayıcılar onend'i hiç tetiklemez: metin uzunluğuna göre güvenlik süresi.
-  setTimeout(fin,1500+String(text).length*95);
+  setTimeout(fin,2000+t.length*(lang==="ar"?110:95));
+}
+
+/* ===== okuma: hafız kaydı varsa kayıt, yoksa Arapça metin cihazın Arapça sesiyle ===== */
+/** Bu anahtar için Arapça okunabilir bir şey var mı? */
+export const canRecite=k=>!!AUDIO[k]||(!!ARABIC[k]&&canSpeak());
+/** Anahtar dizisini sırayla okur (["tekbir","ruku","ruku","ruku"] gibi). Bitince onEnd(ok). */
+export function recite(keys,onEnd,opts={}){stopAudio();const my=rtok;let i=0,failed=false;
+  const next=()=>{if(my!==rtok)return;if(i>=keys.length){onEnd?.(!failed);return}const k=keys[i++];opts.onItem?.(i-1,k);
+    if(AUDIO[k]){playList(AUDIO[k],ok=>{if(my!==rtok)return;if(!ok&&ARABIC[k])speak(ARABIC[k],next,"ar");else{if(!ok)failed=true;next()}});return}
+    if(ARABIC[k])speak(ARABIC[k],next,"ar");else next()};
+  next();
 }

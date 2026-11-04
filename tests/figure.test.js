@@ -51,3 +51,31 @@ describe("namaz adımları",()=>{
     keys.forEach(k=>k.segs.forEach(s=>expect(POSES[s],s).toBeTruthy()));
   });
 });
+
+import {reciteKeys} from "../src/lib/figure.js";
+import {ARABIC} from "../src/content/arabic.js";
+import {AUDIO} from "../src/content/audio.js";
+describe("adımlarda Arapça okunanlar",()=>{
+  const two=stepsFor({r:2,t:"farz"}),rk=two.map(reciteKeys);
+  it("1. rekât: tekbir, sonra Sübhaneke, Eûzü, Fatiha, sure",()=>{
+    expect(rk[0]).toEqual(["tekbir"]);expect(rk[1]).toEqual(["subhaneke","euzu","fatiha","ihlas"]);
+  });
+  it("rükû ve secdede tekbir + 3 tesbih, doğrulurken Semiallâhü",()=>{
+    expect(rk[two.findIndex(s=>s.p==="ruku")]).toEqual(["tekbir","ruku","ruku","ruku"]);
+    expect(rk[two.findIndex(s=>s.p==="secde")]).toEqual(["tekbir","secde","secde","secde"]);
+    expect(rk[two.findIndex(s=>s.p==="kavme")]).toEqual(["kavme"]);
+  });
+  it("2. rekâtta Sübhaneke ve Eûzü yok; son oturuşta dualar; selam iki yöne",()=>{
+    const k2=two.findIndex((s,i)=>i>0&&s.r===2&&s.p==="kiyam");expect(rk[k2]).toEqual(["fatiha","kevser"]);
+    expect(rk[two.findIndex(s=>s.n==="Son oturuş")]).toEqual(["tekbir","ettehiyyatu","salli","rabbena"]);
+    expect(rk.at(-1)).toEqual(["selam","selam"]);
+  });
+  it("niyet okunmaz (Türkçe söylenir), vitirde kunut",()=>{
+    expect(reciteKeys({n:"Niyet",p:"kavme",rd:[]})).toEqual([]);
+    const v=stepsFor({r:3,t:"vitir"});expect(reciteKeys(v.find(s=>s.n==="Kunut tekbiri"))).toEqual(["tekbir","kunut1","kunut2"]);
+  });
+  it("her okunan için ya hafız kaydı ya Arapça metin var",()=>{
+    for(const parts of Object.values(PARTS))for(const part of parts)for(const s of stepsFor(part))for(const k of reciteKeys(s))
+      expect(!!(AUDIO[k]||ARABIC[k]),k).toBe(true);
+  });
+});

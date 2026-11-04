@@ -80,3 +80,24 @@ export function buildKeys(steps){const keys=[];let prev="kavme";
     segs.push(tgt);if(st.p==="selam")segs.push("selamL");
     let hold=HOLD[st.n==="Niyet"?"niyet":st.p]||2000;if(st.p==="kiyam"&&st.rd&&st.rd.length>2)hold=5200;
     keys.push({i,segs,hold});prev=segs[segs.length-1]});return keys}
+
+/**
+ * Bir adımda okunanlar, sırasıyla (ses anahtarları: content/audio.js kaydı ya da content/arabic.js metni).
+ * Rükû, secde ve oturmaya geçerken "Allâhu ekber" denir; tesbihler üçer kez okunur.
+ */
+export function reciteKeys(st){
+  if(st.n==="Niyet")return[];
+  if(st.n==="Kunut tekbiri")return["tekbir","kunut1","kunut2"];
+  const rd=(st.rd||[]).filter(k=>k[0]!=="@");
+  switch(st.p){
+    case "tekbir":return["tekbir"];
+    case "kiyam":return rd.flatMap(k=>k==="fatiha"&&rd.includes("subhaneke")?["euzu","fatiha"]:[k]);
+    case "ruku":return["tekbir","ruku","ruku","ruku"];
+    case "kavme":return["kavme"];
+    case "secde":return["tekbir","secde","secde","secde"];
+    case "celse":return["tekbir"];
+    case "oturus":return["tekbir",...rd];
+    case "selam":return["selam","selam"];
+    default:return rd;
+  }
+}
