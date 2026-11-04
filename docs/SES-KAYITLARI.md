@@ -4,12 +4,30 @@ Uygulamada Arapça okumalar yalnız gerçek hafız sesiyle çalınır. Telefonun
 
 ## Şu an çalanlar
 - **Kur'an'dan olanlar:** Fatiha, İhlâs, Kevser, Asr, Felak, Nâs ve Rabbenâ (Bakara 201 + İbrahim 41).
-- **Okuyan:** Mişari Raşid el-Afasi (AlQuran Cloud). Kayıtlar resmî API'den ayet numarasıyla alınır; üzerinde kesme ya da düzenleme yapılmaz.
+  - Okuyan: Mişari Raşid el-Afasi (AlQuran Cloud).
+  - Resmî API'den ayet numarasıyla alınır; kesme ya da düzenleme yapılmaz.
+- **Namaz duaları:** Tekbir, Eûzü, Sübhaneke, rükû tesbihi, rükûdan doğrulma (Semiallâhü + Rabbenâ ve leke'l-hamd…), secde tesbihi, Ettehiyyâtü, Salli-Bârik ve Kunut 2.
+  - Okuyan: Hamad ed-Düreyhim (Hisnü'l-Müslim kayıtları, rn0x/Adhkar-json).
+  - Ürün sahibi kayıtları cümle cümle dinleyip doğru parçaları kendisi seçti; dosyalar yalnız bu parçalardan oluşturuldu (tablo aşağıda).
+
+| Dosya | Seçilen parça | Kaynak aralığı |
+|---|---|---|
+| `tekbir.mp3` | 241 · 1 | 0,00–1,94 sn |
+| `euzu.mp3` | 193 · 2 | 3,43–9,23 sn |
+| `subhaneke.mp3` | 28 · 1–4 | 0,61–12,23 sn |
+| `ruku.mp3` | 33 · 3 | 5,33–9,44 sn (uygulama 3 kez çalar) |
+| `kavme.mp3` | 38 · 3 + 39 · 1 | 5,44–8,03 sn + 0,29–7,23 sn |
+| `secde.mp3` | 41 · 3 | 4,90–7,60 sn (uygulama 3 kez çalar) |
+| `ettehiyyatu.mp3` | 52 · 1–5 | Kaydın tamamı |
+| `salli.mp3` | 53 · 1–5 | Kaydın tamamı |
+| `kunut2.mp3` | 118 · 1–11 | 0,92–36,60 sn |
+
+Ardışık parçalar aradaki doğal duraklamayla tek aralık olarak alındı. İki kayıt arasına 0,45 sn boşluk kondu. Ses seviyesi eşitlendi (−16 LUFS), dosyalar 80 kbps mono MP3.
+
+> **Lisans uyarısı:** Kaynak repoda lisans dosyası yok. Ücretli satıştan önce hisnmuslim.com'dan ya da hak sahibinden yazılı izin alınmalı. İzin alınamazsa aynı dosya adlarıyla hoca kayıtları konur; kod değişmez.
 
 ## Kayıt gerekenler
-Aşağıdakiler Kur'an ayeti olmadığı için hazır, güvenilir ve izinli bir kaynakta bulunamadı. Kaydı gelene kadar uygulamada Arapça yazısı ve "Hafız kaydı yakında" görünür, ses çalınmaz.
-
-Daha önce Hisnü'l-Müslim kayıtlarından (rn0x/Adhkar-json) kesilerek eklenen sesler kaldırıldı. Bu kayıtlar dinlenerek doğrulanamamıştı ve bazılarında yanlış bölüm çalıyordu (ör. secde tesbihi yerine başka bir okuma). Lisansları da belirsizdi.
+Aşağıdaki okumaların uygun parçası bulunamadı. Selam, Kunut 1 ve Elhamdülillâh kaynakta yok; Sübhânallah kaydında doğru parça yoktu. Kaydı gelene kadar uygulamada Arapça yazısı ve "Hafız kaydı yakında" görünür, ses çalınmaz.
 
 ## Nasıl eklenir
 Kayıtları `src/assets/audio/` klasörüne aşağıdaki dosya adlarıyla koyup commit etmek yeterli. Uygulama dosyaları kendiliğinden kullanır:
@@ -21,16 +39,7 @@ Kayıtları `src/assets/audio/` klasörüne aşağıdaki dosya adlarıyla koyup 
 
 | Dosya | Okunacak | Not |
 |---|---|---|
-| `tekbir.mp3` | اللَّهُ أَكْبَرُ (Allâhu ekber) | Bir kez; zikirmatikteki "Allâhu ekber" de bu kayıtla çalar |
-| `euzu.mp3` | أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ | Yalnız Eûzü; Besmele Fatiha kaydının başında |
-| `subhaneke.mp3` | Sübhâneke | Tamamı |
-| `ruku.mp3` | سُبْحَانَ رَبِّيَ الْعَظِيمِ | **Bir kez** okunur; uygulama 3 kez çalar |
-| `kavme.mp3` | سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ. رَبَّنَا لَكَ الْحَمْدُ | İkisi art arda |
-| `secde.mp3` | سُبْحَانَ رَبِّيَ الْأَعْلَى | **Bir kez** okunur; uygulama 3 kez çalar |
-| `ettehiyyatu.mp3` | Ettehiyyâtü | Tamamı |
-| `salli.mp3` | Allâhümme salli + Allâhümme bârik | İkisi art arda |
 | `kunut1.mp3` | Kunut 1 (Allâhümme innâ neste'înüke…) | |
-| `kunut2.mp3` | Kunut 2 (Allâhümme iyyâke na'büdü…) | |
 | `selam.mp3` | السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ | Bir kez; uygulama sağa ve sola iki kez çalar |
 | `subhanallah.mp3` | سُبْحَانَ اللَّهِ | Zikirmatik, bir kez |
 | `elhamdulillah.mp3` | الْحَمْدُ لِلَّهِ | Zikirmatik, bir kez |
