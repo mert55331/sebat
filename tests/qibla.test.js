@@ -18,3 +18,9 @@ describe("kıble",()=>{
     expect(dirName(0)).toBe("kuzey");expect(dirName(152)).toBe("güneydoğu");expect(dirName(190)).toBe("güney");expect(dirName(359)).toBe("kuzey");
   });
 });
+
+import {km,nearestCity} from "../src/lib/geo.js";
+describe("konum",()=>{
+  it("km: İstanbul–Ankara ~350 km",()=>{expect(km(41.0082,28.9784,39.9334,32.8597)).toBeGreaterThan(340);expect(km(41.0082,28.9784,39.9334,32.8597)).toBeLessThan(360)});
+  it("en yakın şehir",()=>{const n=nearestCity(41.03,29.1);expect(n.name).toBe("İstanbul");expect(n.d).toBeLessThan(15);expect(nearestCity(38.42,27.14).name).toBe("İzmir")});
+});

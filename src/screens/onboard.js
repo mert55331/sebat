@@ -4,28 +4,38 @@ import {now,today} from "../state/logic.js";
 import {S,save} from "../state/store.js";
 import {app,esc,render} from "../ui/dom.js";
 import {vIcon} from "../ui/icons.js";
+import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
 
-let lastOb=0;
+let lastOb=0,pendingCity=null,lastPending=null;   // 3. soruda onay bekleyen konum
 export function renderOnboard(){
   const N=8,dots=`<div class="dots">${Array.from({length:N},(_,i)=>`<i class="${S.ob>i?"on":""}"></i>`).join("")}</div>`,back=S.ob>1&&S.ob<8?'<button class="link" id="bk">‹ Geri</button>':"";
   const nx=()=>{S.ob++;save();render();scrollTo(0,0)};let h="";
   if(S.ob===1)h=`<h1>Hoş geldin 🌱</h1><p class="lead">Birkaç soruyla seni tanıyıp sana özel 66 günlük bir plan hazırlayacağım.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name"><p class="err" id="er"></p><button class="btn" id="go">Başlayalım</button>`;
-  if(S.ob===2)h=`<h1>Kadın mısın, erkek mi?</h1><p class="lead">Kılınışı sana doğru göstermek için.</p><button class="opt" data-g="k">👩 Kadın</button><button class="opt" data-g="e">👨 Erkek</button>${back}`;
-  if(S.ob===3)h=`<h1>Hangi şehirdesin?</h1><p class="lead">Namaz vakitleri ve kıble için.</p><select class="inp" id="ct"><option value="">Şehrini seç</option>${CITIES.map(c=>`<option>${c[0]}</option>`).join("")}</select><button class="opt" id="geo">📍 Konumumu kullan</button><p class="err" id="er"></p>${back}`;
-  if(S.ob===4)h=`<h1>Namaz kılmayı biliyor musun?</h1><button class="opt" data-kn="evet">✅<span>Biliyorum<span class="s">Kılmayı biliyorum, düzenli kılmak istiyorum</span></span></button><button class="opt" data-kn="biraz">🤏<span>Biraz biliyorum<span class="s">Eksiklerim var</span></span></button><button class="opt" data-kn="hayir">🌱<span>Bilmiyorum<span class="s">Sıfırdan öğrenmek istiyorum</span></span></button>${back}`;
+  // Seçenekler önce işaretlenir (değiştirilebilir), "Devam" ile ilerlenir.
+  const sel=(attr,val,cur,inner)=>`<button class="opt" data-${attr}="${val}" aria-pressed="${cur===val}">${inner}<span class="ck" aria-hidden="true"></span></button>`;
+  if(S.ob===2)h=`<h1>Kadın mısın, erkek mi?</h1><p class="lead">Kılınışı sana doğru göstermek için.</p>${sel("g","k",S.gender,"<span>👩 Kadın</span>")}${sel("g","e",S.gender,"<span>👨 Erkek</span>")}<button class="btn" id="go" ${S.gender?"":"disabled"}>Devam</button>${back}`;
+  if(S.ob===3)h=pendingCity?`<h1>Konumun doğru mu?</h1><p class="lead">Namaz vakitlerin ve kıble buna göre hesaplanacak.</p>${cityCard(pendingCity)}<button class="btn" id="cy">Evet, doğru</button><button class="btn ghost" id="cn">Değiştir</button>${back}`
+    :`<h1>Hangi şehirdesin?</h1><p class="lead">Namaz vakitleri ve kıble için.</p><button class="opt" id="geo">📍<span>Konumumu kullan<span class="s">En doğru vakitler ve kıble için</span></span></button><p class="small" style="text-align:center;margin:2px 0">ya da</p><select class="inp" id="ct"><option value="">Şehrini listeden seç</option>${CITIES.map(c=>`<option ${S.city&&!S.city.precise&&S.city.name===c[0]?"selected":""}>${c[0]}</option>`).join("")}</select><p class="err" id="er"></p>${back}`;
+  if(S.ob===4)h=`<h1>Namaz kılmayı biliyor musun?</h1>${sel("kn","evet",S.know,"✅<span>Biliyorum<span class=\"s\">Kılmayı biliyorum, düzenli kılmak istiyorum</span></span>")}${sel("kn","biraz",S.know,"🤏<span>Biraz biliyorum<span class=\"s\">Eksiklerim var</span></span>")}${sel("kn","hayir",S.know,"🌱<span>Bilmiyorum<span class=\"s\">Sıfırdan öğrenmek istiyorum</span></span>")}<button class="btn" id="go" ${S.know?"":"disabled"}>Devam</button>${back}`;
   if(S.ob===5)h=`<h1>Şu an hangi vakitleri kılıyorsun?</h1><p class="lead">Hiçbiri de olabilir, sorun değil.</p><div style="display:grid;gap:8px">${PRAY.map(v=>`<button class="opt" data-pr="${v.k}" aria-pressed="${S.prays.includes(v.k)}">${vIcon(v.k)}<span>${v.n}</span></button>`).join("")}</div><button class="btn" id="go">${S.prays.length?"Devam":"Hiçbirini kılmıyorum"}</button>${back}`;
   if(S.ob===6)h=`<h1>Seni en çok ne zorluyor?</h1><p class="lead">Birden fazla seçebilirsin. Planını buna göre kuracağım.</p><div style="display:grid;gap:8px">${BARRIERS.map(b=>`<button class="opt" data-br="${b[0]}" aria-pressed="${S.barriers.includes(b[0])}"><span style="font-size:24px">${b[2]}</span><span>${b[1]}</span></button>`).join("")}</div><button class="btn" id="go" ${S.barriers.length?"":"disabled"}>Devam</button>${back}`;
   if(S.ob===7)h=`<h1>Neden başlamak istiyorsun?</h1><p class="lead">Zor günlerde bunu sana hatırlatacağım.</p><div class="chips">${WHYS2.map(w=>`<button class="chip" data-wy="${esc(w)}" aria-pressed="${S.why===w}">${w}</button>`).join("")}</div><textarea class="inp" id="why" style="min-height:90px;margin-top:6px" placeholder="Ya da kendi cümlenle yaz">${WHYS2.includes(S.why)?"":esc(S.why)}</textarea><button class="btn" id="go">Planımı hazırla</button>${back}`;
   if(S.ob===8)return renderPlanReveal();
   // Soru değişince içerik kayarak gelir; aynı sorudaki seçimlerde (yeniden çizimde) gelmez.
-  app.innerHTML=`<section class="ob${S.ob!==lastOb?" ob-in":""}">${dots}${h}</section>`;lastOb=S.ob;
-  document.getElementById("bk")?.addEventListener("click",()=>{S.ob--;save();render()});
+  app.innerHTML=`<section class="ob${S.ob!==lastOb||(S.ob===3&&pendingCity!==lastPending)?" ob-in":""}">${dots}${h}</section>`;lastOb=S.ob;lastPending=pendingCity;
+  document.getElementById("bk")?.addEventListener("click",()=>{if(S.ob===3&&pendingCity){pendingCity=null;render();return}S.ob=S.ob===6&&S.know!=="evet"?4:S.ob-1;save();render()});
   if(S.ob===1)document.getElementById("go").addEventListener("click",()=>{const n=document.getElementById("nm").value.trim();if(!n)return document.getElementById("er").textContent="Adını yaz.";S.name=n;nx()});
-  app.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{S.gender=b.dataset.g;nx()}));
-  if(S.ob===3){document.getElementById("ct").addEventListener("change",e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(c){S.city={name:c[0],lat:c[1],lng:c[2],tz:3};nx()}});
-    document.getElementById("geo").addEventListener("click",()=>{const er=document.getElementById("er");if(!navigator.geolocation)return er.textContent="Listeden seç.";er.textContent="Konum alınıyor…";
-      navigator.geolocation.getCurrentPosition(p=>{S.city={name:"Konumun",lat:p.coords.latitude,lng:p.coords.longitude,tz:-new Date().getTimezoneOffset()/60};nx()},()=>er.textContent="Konum izni yok, listeden seç.",{timeout:8000})})}
-  app.querySelectorAll("[data-kn]").forEach(b=>b.addEventListener("click",()=>{S.know=b.dataset.kn;if(S.know!=="evet")S.prays=[];S.ob=S.know==="evet"?5:6;save();render();scrollTo(0,0)}));
+  app.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{S.gender=b.dataset.g;save();render()}));
+  if(S.ob===2)document.getElementById("go").addEventListener("click",nx);
+  if(S.ob===3&&pendingCity){
+    document.getElementById("cy").addEventListener("click",()=>{S.city=pendingCity;pendingCity=null;nx()});
+    document.getElementById("cn").addEventListener("click",()=>{pendingCity=null;render()});
+  }else if(S.ob===3){
+    document.getElementById("ct").addEventListener("change",e=>{const c=cityFromList(e.target.value);if(c){pendingCity=c;render();scrollTo(0,0)}});
+    document.getElementById("geo").addEventListener("click",()=>{const er=document.getElementById("er");if(!navigator.geolocation)return er.textContent="Bu cihazda konum yok; listeden seç.";er.textContent="Konum alınıyor…";
+      navigator.geolocation.getCurrentPosition(p=>{pendingCity=cityFromPosition(p);render();scrollTo(0,0)},()=>er.textContent="Konum izni verilmedi; şehrini listeden seç.",{timeout:10000,enableHighAccuracy:true})})}
+  app.querySelectorAll("[data-kn]").forEach(b=>b.addEventListener("click",()=>{S.know=b.dataset.kn;save();render()}));
+  if(S.ob===4)document.getElementById("go").addEventListener("click",()=>{if(S.know!=="evet")S.prays=[];S.ob=S.know==="evet"?5:6;save();render();scrollTo(0,0)});
   app.querySelectorAll("[data-pr]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.pr;S.prays=S.prays.includes(k)?S.prays.filter(x=>x!==k):[...S.prays,k];save();render()}));
   if(S.ob===5)document.getElementById("go").addEventListener("click",nx);
   app.querySelectorAll("[data-br]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.br;S.barriers=S.barriers.includes(k)?S.barriers.filter(x=>x!==k):[...S.barriers,k];save();render()}));

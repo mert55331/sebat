@@ -9,7 +9,8 @@ import {env,openInstall} from "../ui/pwa.js";
 import {setTheme} from "../ui/theme.js";
 import {sfx} from "../ui/sound.js";
 import {session,signedIn} from "../cloud/session.js";
-import {app,esc,render,toast} from "../ui/dom.js";
+import {app,esc,render,toast,openSheet,closeSheet} from "../ui/dom.js";
+import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
 
 export function renderProfile(){
   const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?"selected":""}>${o[1]}</option>`).join("")}</select>`;
@@ -27,7 +28,8 @@ ${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight
 <p class="sec">Destekçi</p>
 <div class="card"><p>Yakının seni haftalık özetle desteklesin. Sadece kaç gün devam ettiğini görür, vakitlerini görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet linkini kopyala</button></div>
 <p class="sec">Genel</p>
-<div class="card"><div class="sw"><span>Şehir<small>${esc(S.city.name)}</small></span>${sel("ct",[["","Değiştir"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
+<div class="card"><div class="sw"><span>Konum<small>${esc(S.city.name)}${S.city.precise?" · tam konum":""}</small></span>${sel("ct",[["","Şehir seç"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
+${navigator.geolocation?`<div class="sw"><span>Telefonun konumu<small>En doğru vakitler ve kıble</small></span><button class="pill" id="geo">📍 Kullan</button></div>`:""}
 ${fem()?`<div class="sw"><span>Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
 <div class="sw"><span>Görünüm</span><span class="seg" role="group" aria-label="Görünüm">${[["system","Sistem"],["light","Gündüz"],["dark","Gece"]].map(([v,l])=>`<button data-th="${v}" aria-pressed="${(S.theme||"system")===v}">${l}</button>`).join("")}</span></div>
 <div class="sw"><span>Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div>
@@ -51,7 +53,13 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("nt").addEventListener("click",()=>{S.notif.on=!S.notif.on;save();render()});
   $("nb").addEventListener("change",e=>{S.notif.before=+e.target.value;save()});
   $("bdb").addEventListener("click",()=>{S.buddy=$("bd").value.trim();save();const link=`https://sebat.app/destek/${encodeURIComponent((S.buddy||"davet").toLowerCase())}`;(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("Davet linki kopyalandı."),()=>toast("Link: "+link))});
-  $("ct").addEventListener("change",e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(c){S.city={name:c[0],lat:c[1],lng:c[2],tz:3};save();render()}});
+  // Konum değişikliği onaylatılır: yeni yerin vakitleri ve kıblesi gösterilir.
+  const confirmCity=c=>openSheet(`<div class="hd"><div><b>Konumun doğru mu?</b><span class="small">Vakitler ve kıble buna göre değişecek.</span></div></div>${cityCard(c)}<button class="btn" id="cy">Evet, bu konumu kullan</button><button class="link" id="cn">Vazgeç</button>`,bg=>{
+    bg.querySelector("#cy").addEventListener("click",()=>{S.city=c;save();closeSheet();toast(`Konum: ${c.name}. Vakitler güncellendi.`);render()});
+    bg.querySelector("#cn").addEventListener("click",()=>{closeSheet();render()})});
+  $("ct").addEventListener("change",e=>{const c=cityFromList(e.target.value);if(c)confirmCity(c)});
+  $("geo")?.addEventListener("click",e=>{const b=e.currentTarget;b.textContent="Alınıyor…";
+    navigator.geolocation.getCurrentPosition(p=>{b.textContent="📍 Kullan";confirmCity(cityFromPosition(p))},()=>{b.textContent="📍 Kullan";toast("Konum izni verilmedi.")},{timeout:10000,enableHighAccuracy:true})});
   $("pz")?.addEventListener("click",togglePause);
   $("ins")?.addEventListener("click",openInstall);
   $("lo")?.addEventListener("click",()=>{if(confirm("Çıkış yapılsın mı? İlerlemen hesabında kalır."))import("../cloud/account.js").then(m=>m.logout())});

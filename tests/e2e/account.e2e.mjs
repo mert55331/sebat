@@ -41,8 +41,8 @@ try{
   await A.waitForSelector("#nm");log("linkle giriş yapıldı, kurulum başladı");
   assert.equal(new globalThis.URL(A.url()).search,"","adres çubuğundaki link temizlenmeli");
   const uid=(await ls(A,"sebat-owner")).uid;
-  await A.fill("#nm","Ayşe");await click(A,"#go");await click(A,'[data-g="k"]');await A.selectOption("#ct","İstanbul");
-  await click(A,'[data-kn="evet"]');await click(A,'[data-pr="aksam"]');await click(A,"#go");await click(A,'[data-br="unut"]');await click(A,"#go");
+  await A.fill("#nm","Ayşe");await click(A,"#go");await click(A,'[data-g="k"]');await click(A,"#go");await A.selectOption("#ct","İstanbul");await click(A,"#cy");
+  await click(A,'[data-kn="evet"]');await click(A,"#go");await click(A,'[data-pr="aksam"]');await click(A,"#go");await click(A,'[data-br="unut"]');await click(A,"#go");
   await click(A,"[data-wy]");await click(A,"#go");await A.waitForSelector("text=Planımı başlat");await click(A,"#go");
   await A.waitForSelector(".top2");
   await until(async()=>(await cloudState(uid))?.started===true);
