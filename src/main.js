@@ -9,6 +9,7 @@ import "@fontsource/nunito/latin-800.css";
 import "@fontsource/nunito/latin-ext-800.css";
 import "@fontsource/nunito/latin-900.css";
 import "@fontsource/nunito/latin-ext-900.css";
+import "@fontsource/amiri-quran/arabic-400.css";
 import "./styles.css";
 import {S,save,onSave} from "./state/store.js";
 import {now,today,win,stat,paused} from "./state/logic.js";

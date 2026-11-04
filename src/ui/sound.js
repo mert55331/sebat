@@ -20,7 +20,7 @@ export const sfx={
   /** Zikirde 33'e ulaşınca, işaretlemede */
   done(){if(soundOn()){bell(659.3);bell(987.8,.14,.12)}},
   /** Vakit girdi: üç notalı sakin zil */
-  vakit(){if(!soundOn())return;if(AUDIO.vakit)return play(AUDIO.vakit);bell(523.3);bell(659.3,.35);bell(784,.7,.14)},
+  vakit(){if(!soundOn())return;if(AUDIO.vakit){play(AUDIO.vakit);return}bell(523.3);bell(659.3,.35);bell(784,.7,.14)},
   /** Kıbleye dönüldü */
   aligned(){if(soundOn())bell(880,0,.12)},
   tap(){if(soundOn())tone(520,0,.06,.07,"sine")}
@@ -28,10 +28,41 @@ export const sfx={
 export const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
 
 /* ===== kayıtlı sesler ===== */
-let cur=null;
-export function stopAudio(){if(cur){cur.pause();cur=null}stopSpeech()}
-/** Kayıt varsa çalar; bittiğinde onEnd çağrılır. */
-export function play(src,onEnd){stopAudio();const a=new Audio(src);cur=a;a.onended=()=>{if(cur===a)cur=null;onEnd?.()};a.onerror=()=>{if(cur===a)cur=null;onEnd?.()};a.play().catch(()=>onEnd?.());return a}
+// Bir kez dinlenen ses telefondaki önbelleğe (Cache Storage) dosya olarak yazılır, sonra internetsiz de çalar.
+// Önbellekten çalarken blob adresi kullanılır: iPhone Safari'de servis çalışanı üzerinden ses akışı güvenilir değil.
+const CACHE="sebat-ses-v1";
+const canCache=()=>typeof caches!=="undefined";
+async function resolveSrc(url){
+  if(!canCache()||!/^https?:/.test(url))return url;
+  try{const c=await caches.open(CACHE),hit=await c.match(url);if(hit)return URL.createObjectURL(await hit.blob())}catch(e){}
+  // Arka planda indir (sunucu izin verirse); başarısız olursa doğrudan akıştan çalmaya devam edilir.
+  fetch(url,{mode:"cors"}).then(r=>{if(r.ok)return caches.open(CACHE).then(c=>c.put(url,r))}).catch(()=>{});
+  return url;
+}
+// Tek bir ses öğesi yeniden kullanılır: iPhone, dokunuşla açılan öğenin sonraki ayetleri de çalmasına izin verir,
+// her ayet için yeni öğe yaratılırsa ikinciden sonrasını engeller.
+let el=null,seq=0,blob=null;
+const player=()=>el||(el=new Audio());
+const freeBlob=()=>{if(blob){URL.revokeObjectURL(blob);blob=null}};
+export function stopAudio(){seq++;if(el){el.pause();el.onended=el.onerror=null}freeBlob();stopSpeech()}
+/**
+ * Kaydı (ya da kayıt listesini sırayla) çalar. Bitince onEnd(true); çalınamazsa onEnd(false).
+ * opts.start: listede başlanacak sıra, opts.onItem(i): her öğe başlarken (vurgulama için).
+ * Çalan öğenin sıradakini arka planda önbelleğe indirir, öğeler arası bekleme kısalır.
+ */
+export function play(src,onEnd,opts={}){stopAudio();const list=[].concat(src),my=seq,a=player();let i=opts.start||0;
+  const fail=()=>{if(my===seq){a.onended=a.onerror=null;onEnd?.(false)}};
+  const next=async()=>{if(my!==seq)return;freeBlob();if(i>=list.length){a.onended=a.onerror=null;onEnd?.(true);return}
+    const k=i++,url=await resolveSrc(list[k]);if(my!==seq){if(url.startsWith("blob:"))URL.revokeObjectURL(url);return}
+    if(url.startsWith("blob:"))blob=url;
+    a.onended=next;a.onerror=fail;a.src=url;opts.onItem?.(k);a.play().catch(fail);
+    if(i<list.length)resolveSrc(list[i]).then(u=>{if(u.startsWith("blob:"))URL.revokeObjectURL(u)});
+  };
+  next();
+}
+export const pauseAudio=()=>el?.pause();
+export const resumeAudio=()=>el?.play().catch(()=>{});
+export const audioPaused=()=>!el||el.paused;
 export const hasRecording=k=>!!AUDIO[k];
 
 /* ===== sesli anlatım (cihazın Türkçe sesi) ===== */

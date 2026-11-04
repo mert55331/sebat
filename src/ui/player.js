@@ -5,7 +5,7 @@ import {AUDIO} from "../content/audio.js";
 import {S,save} from "../state/store.js";
 import {ico} from "./icons.js";
 import {toast} from "./dom.js";
-import {speak,stopSpeech,stopAudio,play,canSpeak,hasTurkishVoice,hasRecording} from "./sound.js";
+import {speak,stopAudio,play as playRec,canSpeak,hasTurkishVoice,hasRecording} from "./sound.js";
 
 export const reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function draw(svg,p){const j=solve(p),f=svg.dataset.f==="1";
@@ -33,19 +33,21 @@ export function mountPlayer(el,steps,f,onStep){
   // Sesli anlatım açıksa adım okunur; otomatik ilerleme hem hareket hem okuma bitince olur.
   const narr=st=>`${st.r?st.r+". rekât. ":""}${st.n}. ${st.s}`;
   function goStep(n,auto){i=Math.max(0,Math.min(steps.length-1,n));ui();const my=++token;clearTimeout(tm);const segs=keys[i].segs.slice();
-    let spoken=!S.voice,moved=false;
+    let spoken=!S.voice,moved=false;if(S.voice)stopAudio();   // önceki adımın anlatımı/okuması kesilir
     const next=()=>{if(my!==token||!el.isConnected||!moved||!spoken||!play||auto===false)return;
       tm=setTimeout(()=>{if(my!==token)return;if(i<steps.length-1)goStep(i+1);else{play=false;ui()}},S.voice?450:keys[i].hold)};
-    if(S.voice)speak(narr(steps[i]),()=>{spoken=true;next()});
+    // Anlatımdan sonra bu adımda okunan sureler (kayıtları varsa) hafız sesiyle çalınır.
+    const recs=(steps[i].rd||[]).filter(k=>AUDIO[k]).flatMap(k=>[].concat(AUDIO[k]));
+    if(S.voice)speak(narr(steps[i]),()=>{if(my!==token)return;if(recs.length&&play&&auto!==false)playRec(recs,()=>{spoken=true;next()});else{spoken=true;next()}});
     const run=()=>{if(my!==token||!el.isConnected)return;const nx=segs.shift();if(nx){tween(nx,reduce?0:850,()=>{if(segs.length)tm=setTimeout(run,nx==="selamR"?900:150);else run()})}
       else{moved=true;next()}};run()}
-  pp.addEventListener("click",()=>{play=!play;if(play&&i===steps.length-1)goStep(0);else if(play)goStep(i);else{token++;clearTimeout(tm);stopSpeech();ui()}});
+  pp.addEventListener("click",()=>{play=!play;if(play&&i===steps.length-1)goStep(0);else if(play)goStep(i);else{token++;clearTimeout(tm);stopAudio();ui()}});
   el.querySelector(".vo")?.addEventListener("click",e=>{S.voice=!S.voice;save();const b=e.currentTarget;b.setAttribute("aria-pressed",S.voice);b.innerHTML=ico(S.voice?"ses":"sessiz");
-    if(S.voice){if(!hasTurkishVoice())toast("Cihazında Türkçe ses bulunamadı; ayarlardan Türkçe konuşma sesi eklenebilir.");goStep(i)}else stopSpeech()});
+    if(S.voice){if(!hasTurkishVoice())toast("Cihazında Türkçe ses bulunamadı; ayarlardan Türkçe konuşma sesi eklenebilir.");goStep(i)}else stopAudio()});
   el.querySelector(".pv").addEventListener("click",()=>{play=false;goStep(i-1,false)});
   el.querySelector(".nx").addEventListener("click",()=>{play=false;goStep(i+1,false)});
   draw(svg,cur);goStep(0);
-  return{stop(){token++;clearTimeout(tm);stopSpeech()}}
+  return{stop(){token++;clearTimeout(tm);stopAudio()}}
 }
 /** Okunacaklar kutusu. Hafız kaydı varsa "Dinle" kaydı çalar; yoksa duanın anlamı Türkçe sesle okunur. */
 export function readsHTML(rd){if(!rd||!rd.length)return"";return `<div class="readbox"><p class="lbl">OKUNACAK</p>${rd.map((k,i)=>{const e=k[0]==="@"?TES[k.slice(1)]:EZBER[k];
@@ -56,4 +58,4 @@ document.addEventListener("click",e=>{const b=e.target.closest?.("[data-listen]"
   const off=()=>{if(listening){listening.classList.remove("on");listening=null}};
   if(listening===b){stopAudio();off();return}
   off();stopAudio();listening=b;b.classList.add("on");const k=b.dataset.listen,end=()=>{if(listening===b)off()};
-  if(b.dataset.meaning)speak(EZBER[k].a,end);else play(AUDIO[k],end)});
+  if(b.dataset.meaning)speak(EZBER[k].a,end);else playRec(AUDIO[k],ok=>{if(!ok)toast(navigator.onLine?"Ses çalınamadı, tekrar dene.":"Bu ses için internet gerekiyor.");end()})});

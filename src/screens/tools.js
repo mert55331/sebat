@@ -15,7 +15,7 @@ export function openQibla(){const q=qibla();
   const ticks=Array.from({length:72},(_,i)=>`<line x1="0" y1="-100" x2="0" y2="${i%18===0?-86:i%2?-95:-91}" style="stroke:var(--muted)" stroke-width="${i%18===0?2.4:1}" opacity="${i%2?.5:.9}" transform="rotate(${i*5})"/>`).join("");
   const label=(t,deg,cls)=>`<text transform="rotate(${deg}) translate(0 -70) rotate(${-deg})" text-anchor="middle" dominant-baseline="middle" font-weight="900" font-size="${cls?15:12}" style="fill:var(${cls||"--muted"})">${t}</text>`;
   openOv("Kıble",`<div class="qb">
-<p class="small" style="text-align:center">${esc(S.city.name)} · Kâbe yönü <b style="color:var(--ink)">${Math.round(q)}°</b> (${dirName(q)})</p>
+<p class="small" style="text-align:center">${esc(S.city.name)}${S.city.precise?" (tam konum)":""} · Kâbe yönü <b style="color:var(--ink)">${Math.round(q)}°</b> (${dirName(q)})</p>
 <div class="qwrap" id="qw"><svg class="compass" viewBox="-115 -115 230 230" aria-label="Kıble pusulası">
 <path d="M0 -112 L7 -100 L-7 -100Z" style="fill:var(--ink)"/>
 <g id="rose" style="transition:transform .25s linear"><circle r="104" style="fill:var(--surface);stroke:var(--line)" stroke-width="2"/>${ticks}${label("K",0,"--warn")}${label("D",90)}${label("G",180)}${label("B",270)}
@@ -24,7 +24,7 @@ export function openQibla(){const q=qibla();
 <circle r="34" style="fill:var(--surface2);stroke:var(--line)"/><path d="M0 -26 L9 6 L0 0 L-9 6Z" style="fill:var(--pri)"/></svg></div>
 <h2 class="qstat" id="qh" style="text-align:center">Pusulayı başlat</h2>
 <p class="small" style="text-align:center;margin-top:6px" id="qs2">Telefonu yere paralel, düz tut. Üstteki işaret telefonun baktığı yön; Kâbe simgesi işaretin altına gelince kıbleye dönmüş olursun.</p></div>`,
-  `<button class="btn" id="qs">${ico("kible")}Pusulayı başlat</button><button class="link" id="qc">Kapat</button>`,o=>{
+  `<button class="btn" id="qs">${ico("kible")}Pusulayı başlat</button>${S.city.precise||!navigator.geolocation?"":`<button class="btn ghost" id="qg">📍 Tam konumumu kullan</button>`}<button class="link" id="qc">Kapat</button>`,o=>{
     const rose=o.querySelector("#rose"),hd=o.querySelector("#qh"),sub=o.querySelector("#qs2"),wrap=o.querySelector("#qw"),btn=o.querySelector("#qs");
     let shown=null,aligned=false,got=false;
     let on=e=>{
@@ -50,6 +50,10 @@ export function openQibla(){const q=qibla();
     }catch(e){hd.textContent="Pusula kullanılamıyor";sub.textContent=`Pusula izni verilmedi ya da bu cihazda pusula yok. Kuzeyi bulup ${Math.round(q)}° (${dirName(q)}) yönüne dön.`}};
     const onFirst=on;on=e=>{if(!got)btn.hidden=true;onFirst(e)};
     btn.addEventListener("click",ask);o.querySelector("#qc").addEventListener("click",closeOv);
+    // Şehir merkezi yerine telefonun konumu: kıble açısı ve namaz vakitleri birkaç derece/dakika daha doğru olur.
+    o.querySelector("#qg")?.addEventListener("click",e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Konum alınıyor…";
+      navigator.geolocation.getCurrentPosition(p=>{S.city={...S.city,lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),precise:true};save();toast("Kıble tam konumuna göre hesaplandı.");closeOv();openQibla()},
+        ()=>{b.disabled=false;b.textContent="📍 Tam konumumu kullan";toast("Konum izni verilmedi. Kıble şehir merkezine göre gösteriliyor.")},{enableHighAccuracy:true,timeout:10000})});
     if(window.DeviceOrientationEvent)listen();
   });
 }

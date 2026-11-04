@@ -335,3 +335,19 @@ nav.tabs button[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
 }
 @media (min-width:600px) and (max-width:899px){main{max-width:600px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Kur'an */
+.qlist{padding:4px 10px}
+.qi{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;text-align:left;padding:11px 4px;border-bottom:1px solid var(--line);color:inherit}
+.qi:last-child{border-bottom:none}
+.qn{width:36px;height:36px;border-radius:11px;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:13px;flex:none;font-variant-numeric:tabular-nums}
+.qt{flex:1;min-width:0}.qt b{display:block;font-weight:800}.qt small{font-size:13px;color:var(--muted);font-weight:700}
+.qi .qp{width:20px;height:20px;color:var(--pri)}
+.ar{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;direction:rtl;font-size:26px;line-height:2.1;font-weight:400}
+.ayahs{display:grid;gap:8px;padding-bottom:12px}
+.ayah{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:right;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px;color:var(--ink);transition:background .25s,border-color .25s,box-shadow .25s}
+.ayah .ar{flex:1;min-width:0}
+.ayah .an{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:10px}
+.ayah.on{background:var(--gold-soft);border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.besm{text-align:center;border:none;background:none;display:block;margin:0 0 6px;padding:6px;border-radius:var(--r)}
+.besm.on{background:var(--gold-soft)}
+.qbar .pctl .vo{font-size:22px}
