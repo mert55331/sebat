@@ -62,3 +62,16 @@ public/icons/         PWA ve iOS ikonları (scripts/make-icons.mjs üretir)
 3. **Authentication > Settings > Authorized domains** listesine uygulamanın alan adını ekle (yayın adımında).
 4. **Firestore Database** oluştur (bölge: `eur3` ya da `europe-west`), sonra kuralları yükle: `npx firebase deploy --only firestore:rules --project <proje-id>`.
 5. İsteğe bağlı: **Authentication > Templates** içinde giriş e-postasının dilini Türkçe yap.
+
+## Vakit bildirimleri
+
+Uygulama kapalıyken de "vakit girdi" ve "vakit çıkmadan X dk önce" bildirimleri gelir (Web Push). Firebase gerekmez; her şey Netlify'da çalışır:
+- `netlify/functions/push.mjs`: abonelik kaydı, iptal, "kılındı" işareti, test bildirimi (`/.netlify/functions/push?a=…`).
+- `netlify/functions/push-cron.mjs`: 5 dakikada bir çalışan zamanlanmış görev; zamanı gelen bildirimleri gönderir, aynı bildirimi iki kez göndermez, geçersiz abonelikleri siler.
+- `netlify/lib/push-core.mjs`: ortak sunucu mantığı.
+- `src/lib/notify.js`: hangi bildirimin ne zaman gideceğinin hesabı (testli).
+- **Depolama:** Abonelikler ve VAPID anahtarları Netlify Blobs'ta (`push` deposu). Anahtarlar ilk istekte kendiliğinden üretilir; ortam değişkeni gerekmez.
+- **İstemci:** `src/ui/push.js` (izin, abonelik, ayar eşitleme) ve `public/push-sw.js` (servis çalışanında bildirimi göster / dokununca uygulamayı aç).
+- **Kurallar:** Gece sessiz saatlerinde (23:00–06:00) bildirim gönderilmez; sabah vaktinin girişi hariç. "Kıldım" işaretlenen vakit için "çıkmasına az kaldı" bildirimi gitmez. Özel gün modunda hiç gönderilmez.
+- **iPhone:** Bildirim yalnız ana ekrana eklenmiş uygulamaya gelir (iOS 16.4+).
+- **KVKK:** Sunucuda yalnız konum (enlem/boylam), seçilen vakitler, son iki günün "kılındı" işaretleri ve push adresi tutulur. Bildirim kapatılınca kayıt silinir. Aydınlatma metninde belirtilmeli.
