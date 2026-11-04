@@ -15,16 +15,21 @@ let deferred=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
 addEventListener("appinstalled",()=>{deferred=null;toast("Sebat ana ekrana eklendi.");if(S.started)render()});
 
-/* Yeni sürüm hazır olunca kullanıcıyı bölmeyiz: uygulamadan çıktığında (sekme gizlenince) etkinleştiririz. */
+/* Yeni sürüm hazır olunca altta "Güncelle" çubuğu çıkar; dokunulmazsa uygulamadan çıkıldığında kendiliğinden etkinleşir. */
 export function setupSW(){
   if(!("serviceWorker" in navigator))return;
   let pending=false;
   const updateSW=registerSW({
-    onNeedRefresh(){pending=true},
+    onNeedRefresh(){pending=true;showUpdateBar(()=>updateSW(true))},
     onRegisteredSW(url,reg){if(reg)setInterval(()=>reg.update().catch(()=>{}),60*60e3)}
   });
   document.addEventListener("visibilitychange",()=>{if(pending&&document.visibilityState==="hidden"){pending=false;updateSW(true)}});
 }
+function showUpdateBar(go){if(document.querySelector(".updbar"))return;
+  const d=document.createElement("div");d.className="updbar";d.setAttribute("role","status");
+  d.innerHTML=`<span>Yeni sürüm hazır</span><button>Güncelle</button>`;
+  d.querySelector("button").addEventListener("click",()=>{d.querySelector("button").textContent="Güncelleniyor…";go()});
+  document.body.appendChild(d)}
 
 /** Bugün ekranında kurulum kartı gösterilsin mi? "Şimdi değil" denirse 7 gün gizlenir. */
 export const showInstallCard=()=>!standalone()&&!(S.installHide&&parseYmd(today())<parseYmd(S.installHide));

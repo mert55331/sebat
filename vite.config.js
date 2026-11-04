@@ -1,7 +1,13 @@
 import {defineConfig} from "vite";
 import {VitePWA} from "vite-plugin-pwa";
+import {execSync} from "node:child_process";
+
+// Sürüm: Netlify'da COMMIT_REF, yerelde git; Profil'in altında gösterilir (telefondaki sürümü anlamak için).
+const sha=(process.env.COMMIT_REF||(()=>{try{return execSync("git rev-parse HEAD").toString()}catch(e){return"yerel"}})()).trim().slice(0,7);
+const stamp=new Date().toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 
 export default defineConfig({
+  define:{__APP_VERSION__:JSON.stringify(`${stamp} · ${sha}`)},
   plugins:[VitePWA({
     // Yeni sürüm kendiliğinden kurulmaz; ui/pwa.js kullanıcı uygulamadan çıkınca etkinleştirir.
     registerType:"prompt",
