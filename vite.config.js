@@ -29,7 +29,8 @@ export default defineConfig({
     },
     workbox:{
       // Uygulama kabuğu, yazı tipleri ve ikonlar önbellekte: internet olmadan tamamen açılır.
-      globPatterns:["**/*.{js,css,html,woff2,png,svg}"],
+      globPatterns:["**/*.{js,css,html,woff2,png,svg,mp3}"],
+      maximumFileSizeToCacheInBytes:6*1024*1024,
       navigateFallback:"index.html",
       cleanupOutdatedCaches:true
     }

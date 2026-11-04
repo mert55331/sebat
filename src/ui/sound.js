@@ -2,7 +2,6 @@
 // Tarayıcılar ses için önce bir dokunuş ister; ilk dokunuşta ses motoru hazırlanır.
 import {S} from "../state/store.js";
 import {AUDIO} from "../content/audio.js";
-import {ARABIC} from "../content/arabic.js";
 
 let ctx=null;
 const ac=()=>{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==="suspended")ctx.resume().catch(()=>{});return ctx};
@@ -95,19 +94,19 @@ export function speak(text,onEnd,lang="tr"){
   setTimeout(fin,2000+t.length*(lang==="ar"?110:95));
 }
 
-/* ===== okuma: hafız kaydı varsa kayıt, yoksa Arapça metin cihazın Arapça sesiyle ===== */
-/** Bu anahtar için Arapça okunabilir bir şey var mı? */
-export const canRecite=k=>!!AUDIO[k]||(!!ARABIC[k]&&canSpeak());
+/* ===== okuma: Arapça yalnız hafız kaydıyla, Türkçe anlatım cihaz sesiyle ===== */
+/** Bu anahtarın hafız kaydı var mı? (Arapça yalnız kayıtla okunur; cihaz sesiyle okunmaz.) */
+export const canRecite=k=>!!AUDIO[k];
 /**
- * Karışık sırayı seslendirir: {ar:"anahtar"} Arapça okuma (hafız kaydı ya da Arapça ses), {tr:"metin"} Türkçe.
+ * Karışık sırayı seslendirir: {ar:"anahtar"} hafız kaydı (yoksa atlanır), {tr:"metin"} Türkçe anlatım.
  * opts.onItem(i,öğe): her öğe başlarken (vurgulama). Bitince onEnd(ok); bir kayıt çalınamadıysa ok=false.
  */
 export function sayAll(list,onEnd,opts={}){stopAudio();const my=rtok;let i=0,failed=false;
   const next=()=>{if(my!==rtok)return;if(i>=list.length){onEnd?.(!failed);return}const it=list[i++];opts.onItem?.(i-1,it);
     if(it.tr!=null){speak(it.tr,next,"tr");return}
     const k=it.ar;
-    if(AUDIO[k]){playList(AUDIO[k],ok=>{if(my!==rtok)return;if(!ok&&ARABIC[k])speak(ARABIC[k],next,"ar");else{if(!ok)failed=true;next()}});return}
-    if(ARABIC[k])speak(ARABIC[k],next,"ar");else next()};
+    if(AUDIO[k]){playList(AUDIO[k],ok=>{if(my!==rtok)return;if(!ok)failed=true;next()});return}
+    next()};   // kaydı yoksa atlanır
   next();
 }
 /** Arapça okumaları sırayla seslendirir (["tekbir","ruku","ruku","ruku"] gibi). */

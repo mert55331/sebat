@@ -5,7 +5,7 @@ import {kazaList,lg,qibla} from "../state/logic.js";
 import {S,save} from "../state/store.js";
 import {closeOv,esc,openOv,toast} from "../ui/dom.js";
 import {vIcon,ico} from "../ui/icons.js";
-import {sfx,buzz,recite,stopAudio} from "../ui/sound.js";
+import {sfx,buzz,recite,stopAudio,canRecite} from "../ui/sound.js";
 import {ARABIC} from "../content/arabic.js";
 import {readsHTML} from "../ui/player.js";
 
@@ -60,14 +60,14 @@ export function openQibla(){const q=qibla();
 }
 
 /* ===== zikirmatik ===== */
-// Sesli zikir açıkken her sayımda zikir Arapça söylenir (kayıt varsa kayıt, yoksa cihazın Arapça sesi).
+// Sesli zikir: zikirlerin hafız kaydı eklenince her sayımda okunur (yoksa tık sesi ve titreşim).
 export function openZikr(){const seq=[["Sübhânallah","subhanallah",33,"Allah her türlü eksiklikten uzaktır"],["Elhamdülillâh","elhamdulillah",33,"Hamd Allah’adır"],["Allâhu ekber","allahuekber",33,"Allah en büyüktür"]];let i=0,n=0;
-  const C=2*Math.PI*112,voiceOn=()=>S.zikrVoice!==false;
+  const C=2*Math.PI*112,hasRec=seq.every(x=>canRecite(x[1])),voiceOn=()=>hasRec&&S.zikrVoice!==false;
   const draw=o=>{const [w,key,max,mean]=seq[i];o.querySelector(".ov-b").innerHTML=`<p class="small" style="text-align:center;margin-top:8px">Namazdan sonra tesbihat · ${i+1}/3</p><p class="ar" style="text-align:center;font-size:34px;line-height:1.6;margin-top:4px">${ARABIC[key]}</p><p class="zw">${w}</p><p class="small" style="text-align:center">${mean}</p>
 <div class="zring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="112" fill="none" style="stroke:var(--line)" stroke-width="7"/><circle id="zp" cx="120" cy="120" r="112" fill="none" style="stroke:var(--gold);transition:stroke-dashoffset .2s" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/max)}" transform="rotate(-90 120 120)"/></svg><button class="zk" id="tap" aria-label="Say">${n}</button></div>
 <div class="pbar" style="max-width:240px;margin:12px auto">${seq.map((_,j)=>`<i class="${j<i?"d":j===i?"c":""}"></i>`).join("")}</div>
-<div class="sw" style="max-width:320px;margin:0 auto"><span>Sesli zikir<small>Her sayımda Arapça söylenir</small></span><button class="tog" id="zv" aria-pressed="${voiceOn()}"></button></div>`;
-    o.querySelector("#zv").addEventListener("click",()=>{S.zikrVoice=!voiceOn();save();if(!voiceOn())stopAudio();draw(o)});
+${hasRec?`<div class="sw" style="max-width:320px;margin:0 auto"><span>Sesli zikir<small>Her sayımda hafız okur</small></span><button class="tog" id="zv" aria-pressed="${voiceOn()}"></button></div>`:""}`;
+    o.querySelector("#zv")?.addEventListener("click",()=>{S.zikrVoice=!voiceOn();save();if(!voiceOn())stopAudio();draw(o)});
     o.querySelector("#tap").addEventListener("pointerdown",e=>{e.preventDefault();n++;
       if(voiceOn())recite([key]);
       if(n>=max){if(!voiceOn())sfx.done();buzz([40,40,40]);if(i<seq.length-1){i++;n=0}else{toast("Tesbihat tamam. Allah kabul etsin.");S.zikr++;save();setTimeout(closeOv,voiceOn()?1200:0);return}}else{if(!voiceOn())sfx.tick();buzz(12)}
