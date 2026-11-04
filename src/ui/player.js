@@ -5,7 +5,7 @@ import {ARABIC} from "../content/arabic.js";
 import {S,save} from "../state/store.js";
 import {ico} from "./icons.js";
 import {toast} from "./dom.js";
-import {stopAudio,sayAll,canRecite,primeAudio} from "./sound.js";
+import {stopAudio,sayAll,canRecite,primeAudio,audioErrorText} from "./sound.js";
 
 export const reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function draw(svg,p){const j=solve(p),f=svg.dataset.f==="1";
@@ -60,6 +60,6 @@ document.addEventListener("click",e=>{const b=e.target.closest?.("[data-listen]"
   const off=()=>{if(listening){listening.classList.remove("on");listening=null}};
   if(listening===b){stopAudio();off();return}
   off();listening=b;b.classList.add("on");const k=b.dataset.listen;
-  sayAll(listenSeq(k),ok=>{if(!ok)toast(navigator.onLine?"Ses çalınamadı, tekrar dene.":"Bu ses için internet gerekiyor.");if(listening===b)off()})});
+  sayAll(listenSeq(k),ok=>{if(!ok)toast(audioErrorText());if(listening===b)off()})});
 /** Bir duanın dinleme sırası: hafız kaydı (tesbihler 3 kez); kaydı yoksa boş. */
 export function listenSeq(k){const n={ruku:3,secde:3}[k]||1;return canRecite(k)?Array(n).fill({ar:k}):[]}

@@ -39,7 +39,8 @@ ${signedIn()?`<p class="sec">Hesap</p>
 <div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
 <div class="sw"><span>Saat kilidini kaldır</span><button class="tog" id="lk" aria-pressed="${S.lockOff}"></button></div>
 ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button class="pill" id="ul">Aç</button></div><div class="sw"><span>Tüm dersleri bitir</span><button class="pill" id="fl">Bitir</button></div>`:`<div class="sw"><span>Haftalık değerlendirmeyi göster</span><button class="pill" id="ck">Göster</button></div>`}
-<div class="sw"><span>Her şeyi sıfırla</span><button class="pill" id="rs" style="background:var(--warn-soft);color:var(--warn)">Sıfırla</button></div></details>`;
+<div class="sw"><span>Her şeyi sıfırla</span><button class="pill" id="rs" style="background:var(--warn-soft);color:var(--warn)">Sıfırla</button></div></details>
+<p class="small" style="text-align:center;margin:18px 0 0">Sebat · sürüm ${__APP_VERSION__}</p>`;
   const $=id=>document.getElementById(id);
   $("why").addEventListener("change",e=>{S.why=e.target.value.trim();save();toast("Kaydedildi.")});
   app.querySelectorAll("[data-br]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.br;S.barriers=S.barriers.includes(k)?S.barriers.filter(x=>x!==k):[...S.barriers,k];save();render()}));

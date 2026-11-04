@@ -6,7 +6,7 @@ import {AYAH_COUNTS,surahApiUrl,parseSurah,fallbackSurah} from "../lib/quran.js"
 import {S,save} from "../state/store.js";
 import {esc,openOv,toast} from "../ui/dom.js";
 import {ico} from "../ui/icons.js";
-import {play,stopAudio,pauseAudio,resumeAudio} from "../ui/sound.js";
+import {play,stopAudio,pauseAudio,resumeAudio,audioErrorText} from "../ui/sound.js";
 
 const DATA_CACHE="sebat-kuran-veri-v1";
 const q=()=>S.quran||(S.quran={reciter:RECITERS[0].id,last:null});
@@ -58,7 +58,7 @@ export function openSurah(n,startAyah=1){
       st.textContent=i<0?`Besmele · ${reciterName(ed())}`:`${data.ayahs[i].n}. ayet / ${data.ayahs.length} · ${reciterName(ed())}`};
     const ui=()=>{pp.textContent=!playing?"▶ Dinle":paused?"▶ Devam et":"❚❚ Durdur";rp.setAttribute("aria-pressed",repeat)};
     const done=ok=>{if(!o.isConnected)return;
-      if(!ok){playing=false;ui();toast(navigator.onLine?"Ses çalınamadı, tekrar dene.":"Bu ses için internet gerekiyor.");return}
+      if(!ok){playing=false;ui();toast(audioErrorText());return}
       if(repeat&&cur>=0){start(cur);return}   // ezber: aynı ayeti tekrar et
       playing=false;cur=-1;ui();st.textContent="Sure bitti. Allah kabul etsin."};
     function start(ayahIdx){if(!data)return;const list=items();let k=list.findIndex(x=>x.i===ayahIdx);if(k<0)k=0;

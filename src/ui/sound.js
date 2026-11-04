@@ -53,7 +53,7 @@ async function warm(url){
   try{const c=await caches.open(CACHE);let r=await c.match(url);
     if(!r){const f=await fetch(url,{mode:"cors"});if(!f.ok)return;await c.put(url,f.clone());r=f}
     ready.set(url,URL.createObjectURL(await r.blob()))}catch(e){}finally{warming.delete(url)}}
-let el=null,seq=0,rtok=0,silent=null;
+let el=null,seq=0,rtok=0,silent=null,lastError=null;
 const player=()=>el||(el=new Audio());
 /**
  * Bir dokunuşun içinde çağrılır (Oynat, ses düğmesi): ortak ses öğesi kısa bir sessizlikle çalınıp hazırlanır.
@@ -70,14 +70,25 @@ export function stopAudio(){seq++;rtok++;if(el){el.onended=el.onerror=null;el.pa
  */
 export function play(src,onEnd,opts={}){stopAudio();playList(src,onEnd,opts)}
 function playList(src,onEnd,opts={}){seq++;const list=[].concat(src),my=seq,a=player();let i=opts.start||0;
-  const end=ok=>{if(my!==seq)return;a.onended=a.onerror=null;onEnd?.(ok)};
+  const end=(ok,why)=>{if(my!==seq)return;a.onended=a.onerror=null;if(!ok)lastError=why;onEnd?.(ok)};
   const next=()=>{if(my!==seq)return;if(i>=list.length){end(true);return}
-    const k=i++,u=list[k];a.onended=next;a.onerror=()=>end(false);a.src=ready.get(u)||u;opts.onItem?.(k);
-    a.play().catch(()=>end(false));
+    const k=i++,u=list[k];a.onended=next;a.onerror=()=>end(false,{code:a.error?.code,url:u});a.src=ready.get(u)||u;opts.onItem?.(k);
+    a.play().catch(e=>end(false,{name:e?.name,url:u}));
     warm(u);for(let j=i;j<Math.min(i+2,list.length);j++)warm(list[j]);
   };
   next();
 }
+/**
+ * Son çalma hatasını kullanıcıya anlaşılır bir cümleyle anlatır (sebep + kod), hatayı tahminsiz bulmak için.
+ * MediaError kodları: 2 ağ hatası, 3 çözümleme hatası, 4 dosya bulunamadı/desteklenmiyor.
+ */
+export function audioErrorText(){const e=lastError||{};
+  if(!navigator.onLine)return"Bu ses için internet gerekiyor.";
+  if(e.name==="NotAllowedError")return"Telefon sesi başlatmaya izin vermedi. Düğmeye tekrar dokun.";
+  if(e.code===4||e.name==="NotSupportedError")return`Ses dosyasına ulaşılamadı (kod 4: ${short(e.url)}). Uygulamayı kapatıp yeniden aç.`;
+  if(e.code===2)return"Ses indirilirken bağlantı koptu (kod 2). Tekrar dene.";
+  return`Ses çalınamadı (${e.name||"kod "+(e.code??"?")}). Tekrar dene.`}
+const short=u=>String(u||"").replace(/^https?:\/\/[^/]+/,"").slice(-40);
 export const pauseAudio=()=>el?.pause();
 export const resumeAudio=()=>el?.play().catch(()=>{});
 export const audioPaused=()=>!el||el.paused;
