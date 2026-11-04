@@ -5,7 +5,7 @@ import {ARABIC} from "../content/arabic.js";
 import {S,save} from "../state/store.js";
 import {ico} from "./icons.js";
 import {toast} from "./dom.js";
-import {speak,stopAudio,recite,canSpeak,canRecite,hasArabicVoice,hasRecording} from "./sound.js";
+import {stopAudio,sayAll,canSpeak,canRecite,hasArabicVoice,hasRecording} from "./sound.js";
 
 export const reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function draw(svg,p){const j=solve(p),f=svg.dataset.f==="1";
@@ -30,14 +30,15 @@ export function mountPlayer(el,steps,f,onStep){
     el.querySelector(".prd").innerHTML=readsHTML(st.rd);bars.forEach((b,k)=>b.className=k<i?"d":k===i?"c":"");pp.textContent=play?"❚❚ Durdur":"▶ Oynat";if(onStep)onStep(i)};
   const tween=(to,dur,cb)=>{const from={...cur},t0=performance.now();cancelAnimationFrame(raf);
     const s=t=>{if(!el.isConnected)return;const k=dur?Math.min(1,(t-t0)/dur):1;cur=lerp(from,PZ[to],ease(k));draw(svg,cur);if(k<1)raf=requestAnimationFrame(s);else cb&&cb()};raf=requestAnimationFrame(s)};
-  // Sesli okuma açıksa: hareketin adı Türkçe söylenir, sonra o duruşta okunanlar Arapça okunur
+  // Sesli okuma açıksa: adımın Türkçe tarifi okunur, sonra o duruşta okunanlar Arapça okunur
   // (Kur'an'dan olanlar hafız kaydıyla, diğerleri cihazın Arapça sesiyle). İlerleme ikisi de bitince olur.
   function goStep(n,auto){i=Math.max(0,Math.min(steps.length-1,n));ui();const my=++token;clearTimeout(tm);const segs=keys[i].segs.slice();
     let spoken=!S.voice,moved=false;if(S.voice)stopAudio();
     const next=()=>{if(my!==token||!el.isConnected||!moved||!spoken||!play||auto===false)return;
       tm=setTimeout(()=>{if(my!==token)return;if(i<steps.length-1)goStep(i+1);else{play=false;ui()}},S.voice?450:keys[i].hold)};
     if(S.voice){const st=steps[i],ks=reciteKeys(st);
-      speak(st.n==="Niyet"?st.s:st.n,()=>{if(my!==token)return;recite(ks,()=>{if(my!==token)return;spoken=true;next()})})}
+      // Önce Türkçe tarif (ne yapılacağı), sonra o duruşta okunanların Arapçası.
+      sayAll([{tr:st.n==="Niyet"?st.s:`${st.n}. ${st.s}`},...ks.map(k=>({ar:k}))],()=>{if(my!==token)return;spoken=true;next()})}
     const run=()=>{if(my!==token||!el.isConnected)return;const nx=segs.shift();if(nx){tween(nx,reduce?0:850,()=>{if(segs.length)tm=setTimeout(run,nx==="selamR"?900:150);else run()})}
       else{moved=true;next()}};run()}
   pp.addEventListener("click",()=>{play=!play;if(play&&i===steps.length-1)goStep(0);else if(play)goStep(i);else{token++;clearTimeout(tm);stopAudio();ui()}});
@@ -58,5 +59,7 @@ document.addEventListener("click",e=>{const b=e.target.closest?.("[data-listen]"
   if(listening===b){stopAudio();off();return}
   off();listening=b;b.classList.add("on");const k=b.dataset.listen;
   if(!hasRecording(k)&&!hasArabicVoice())toast("Cihazında Arapça konuşma sesi yok; telefon ayarlarından Arapça ses eklenebilir.");
-  const tes={ruku:3,secde:3}[k]||1;
-  recite(Array(tes).fill(k),ok=>{if(!ok)toast(navigator.onLine?"Ses çalınamadı, tekrar dene.":"Bu ses için internet gerekiyor.");if(listening===b)off()})});
+  sayAll(listenSeq(k),ok=>{if(!ok)toast(navigator.onLine?"Ses çalınamadı, tekrar dene.":"Bu ses için internet gerekiyor.");if(listening===b)off()})});
+/** Bir duanın dinleme sırası: Arapçası (tesbihler 3 kez), ardından Türkçe anlamı. */
+export function listenSeq(k){const e=EZBER[k]||TES[k],n={ruku:3,secde:3}[k]||1;
+  return[...Array(n).fill({ar:k}),...(e&&e.a?[{tr:"Anlamı: "+e.a}]:[])]}

@@ -98,10 +98,17 @@ export function speak(text,onEnd,lang="tr"){
 /* ===== okuma: hafız kaydı varsa kayıt, yoksa Arapça metin cihazın Arapça sesiyle ===== */
 /** Bu anahtar için Arapça okunabilir bir şey var mı? */
 export const canRecite=k=>!!AUDIO[k]||(!!ARABIC[k]&&canSpeak());
-/** Anahtar dizisini sırayla okur (["tekbir","ruku","ruku","ruku"] gibi). Bitince onEnd(ok). */
-export function recite(keys,onEnd,opts={}){stopAudio();const my=rtok;let i=0,failed=false;
-  const next=()=>{if(my!==rtok)return;if(i>=keys.length){onEnd?.(!failed);return}const k=keys[i++];opts.onItem?.(i-1,k);
+/**
+ * Karışık sırayı seslendirir: {ar:"anahtar"} Arapça okuma (hafız kaydı ya da Arapça ses), {tr:"metin"} Türkçe.
+ * opts.onItem(i,öğe): her öğe başlarken (vurgulama). Bitince onEnd(ok); bir kayıt çalınamadıysa ok=false.
+ */
+export function sayAll(list,onEnd,opts={}){stopAudio();const my=rtok;let i=0,failed=false;
+  const next=()=>{if(my!==rtok)return;if(i>=list.length){onEnd?.(!failed);return}const it=list[i++];opts.onItem?.(i-1,it);
+    if(it.tr!=null){speak(it.tr,next,"tr");return}
+    const k=it.ar;
     if(AUDIO[k]){playList(AUDIO[k],ok=>{if(my!==rtok)return;if(!ok&&ARABIC[k])speak(ARABIC[k],next,"ar");else{if(!ok)failed=true;next()}});return}
     if(ARABIC[k])speak(ARABIC[k],next,"ar");else next()};
   next();
 }
+/** Arapça okumaları sırayla seslendirir (["tekbir","ruku","ruku","ruku"] gibi). */
+export const recite=(keys,onEnd,opts)=>sayAll(keys.map(k=>({ar:k})),onEnd,opts);
