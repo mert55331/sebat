@@ -7,3 +7,6 @@ dev-dist
 .env.*.local
 *-debug.log
 .firebase
+# Graphify ara dosyaları ve önbellek (çıktılar: graph.html, graph.json, GRAPH_REPORT.md commit edilir)
+graphify-out/.graphify_*
+graphify-out/cache/
