@@ -11,34 +11,37 @@ import {setTheme} from "../ui/theme.js";
 import {sfx} from "../ui/sound.js";
 import {session,signedIn} from "../cloud/session.js";
 import {app,esc,render,toast,openSheet,closeSheet} from "../ui/dom.js";
+import {ico} from "../ui/icons.js";
 import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
 
 export function renderProfile(){
   const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?"selected":""}>${o[1]}</option>`).join("")}</select>`;
-  app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>${esc(S.name)}</b><span>${learning()?"Öğrenme yolu":"Alışkanlık yolu"} · Gün ${Math.min(dayNo(),66)}</span></span></div>
+  const days=Object.values(S.log).filter(L=>Object.keys(L).length).length,cnt=Object.values(S.log).reduce((a,L)=>a+Object.keys(L).length,0),memo=Object.values(S.memo).filter(Boolean).length;
+  app.innerHTML=`<div class="phero"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>${esc(S.name)}</b><span>${learning()?"Öğrenme yolu":"Alışkanlık yolu"} · ${esc(S.city.name)}</span></span>
+<div class="ph-st"><span><b>${Math.min(dayNo(),66)}</b>gün</span><span><b>${days}</b>namazlı gün</span><span><b>${cnt}</b>vakit</span><span><b>${memo}</b>ezber</span></div></div>
 <p class="sec" style="margin-top:4px">Planım</p>
 <div class="card"><p style="font-weight:800">Neden başladım</p><textarea class="inp" id="why" style="min-height:70px;font-size:17px;margin-top:6px">${esc(S.why)}</textarea>
 <p style="font-weight:800;margin-top:10px">Engellerim</p><div class="chips" style="margin-top:6px">${BARRIERS.map(b=>`<button class="chip" data-br="${b[0]}" aria-pressed="${S.barriers.includes(b[0])}">${b[2]} ${b[1]}</button>`).join("")}</div></div>
 ${learning()?"":`<div class="card" style="margin-top:12px"><p style="font-weight:800;margin-bottom:4px">Vakitlerim ve planlarım</p>${PRAY.map(v=>{const on=S.habits.some(h=>h.k===v.k);return `<div class="sw"><span>${v.n}${on?`<small>${S.plans[v.k]?"Plan: "+planTxt(v.k):"Plan yok"}</small>`:"<small>Takipte değil</small>"}</span><span style="display:flex;gap:8px;align-items:center">${on?sel("pl-"+v.k,[["","Plan seç"],...(v.k==="sabah"?ANCHORS.sabah:ANCHORS.def).map(a=>[a,a])],S.plans[v.k]||""):""}<button class="tog" data-hb="${v.k}" aria-pressed="${on}" aria-label="${v.n}"></button></span></div>`}).join("")}</div>`}
 <p class="sec">Hatırlatmalar</p>
-<div class="card"><div class="sw"><span>Vakit bildirimleri<small>${pushNote()}</small></span>${pushState()==="install"?'<button class="pill" id="pinst">Ana ekrana ekle</button>':`<button class="tog" id="pt" aria-pressed="${pushOn()}" ${pushState()==="ok"||pushOn()?"":"disabled"}></button>`}</div>
-<div class="sw"><span>Hangi vakitler</span><span class="seg" role="group" aria-label="Hangi vakitler">${[["mine","Benim vakitlerim"],["all","Beş vakit"]].map(([v,l])=>`<button data-nall="${v}" aria-pressed="${(S.notif.all?"all":"mine")===v}">${l}</button>`).join("")}</span></div>
-<div class="sw"><span>Vakit çıkmadan hatırlat</span>${sel("nb",[["0","Kapalı"],["15","15 dk önce"],["30","30 dk önce"],["60","1 saat önce"]],String(S.notif.before??30))}</div>
-<div class="sw"><span>Gece sessiz saatleri<small>23:00–06:00 bildirim yok (sabah vakti hariç)</small></span><button class="tog" id="nq" aria-pressed="${S.notif.quiet!==false}"></button></div>
-${pushOn()?'<div class="sw"><span>Deneme<small>Bildirimlerin geldiğini kontrol et</small></span><button class="pill" id="ptest">Test bildirimi gönder</button></div>':""}
-<div class="sw"><span>Vakit girince ses<small>Uygulama açıkken zil çalar</small></span><button class="tog" id="vs" aria-pressed="${S.notif.sound!==false}"></button></div>
-<div class="sw"><span>Uygulama sesleri<small>Zikirmatik, işaretleme, kıble</small></span><button class="tog" id="snd" aria-pressed="${S.sound!==false}"></button></div></div>
+<div class="card"><div class="sw"><span class="si">${ico("zil")}</span><span class="sl">Vakit bildirimleri<small>${pushNote()}</small></span>${pushState()==="install"?'<button class="pill" id="pinst">Ana ekrana ekle</button>':`<button class="tog" id="pt" aria-pressed="${pushOn()}" ${pushState()==="ok"||pushOn()?"":"disabled"}></button>`}</div>
+<div class="sw"><span class="si">${ico("takvim")}</span><span class="sl">Hangi vakitler</span><span class="seg" role="group" aria-label="Hangi vakitler">${[["mine","Benim vakitlerim"],["all","Beş vakit"]].map(([v,l])=>`<button data-nall="${v}" aria-pressed="${(S.notif.all?"all":"mine")===v}">${l}</button>`).join("")}</span></div>
+<div class="sw"><span class="si">${ico("saat")}</span><span class="sl">Vakit çıkmadan hatırlat</span>${sel("nb",[["0","Kapalı"],["15","15 dk önce"],["30","30 dk önce"],["60","1 saat önce"]],String(S.notif.before??30))}</div>
+<div class="sw"><span class="si">${ico("ay")}</span><span class="sl">Gece sessiz saatleri<small>23:00–06:00 bildirim yok (sabah vakti hariç)</small></span><button class="tog" id="nq" aria-pressed="${S.notif.quiet!==false}"></button></div>
+${pushOn()?'<div class="sw"><span class="si">${ico("telefon")}</span><span class="sl">Deneme<small>Bildirimlerin geldiğini kontrol et</small></span><button class="pill" id="ptest">Test bildirimi gönder</button></div>':""}
+<div class="sw"><span class="si">${ico("ses")}</span><span class="sl">Vakit girince ses<small>Uygulama açıkken zil çalar</small></span><button class="tog" id="vs" aria-pressed="${S.notif.sound!==false}"></button></div>
+<div class="sw"><span class="si">${ico("tesbih")}</span><span class="sl">Uygulama sesleri<small>Zikirmatik, işaretleme, kıble</small></span><button class="tog" id="snd" aria-pressed="${S.sound!==false}"></button></div></div>
 <p class="sec">Destekçi</p>
-<div class="card"><p>Yakının seni haftalık özetle desteklesin. Sadece kaç gün devam ettiğini görür, vakitlerini görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet linkini kopyala</button></div>
+<div class="card buddy"><span class="si big">${ico("kalp")}</span><p>Yakının seni haftalık özetle desteklesin. Sadece kaç gün devam ettiğini görür, vakitlerini görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet linkini kopyala</button></div>
 <p class="sec">Genel</p>
-<div class="card"><div class="sw"><span>Konum<small>${esc(S.city.name)}${S.city.precise?" · tam konum":""}</small></span>${sel("ct",[["","Şehir seç"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
-${navigator.geolocation?`<div class="sw"><span>Telefonun konumu<small>En doğru vakitler ve kıble</small></span><button class="pill" id="geo">📍 Kullan</button></div>`:""}
-${fem()?`<div class="sw"><span>Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
-<div class="sw"><span>Görünüm</span><span class="seg" role="group" aria-label="Görünüm">${[["system","Sistem"],["light","Gündüz"],["dark","Gece"]].map(([v,l])=>`<button data-th="${v}" aria-pressed="${(S.theme||"system")===v}">${l}</button>`).join("")}</span></div>
-<div class="sw"><span>Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div>
-${env().standalone?"":`<div class="sw"><span>Ana ekrana ekle<small>Uygulama gibi açılır, internetsiz çalışır</small></span><button class="pill" id="ins">Nasıl?</button></div>`}</div>
+<div class="card"><div class="sw"><span class="si">${ico("konum")}</span><span class="sl">Konum<small>${esc(S.city.name)}${S.city.precise?" · tam konum":""}</small></span>${sel("ct",[["","Şehir seç"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
+${navigator.geolocation?`<div class="sw"><span class="si">${ico("kible")}</span><span class="sl">Telefonun konumu<small>En doğru vakitler ve kıble</small></span><button class="pill" id="geo">📍 Kullan</button></div>`:""}
+${fem()?`<div class="sw"><span class="si">${ico("kalp")}</span><span class="sl">Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
+<div class="sw"><span class="si">${ico("gunes")}</span><span class="sl">Görünüm</span><span class="seg" role="group" aria-label="Görünüm">${[["system","Sistem"],["light","Gündüz"],["dark","Gece"]].map(([v,l])=>`<button data-th="${v}" aria-pressed="${(S.theme||"system")===v}">${l}</button>`).join("")}</span></div>
+<div class="sw"><span class="si">${ico("yazi")}</span><span class="sl">Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div>
+${env().standalone?"":`<div class="sw"><span class="si">${ico("telefon")}</span><span class="sl">Ana ekrana ekle<small>Uygulama gibi açılır, internetsiz çalışır</small></span><button class="pill" id="ins">Nasıl?</button></div>`}</div>
 ${signedIn()?`<p class="sec">Hesap</p>
-<div class="card"><div class="sw"><span>E-posta<small>${esc(session.owner.email||"")}</small></span><button class="pill" id="lo">Çıkış yap</button></div>
+<div class="card"><div class="sw"><span class="si">${ico("kisi")}</span><span class="sl">E-posta<small>${esc(session.owner.email||"")}</small></span><button class="pill" id="lo">Çıkış yap</button></div>
 <p class="small" style="padding:8px 0 0">İlerlemen hesabına kaydediliyor; başka bir telefonda aynı e-postayla giriş yaparsan kaldığın yerden devam edersin.</p></div>`:""}
 <details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
 <div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
