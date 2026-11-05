@@ -20,6 +20,7 @@
   --v-bos-g:linear-gradient(150deg,#E5E9FF,#EFE7FF);--v-bos-t:#2A2F66;--v-bos-c:#4A58F2;
   --v-step-g:linear-gradient(150deg,#FFEBE3,#FFE5EE);--v-step-t:#5A2B23;--v-step-c:#F26B4A;
   --v-done-g:linear-gradient(150deg,#D9F6EA,#DCEFFF);--v-done-t:#11523E;--v-done-c:#17A673;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%234A58F2' stroke-width='1'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate%2845 28 28%29'/%3E%3Cpath d='M0 14L14 0M42 0L56 14M56 42L42 56M14 56L0 42'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3C/g%3E%3C/svg%3E");
   --r-sm:14px;--r:20px;--r-lg:28px;
   --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
   color-scheme:light;box-sizing:border-box;
@@ -33,6 +34,7 @@
   --glass:rgba(16,22,44,.78);--scrim:rgba(2,4,12,.6);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);--shadow-lg:0 24px 60px rgba(0,0,0,.55);
   --chip-on-card:rgba(255,255,255,.12);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23C9CFF0' stroke-width='1'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate%2845 28 28%29'/%3E%3Cpath d='M0 14L14 0M42 0L56 14M56 42L42 56M14 56L0 42'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3C/g%3E%3C/svg%3E");
   --fig-top:#8F9BFF;--fig-low:#C9CFF0;--fig-f:#B49BFF;--fig-scarf:#8E74E8;--fig-skin:#E6BE9A;--fig-cap:#F4F1EA;--fig-dark:#0B1020;--fig-mat:#E8C47C;
   --v-sabah-g:linear-gradient(150deg,#3A1D33,#3F2A26);--v-sabah-t:#FFDCE5;--v-sabah-c:#FF9DB6;
   --v-ogle-g:linear-gradient(150deg,#363016,#3A2914);--v-ogle-t:#FFEBB8;--v-ogle-c:#FFC24D;
@@ -51,6 +53,7 @@
   --glass:rgba(16,22,44,.78);--scrim:rgba(2,4,12,.6);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);--shadow-lg:0 24px 60px rgba(0,0,0,.55);
   --chip-on-card:rgba(255,255,255,.12);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23C9CFF0' stroke-width='1'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate%2845 28 28%29'/%3E%3Cpath d='M0 14L14 0M42 0L56 14M56 42L42 56M14 56L0 42'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3C/g%3E%3C/svg%3E");
   --fig-top:#8F9BFF;--fig-low:#C9CFF0;--fig-f:#B49BFF;--fig-scarf:#8E74E8;--fig-skin:#E6BE9A;--fig-cap:#F4F1EA;--fig-dark:#0B1020;--fig-mat:#E8C47C;
   --v-sabah-g:linear-gradient(150deg,#3A1D33,#3F2A26);--v-sabah-t:#FFDCE5;--v-sabah-c:#FF9DB6;
   --v-ogle-g:linear-gradient(150deg,#363016,#3A2914);--v-ogle-t:#FFEBB8;--v-ogle-c:#FFC24D;
@@ -452,3 +455,64 @@ nav.tabs button[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
 .road li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700}.road li:last-child{border-bottom:none}
 .road .rw{flex:none;min-width:88px;font-size:13px;font-weight:900;color:var(--pri)}
 .road svg{width:22px;height:22px;vertical-align:-5px;margin-right:2px}
+
+/* ===== görsel kimlik: geometrik desen, mihrap kemeri, gün yolu ===== */
+.next{padding-top:26px}
+.next::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--pattern) center/56px;opacity:.07;-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 75%);mask-image:linear-gradient(180deg,#000 0%,transparent 75%)}
+/* mihrap kemeri: kartın içinde ince, sivri tepeli çerçeve */
+.next .arch{position:absolute;left:10px;right:10px;top:10px;bottom:10px;z-index:-1;pointer-events:none;border:1.5px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:46% 46% 20px 20px / 64px 64px 20px 20px}
+.daypath{width:100%;height:auto;display:block;margin:12px 0 2px;overflow:visible}
+.dp-hz{stroke:currentColor;opacity:.18;stroke-dasharray:2 4}
+.dp-arc{fill:none;stroke:currentColor;opacity:.22;stroke-width:1.5;stroke-dasharray:3 4}
+.dp-past{fill:none;stroke:currentColor;opacity:.55;stroke-width:2.5;stroke-linecap:round}
+.dp-v circle{fill:var(--bg);stroke:currentColor;stroke-width:1.5;opacity:.75}
+.dp-v.my circle{stroke-width:2.5;opacity:1}
+.dp-v.ok circle{fill:var(--ok);stroke:var(--ok);opacity:1}
+.dp-ck{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dp-v text{font-size:8.5px;font-weight:800;fill:currentColor;opacity:.75}
+.dp-sun circle{fill:#FFC24D}.dp-sun .dp-glow{fill:#FFC24D;opacity:.3;animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.12}}
+.dp-moon circle{fill:#F4E9C8}.dp-moon .dp-cut{fill:color-mix(in srgb,currentColor 85%,#000)}
+.planhero,.l-price,.coach{position:relative;isolation:isolate}
+.planhero::after,.l-price::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pattern) center/56px;opacity:.06}
+/* vakit listesi: bağlı zaman çizelgesi */
+.vlist{padding:6px 12px}
+.vlist .row2{position:relative;border-bottom:none;padding:10px 8px}
+.vlist .row2:not(:last-child)::after{content:"";position:absolute;left:25px;top:48px;bottom:-10px;width:2px;background:var(--line);border-radius:2px}
+.vlist .row2>button:first-child>span:first-child{width:36px;height:36px;border-radius:12px;background:var(--surface2);display:grid!important;place-items:center;position:relative;z-index:1}
+.vlist .row2>button:first-child>span:first-child svg{width:24px;height:24px}
+.vlist .row2.cur>button:first-child>span:first-child{background:var(--surface);box-shadow:0 0 0 3px var(--pri)}
+.vlist .kbtn{min-width:74px;height:40px;font-size:15px;border-radius:999px}
+.vlist .kbtn.on{width:40px;min-width:40px;height:40px}
+/* ===== Öğren ===== */
+.quran-hero{position:relative;isolation:isolate;overflow:hidden;width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);border-radius:var(--r-lg);padding:20px 18px;color:var(--ink);background:linear-gradient(150deg,var(--gold-soft),var(--surface) 70%);box-shadow:var(--shadow)}
+.quran-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--pattern) center/56px;opacity:.08}
+.qh-ar{font-family:"Amiri Quran","Amiri",serif;font-size:30px;line-height:1.5;color:var(--gold);flex:none}
+.qh-t{flex:1;min-width:0}.qh-t b{display:block;font-size:19px;font-weight:900}.qh-t span{display:block;font-size:14px;color:var(--muted);font-weight:700}.qh-t em{display:block;font-style:normal;font-size:13px;font-weight:900;color:var(--gold);margin-top:4px}
+.qh-play{width:40px;height:40px;padding:10px;border-radius:50%;background:var(--gold);color:var(--surface);flex:none}
+.nextles{width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-top:12px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:16px;color:var(--ink);box-shadow:var(--shadow)}
+.nextles>span:nth-child(2){flex:1;min-width:0}.nextles small{display:block;font-size:12px;font-weight:900;color:var(--pri);letter-spacing:.04em;text-transform:uppercase}
+.nextles b{display:block;font-size:18px;font-weight:900}.nextles>span:nth-child(2)>span{font-size:14px;color:var(--muted)}
+.nl-ring{position:relative;width:52px;height:52px;flex:none;display:grid;place-items:center;font-weight:900;color:var(--pri)}
+.nl-ring svg{position:absolute;inset:0}.nl-ring .tr{stroke:var(--pri-soft)}.nl-ring .pr{stroke:var(--pri)}
+.nextles.done .nl-ring{background:var(--ok-soft);color:var(--ok);border-radius:50%;font-size:22px}
+.nl-go{width:20px;height:20px;color:var(--pri);flex:none}
+.lessons{padding:14px 16px 6px}
+.les-bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:4px}.les-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri-2));border-radius:9px}
+.li:disabled{opacity:.45}
+.more{border-top:1px solid var(--line);margin-top:4px}
+.more summary{cursor:pointer;font-weight:900;padding:13px 2px;display:flex;justify-content:space-between;align-items:center;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"›";font-size:22px;color:var(--muted);transition:transform .2s}.more[open] summary::after{transform:rotate(90deg)}
+.more summary small{margin-left:auto;margin-right:10px;color:var(--muted);font-weight:800;font-size:13px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dcard{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px;color:var(--ink);box-shadow:var(--shadow);min-height:118px;transition:transform .15s}
+.dcard:active{transform:scale(.97)}
+.d-ar{font-family:"Amiri Quran","Amiri",serif;font-size:17px;line-height:1.7;color:var(--gold);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard b{font-size:16px;font-weight:900;margin-top:auto}
+.d-st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:900;color:var(--pri)}.d-st .ico{width:14px;height:14px}
+.dcard.ok{border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:linear-gradient(160deg,var(--ok-soft),var(--surface) 70%)}.dcard.ok .d-st{color:var(--ok)}
+@media (min-width:900px){.dgrid{grid-template-columns:repeat(3,1fr)}}
+.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dcard{min-width:0}
+@media (min-width:900px){.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:420px){.qh-ar{font-size:24px}.qh-t b{font-size:17px}.quran-hero{padding:16px 14px;gap:10px}}
