@@ -42,8 +42,9 @@ try{
   assert.equal(new globalThis.URL(A.url()).search,"","adres çubuğundaki link temizlenmeli");
   const uid=(await ls(A,"sebat-owner")).uid;
   await A.fill("#nm","Ayşe");await click(A,"#go");await click(A,'[data-g="k"]');await click(A,"#go");await A.selectOption("#ct","İstanbul");await click(A,"#cy");
-  await click(A,'[data-kn="evet"]');await click(A,"#go");await click(A,'[data-pr="aksam"]');await click(A,"#go");await click(A,'[data-br="unut"]');await click(A,"#go");
-  await click(A,"[data-wy]");await click(A,"#go");await A.waitForSelector("text=Planımı başlat");await click(A,"#go");
+  await click(A,'[data-kn="evet"]');await click(A,"#go");await click(A,'[data-pr="aksam"]');await click(A,"#go");
+  await click(A,'[data-rt="is"]');await click(A,"#go");await click(A,'[data-wk="6"]');await click(A,"#go");await click(A,'[data-br="unut"]');await click(A,"#go");
+  await click(A,"[data-wy]");await click(A,"#go");await click(A,"[data-ba]");await click(A,"#go");await A.waitForSelector("text=Planımı başlat");await click(A,"#go");
   await A.waitForSelector(".top2");
   await until(async()=>(await cloudState(uid))?.started===true);
   const c1=await cloudState(uid);assert.equal(c1.name,"Ayşe");assert.equal(c1.paid,true);assert.ok(!("tab" in c1),"cihaza özel alan hesaba gitmemeli");

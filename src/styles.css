@@ -436,3 +436,19 @@ nav.tabs button[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
 .ph-tools i{display:grid;place-items:center;width:22px;height:22px;margin:0 auto 3px;border-radius:7px;background:var(--pri-soft);color:var(--pri)}.ph-tools .ico{width:13px;height:13px}
 .ph-tools span:nth-child(2) i{background:var(--gold-soft);color:var(--gold)}.ph-tools span:nth-child(3) i{background:var(--sun-soft);color:var(--sun)}.ph-tools span:nth-child(4) i{background:var(--ok-soft);color:var(--ok)}
 .ph-tip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:10px;line-height:1.35}.ph-tip b{display:block;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+/* kurulum: ilerleme çubuğu, plan şeridi, kısa yorum, kişisel plan */
+.ob-bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.ob-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--pri),var(--pri-2));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.plan-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:6px}
+.ps-l{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-right:2px}
+.ps-c{font-size:13px;font-weight:800;background:var(--surface2);border-radius:999px;padding:4px 10px;animation:rise .35s both}
+.ob .opt .ot{display:block;font-weight:800}
+.ob .opt>span:not(.ck){display:block;text-align:left}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ob-grid .opt{padding:14px 12px}
+.react{background:var(--pri-soft);color:var(--ink);border-radius:16px;padding:12px 14px;font-weight:700;font-size:16px;animation:rise .35s both}
+.plan .pt{font-weight:900;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}.plan .pt small{font-size:12px;color:var(--muted);font-weight:800}
+.road{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.road li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700}.road li:last-child{border-bottom:none}
+.road .rw{flex:none;min-width:88px;font-size:13px;font-weight:900;color:var(--pri)}
+.road svg{width:22px;height:22px;vertical-align:-5px;margin-right:2px}
