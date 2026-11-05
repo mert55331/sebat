@@ -566,3 +566,5 @@ nav.tabs button[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
 .sw>span.si{flex:none}.sw>span.sl{flex:1;max-width:none}
 .phero{margin-bottom:18px}
 @media (min-width:700px){.grid66{max-width:480px;margin-inline:auto}.lg66{justify-content:center}}
+.next{container-type:inline-size}
+@supports (font-size:1cqi){.next .cd{font-size:clamp(26px,10.5cqi,40px)}}

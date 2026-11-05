@@ -12,9 +12,13 @@ export function dayPath(T,m,{done={},mine=[]}={}){
   const [cx,cy,ct]=pos(m);let past="";for(let i=0;i<=48;i++){const t=i/48*ct,x=X0+t*(X1-X0),y=BASE-Math.sin(Math.PI*t)*H;past+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}
   const key={sabah:"imsak",ogle:"ogle",ikindi:"ikindi",aksam:"aksam",yatsi:"yatsi"};
   const day=m>=T.gunes&&m<T.aksam;
-  const dots=PRAY.map((v,i)=>{const [x,y]=pos(T[key[v.k]]),ok=!!done[v.k],my=mine.includes(v.k);
-    const anchor=i===0?"start":i===4?"end":i===3?"end":"middle",lx=i===3?x+4:x;
-    return`<g class="dp-v${ok?" ok":""}${my?" my":""}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${ok?6.5:my?5.5:4}"/>${ok?`<path d="M${(x-2.6).toFixed(1)} ${y.toFixed(1)}l1.8 1.9 3.4-3.6" class="dp-ck"/>`:""}<text x="${lx.toFixed(1)}" y="86" text-anchor="${anchor}">${v.n}</text></g>`}).join("");
+  // etiketler: üst üste binmesin diye aralarında en az 46 birim bırak, kenarlara taşırma
+  const P=PRAY.map(v=>pos(T[key[v.k]])),lx=P.map(p=>p[0]),GAP=46;
+  for(let i=1;i<lx.length;i++)lx[i]=Math.max(lx[i],lx[i-1]+GAP);
+  lx[lx.length-1]=Math.min(lx[lx.length-1],W-18);for(let i=lx.length-2;i>=0;i--)lx[i]=Math.min(lx[i],lx[i+1]-GAP);
+  lx[0]=Math.max(lx[0],18);
+  const dots=PRAY.map((v,i)=>{const [x,y]=P[i],ok=!!done[v.k],my=mine.includes(v.k);
+    return`<g class="dp-v${ok?" ok":""}${my?" my":""}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${ok?6.5:my?5.5:4}"/>${ok?`<path d="M${(x-2.6).toFixed(1)} ${y.toFixed(1)}l1.8 1.9 3.4-3.6" class="dp-ck"/>`:""}<text x="${lx[i].toFixed(1)}" y="86" text-anchor="middle">${v.n}</text></g>`}).join("");
   const now=day?`<g class="dp-sun"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11" class="dp-glow"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6.5"/></g>`
     :`<g class="dp-moon"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6.5"/><circle cx="${(cx+3).toFixed(1)}" cy="${(cy-2.5).toFixed(1)}" r="5.5" class="dp-cut"/></g>`;
   return`<svg class="daypath" viewBox="0 0 ${W} 90" role="img" aria-label="Gün yolu: vakitler ve şu anki an">
