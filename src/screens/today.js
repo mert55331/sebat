@@ -9,6 +9,7 @@ import {beforeStart,dayNo,fem,habitKeys,habitOn,kazaList,learning,lessonToday,le
 import {S,save} from "../state/store.js";
 import {app,closeOv,esc,markVakit,openOv,render,toast,milestoneToast,lastMark} from "../ui/dom.js";
 import {vIcon,ico} from "../ui/icons.js";
+import {dayPath} from "../ui/daypath.js";
 import {effectiveTheme,toggleTheme} from "../ui/theme.js";
 import {showInstallCard,hideInstallCard,openInstall} from "../ui/pwa.js";
 import {pushState,pushOn,enablePush} from "../ui/push.js";
@@ -32,7 +33,7 @@ function startTicker(from,to){clearInterval(ticker);
   upd();ticker=setInterval(upd,1000)}
 
 export function renderToday(){
-  const t=today(),W=win(),m=now().min,dn=dayNo(),p=paused(t),hk=habitKeys(t),dd=hk.filter(k=>lg(t)[k]).length;
+  const t=today(),W=win(),m=now().min,dn=dayNo(),p=paused(t),hk=habitKeys(t);
   const hij=(()=>{try{return new Intl.DateTimeFormat("tr-TR-u-ca-islamic-umalqura",{day:"numeric",month:"long"}).format(new Date(parseYmd(t)+432e5))}catch(e){return""}})();
   const mil=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long",weekday:"long",timeZone:"UTC"}).format(new Date(parseYmd(t)+432e5));
   // sıradaki / şimdiki vakit kartı: from–to aralığı halkayı, to geri sayımı belirler
@@ -45,9 +46,9 @@ export function renderToday(){
     else{const c=PRAY.find(v=>stat(v.k,W,m)==="cur")||VN.yatsi;N={k:c.k,l:`Şimdi · ${c.n} vakti`,from:W[c.k][0],to:W[c.k][1],s:"vaktin çıkmasına kalan"}}}
   const col=VCOL[N.k],plan=habitOn(N.k,t)&&S.plans[N.k]?`<span class="pl">Planın: ${planTxt(N.k)}</span>`:"";
   const nextCard=p?`<div class="next" data-k="bos" style="background:${VCOL.bos.g};color:${VCOL.bos.t}"><span class="stars"></span><p class="l">Özel gün modu</p><p class="cd" style="font-size:30px">Dinlenme günü</p><p class="s">Namaz yok, kaza sayılmaz.</p><div class="acts"><button class="b1" id="pz2">Özel günüm bitti</button></div></div>`:
-    `<div class="next" data-k="${N.k}" style="background:${col.g};color:${col.t}"><span class="stars"></span>
+    `<div class="next" data-k="${N.k}" style="background:${col.g};color:${col.t}"><span class="stars"></span><span class="arch"></span>
 <div class="row"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="pr" id="ringp" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${RING.toFixed(1)}" stroke-dashoffset="${RING.toFixed(1)}" style="stroke:${col.c}"/></svg><span class="ic">${vIcon(N.k)}</span></div>
-<div style="min-width:0"><p class="l">${N.l}</p><p class="cd" id="cd"></p><p class="s">${N.s}</p></div></div>${plan}
+<div style="min-width:0"><p class="l">${N.l}</p><p class="cd" id="cd"></p><p class="s">${N.s}</p></div></div>${dayPath(W.T,m,{done:lg(t),mine:hk})}${plan}
 <div class="acts">${N.mark?`<button class="b1" id="nk" data-d="${N.mark}">✓ Kıldım</button>`:""}<button class="b2" id="nw">${ico("oynat")}${VN[N.k].n} nasıl kılınır? İzle</button></div></div>`;
   // ders kartı (öğrenme yolu)
   let lessonCard="";if(learning()){const nl=nextLesson();lessonCard=lessonToday()||!nl?`<div class="coach" style="background:${VCOL.done.g};color:${VCOL.done.t};margin-bottom:14px"><span class="tag">Bugünün dersi</span><h2>Tamamlandı ✓</h2><p class="d">${nl?`Yarın: ${nl[0][2]}. `:""}Ders ${lessonsDone()} / ${LEARN.length}</p></div>`:`<div class="coach" style="background:${VCOL.step.g};color:${VCOL.step.t};margin-bottom:14px"><span class="tag">Bugünün dersi · ${nl[1]+1}/${LEARN.length}</span><h2>${nl[0][2]}</h2><p class="d">5 dakika. 14 derste kılmaya hazır olacaksın.</p><div class="acts"><button class="b1" id="les" data-i="${nl[1]}">Derse başla</button></div></div>`}
@@ -66,7 +67,6 @@ export function renderToday(){
   app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>Selam ${esc(S.name)}</b><span>${mil}${hij?" · "+hij:""} · ${esc(S.city.name)}</span></span><span class="daycount">Gün ${Math.min(dn,66)}</span><button class="iconbtn" id="thm" aria-label="${dark?"Gündüz temasına geç":"Gece temasına geç"}">${ico(dark?"gunes":"ay")}</button></div>
 <div class="today-grid"><div>
 ${lessonCard}${nextCard}
-${!learning()&&hk.length?`<div class="prog"><span class="dots5">${PRAY.map(v=>`<i class="${lg(t)[v.k]?"d":habitOn(v.k,t)?"m":""}"></i>`).join("")}</span><span>Bugün senin vakitlerin: ${dd}/${hk.length}</span></div>`:""}
 ${missY&&S.why?`<div class="tip"><span class="e">${ico("kalp")}</span><span><b>Hatırla</b>Dün olmadı ama başlarken şöyle demiştin: “${esc(S.why)}”</span></div>`:""}
 ${coach}
 <div class="tip"><span class="e">${ico("ampul")}</span><span><b>Günün hatırlatması</b>${TIPS[(dn-1)%TIPS.length]}</span></div>
