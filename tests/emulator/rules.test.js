@@ -38,10 +38,10 @@ describe("profil belgesi",()=>{
     await assertFails(setDoc(profile(ayse()),{email:"ayse@ornek.com",createdAt:serverTimestamp(),paid:true}));
     await assertFails(setDoc(profile(mehmet(),"ayse"),{email:"mehmet@ornek.com",createdAt:serverTimestamp()}));
   });
-  it("oluşturulduktan sonra istemci değiştiremez, silemez; okuyabilir",async()=>{
+  it("oluşturulduktan sonra istemci değiştiremez; okuyabilir; yalnız kendi hesabını silebilir",async()=>{
     await setDoc(profile(ayse()),{email:"ayse@ornek.com",createdAt:serverTimestamp()});
     await assertFails(updateDoc(profile(ayse()),{paid:true}));
-    await assertFails(deleteDoc(profile(ayse())));
     await assertSucceeds(getDoc(profile(ayse())));await assertFails(getDoc(profile(mehmet(),"ayse")));
+    await assertFails(deleteDoc(profile(mehmet(),"ayse")));await assertSucceeds(deleteDoc(profile(ayse())));
   });
 });

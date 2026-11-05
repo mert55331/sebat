@@ -1,4 +1,6 @@
 // İlk ekran (tanıtım ve satış): uygulamanın ekranından bir görünüm, özellikler, nasıl çalıştığı, 66 günlük yol, fiyat, SSS.
+import {legalLinks} from "./legal.js";
+import {track} from "../lib/track.js";
 import {CONFIG} from "../config.js";
 import ICON from "../assets/logo.svg";
 import {cloudEnabled} from "../cloud/config.js";
@@ -52,12 +54,13 @@ export function renderLanding(){
   <div class="l-path">${PHASE4.map((p,i)=>`<div class="l-ph" style="--w:${p.t-p.f+1}"><span class="l-bar"></span><b>${p.n}</b><small>Gün ${p.f}–${p.t}</small><p>${p.d}</p></div>`).join("")}</div></section>
 <section class="l-sec l-price"><p class="l-eyebrow">Tek seferlik</p><p class="price">${CONFIG.PRICE}</p><ul class="feat"><li>66 günlük kişisel plan ve koçluk</li><li>14 ders, hareket animasyonları, hafız sesi</li><li>Vakit bildirimleri, kıble, zikirmatik, kaza takibi</li><li>Abonelik yok; güncellemeler dahil</li></ul><button class="btn" id="buy2">Hemen başla</button></section>
 <section class="l-sec"><h2>Sık sorulanlar</h2>${faq.map(([q,a])=>`<details class="l-faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
-<p class="small" style="text-align:center;margin:28px 0 8px">Sebat · namazı alışkanlık hâline getir</p>
+<p class="small" style="text-align:center;margin:28px 0 8px">Sebat · namazı alışkanlık hâline getir</p><nav class="l-foot">${legalLinks()}</nav>
 </div>`;
   const show=()=>{const b=document.getElementById("box");b.hidden=false;b.scrollIntoView({block:"center",behavior:"smooth"});document.getElementById("cd").focus({preventScroll:true})};
-  const buy=()=>CONFIG.SHOP_URL!=="#"?location.href=CONFIG.SHOP_URL:show();
+  const buy=()=>(track("buy_click"),CONFIG.SHOP_URL!=="#"?location.href=CONFIG.SHOP_URL:show());
   document.getElementById("buy").addEventListener("click",buy);document.getElementById("buy2").addEventListener("click",buy);
   document.getElementById("has").addEventListener("click",show);
   document.getElementById("lgn")?.addEventListener("click",()=>{session.wantLogin=true;render();scrollTo(0,0)});
-  document.getElementById("use").addEventListener("click",()=>{if(!document.getElementById("cd").value.trim()){document.getElementById("er").textContent="Kodu yaz.";return}S.paid=true;save();render();scrollTo(0,0)});
+  document.getElementById("use").addEventListener("click",()=>{if(!document.getElementById("cd").value.trim()){document.getElementById("er").textContent="Kodu yaz.";return}S.paid=true;save();track("code_used");render();scrollTo(0,0)});
+  track("landing");
 }

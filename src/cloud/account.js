@@ -3,7 +3,7 @@ import {initializeApp} from "firebase/app";
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,connectAuthEmulator,onAuthStateChanged,
   sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,signOut} from "firebase/auth";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,connectFirestoreEmulator,
-  doc,getDoc,setDoc,onSnapshot,serverTimestamp,waitForPendingWrites,terminate,clearIndexedDbPersistence} from "firebase/firestore";
+  doc,getDoc,setDoc,deleteDoc,onSnapshot,serverTimestamp,waitForPendingWrites,terminate,clearIndexedDbPersistence} from "firebase/firestore";
 import {firebaseConfig,useEmulator} from "./config.js";
 import {session,setOwner,setSentTo,clearUnsent,hasUnsent} from "./session.js";
 import {toCloud,fromCloud,chooseOnAttach} from "./merge.js";
@@ -95,6 +95,18 @@ export async function logout(){
   await signOut(auth).catch(()=>{});
   await terminate(db).catch(()=>{});await clearIndexedDbPersistence(db).catch(()=>{});
   setOwner(null);setSentTo(null);clearUnsent();try{localStorage.removeItem(KEY)}catch(e){}
+  location.replace("/");
+}
+
+/** Hesabı ve buluttaki tüm veriyi siler, sonra cihazı temizler. Oturum eskiyse Firebase yeniden giriş ister. */
+export async function deleteAccount(){
+  const user=auth.currentUser;if(!user)throw new Error("Oturum bulunamadı. Tekrar giriş yap.");
+  unsub?.();offSave?.();clearTimeout(timer);timer=0;
+  await deleteDoc(stateRef(user.uid));await deleteDoc(doc(db,"users",user.uid));
+  try{await user.delete()}catch(e){
+    if(e?.code==="auth/requires-recent-login")throw new Error("Güvenlik için çıkış yapıp tekrar giriş yap, sonra yeniden sil. Verilerin silindi; yalnız hesap kaydı kaldı.");throw e}
+  await terminate(db).catch(()=>{});await clearIndexedDbPersistence(db).catch(()=>{});
+  setOwner(null);setSentTo(null);clearUnsent();try{localStorage.clear()}catch(e){/* yok */}
   location.replace("/");
 }
 

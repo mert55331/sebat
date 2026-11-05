@@ -41,7 +41,7 @@ try{
   await A.waitForSelector("#nm");log("linkle giriş yapıldı, kurulum başladı");
   assert.equal(new globalThis.URL(A.url()).search,"","adres çubuğundaki link temizlenmeli");
   const uid=(await ls(A,"sebat-owner")).uid;
-  await A.fill("#nm","Ayşe");await click(A,"#go");await click(A,'[data-g="k"]');await click(A,"#go");await A.selectOption("#ct","İstanbul");await click(A,"#cy");
+  await A.fill("#nm","Ayşe");await A.check("#rz");await click(A,"#go");await click(A,'[data-g="k"]');await click(A,"#go");await A.selectOption("#ct","İstanbul");await click(A,"#cy");
   await click(A,'[data-kn="evet"]');await click(A,"#go");await click(A,'[data-pr="aksam"]');await click(A,"#go");
   await click(A,'[data-rt="is"]');await click(A,"#go");await click(A,'[data-wk="6"]');await click(A,"#go");await click(A,'[data-br="unut"]');await click(A,"#go");
   await click(A,"[data-wy]");await click(A,"#go");await click(A,"[data-ba]");await click(A,"#go");await A.waitForSelector("text=Planımı başlat");await click(A,"#go");
@@ -64,7 +64,7 @@ try{
   // 4) İnternetsiz: A çevrimdışı değişiklik yapar, yeniden açılır, sonra bağlanınca B'ye ulaşır
   await A.context().setOffline(true);
   await click(A,'[data-br="sabah"]');assert.ok((await ls(A)).barriers.includes("sabah"));
-  await A.reload();await A.waitForSelector(".top2");log("internetsiz yeniden açıldı");
+  await A.reload();await A.waitForSelector(".phero");log("internetsiz yeniden açıldı");
   assert.ok((await ls(A)).barriers.includes("sabah"),"çevrimdışı değişiklik kaybolmamalı");
   await A.context().setOffline(false);
   await until(async()=>(await cloudState(uid))?.barriers?.includes("sabah"),20000);
@@ -88,6 +88,11 @@ try{
   await click(B,'[data-tab="profil"]');await click(B,"#lo");await B.waitForSelector(".land");
   assert.equal(await ls(B),null);assert.equal(await ls(B,"sebat-owner"),null);
   assert.equal((await cloudState(uid)).name,"Ayşe");log("çıkışta cihaz temizlendi, hesap verisi duruyor");
+
+  // 8) Verilerimi sil: hesaptaki ilerleme ve profil silinir, cihaz temizlenir
+  D.on("dialog",d=>d.accept());
+  await click(D,'[data-tab="profil"]');await click(D,"#del");await D.waitForSelector(".land");
+  assert.equal(await ls(D),null);await until(async()=>(await cloudState(uid))===null);log("verilerimi sil: hesap verisi ve cihaz temizlendi");
 
   console.log("\nHESAP AKIŞI: TÜM KONTROLLER GEÇTİ");
 }catch(e){console.error("\nBAŞARISIZ:",e.message);process.exitCode=1}

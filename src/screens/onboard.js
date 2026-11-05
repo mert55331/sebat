@@ -11,6 +11,9 @@ import {vIcon,ico} from "../ui/icons.js";
 import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
 import {pushState,pushOn,enablePush} from "../ui/push.js";
 import {openInstall} from "../ui/pwa.js";
+import {LEGAL_UPDATED} from "../content/legal.js";
+import {track} from "../lib/track.js";
+import {pixel} from "../ui/pixel.js";
 
 /** Bu kişiye sorulacak adımlar (sırasıyla). */
 function steps(){return["ad","cins","konum","bilgi",...(S.know==="evet"?["vakit"]:[]),"duzen","uyanis","engel","neden",...(S.know==="evet"?["bag"]:[])]}
@@ -36,7 +39,7 @@ export function renderOnboard(){
   const bar=`<div class="ob-bar"><i style="width:${Math.round((i+1)/(st.length+1)*100)}%"></i></div>`;
   const go=(label="Devam",ok=true)=>`<button class="btn" id="go" ${ok?"":"disabled"}>${label}</button>`;
   let h="";
-  if(k==="ad")h=`<h1>Selam! Seni tanıyalım 🌱</h1><p class="lead">Birkaç kısa soruyla sana özel 66 günlük bir namaz planı hazırlayacağım. Yaklaşık 1 dakika sürer.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name"><p class="err" id="er"></p>${go("Başlayalım")}`;
+  if(k==="ad")h=`<h1>Selam! Seni tanıyalım 🌱</h1><p class="lead">Birkaç kısa soruyla sana özel 66 günlük bir namaz planı hazırlayacağım. Yaklaşık 1 dakika sürer.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name"><label class="consent"><input type="checkbox" id="rz" ${S.consent?"checked":""}><span><a href="/yasal/kvkk" data-legal="kvkk">Aydınlatma metnini</a> okudum; namaz takibim gibi ibadet verilerimin planım için işlenmesine <a href="/yasal/riza" data-legal="riza">açık rıza</a> veriyorum. İbadet verilerin asla reklama kullanılmaz.</span></label><p class="err" id="er"></p>${go("Başlayalım")}`;
   if(k==="cins")h=`<h1>${esc(S.name)}, kadın mısın, erkek mi?</h1><p class="lead">Kılınışı, figürü ve özel gün modunu sana göre ayarlamak için.</p>${opt("g","k",S.gender==="k","👩",optT("Kadın"))}${opt("g","e",S.gender==="e","👨",optT("Erkek"))}${go("Devam",!!S.gender)}${back}`;
   if(k==="konum")h=pendingCity?`<h1>Konumun doğru mu?</h1><p class="lead">Namaz vakitlerin ve kıble buna göre hesaplanacak.</p>${cityCard(pendingCity)}<button class="btn" id="cy">Evet, doğru</button><button class="btn ghost" id="cn">Değiştir</button>${back}`
     :`<h1>Nerede yaşıyorsun?</h1><p class="lead">Vakitlerini ve kıbleni dakikası dakikasına hesaplayacağım.</p><button class="opt" id="geo">📍<span>${optT("Konumumu kullan","En doğru vakitler ve kıble için")}</span></button><p class="small" style="text-align:center;margin:2px 0">ya da</p><select class="inp" id="ct"><option value="">Şehrini listeden seç</option>${CITIES.map(c=>`<option>${c[0]}</option>`).join("")}</select><p class="err" id="er"></p>${back}`;
@@ -62,7 +65,7 @@ function bind(k,st){
   const $=id=>document.getElementById(id),next=()=>{const i=st.indexOf(k);S.obk=i<st.length-1?steps()[i+1]:"hazir";save();render();scrollTo(0,0)};
   const pick=(attr,fn)=>app.querySelectorAll(`[data-${attr}]`).forEach(b=>b.addEventListener("click",()=>{fn(b.dataset[attr==="g"?"g":attr]);save();render()}));
   $("bk")?.addEventListener("click",()=>{if(k==="konum"&&pendingCity){pendingCity=null;render();return}const s=steps();S.obk=s[Math.max(0,s.indexOf(k)-1)];save();render();scrollTo(0,0)});
-  if(k==="ad")$("go").addEventListener("click",()=>{const n=$("nm").value.trim();if(!n){$("er").textContent="Adını yaz.";return}S.name=n;next()});
+  if(k==="ad")$("go").addEventListener("click",()=>{const n=$("nm").value.trim();if(!n){$("er").textContent="Adını yaz.";return}if(!$("rz").checked){$("er").textContent="Devam etmek için onay kutusunu işaretle.";return}S.name=n;S.consent={v:LEGAL_UPDATED,at:new Date().toISOString()};track("onboard_start");next()});
   if(k==="konum"&&pendingCity){$("cy").addEventListener("click",()=>{S.city=pendingCity;pendingCity=null;next()});$("cn").addEventListener("click",()=>{pendingCity=null;render()});return}
   if(k==="konum"){$("ct").addEventListener("change",e=>{const c=cityFromList(e.target.value);if(c){pendingCity=c;render();scrollTo(0,0)}});
     $("geo").addEventListener("click",()=>{const er=$("er");if(!navigator.geolocation){er.textContent="Bu cihazda konum yok; listeden seç.";return}er.textContent="Konum alınıyor…";
@@ -114,5 +117,5 @@ ${first}
   $("pon")?.addEventListener("click",async e=>{e.currentTarget.disabled=true;try{await enablePush();toast("Bildirimler açık.")}catch(err){toast(String(err?.message)==="denied"?"İzin verilmedi; sonra Profil’den açabilirsin.":"Bildirimler açılamadı; sonra Profil’den tekrar dene.")}render()});
   $("pinst")?.addEventListener("click",openInstall);
   $("bk").addEventListener("click",()=>{delete S._rev;S.obk=steps().at(-1);save();render();scrollTo(0,0)});
-  $("go").addEventListener("click",()=>{const t=today();delete S._rev;S.start=t;S.startMin=now().min;S.mode=learn?"learn":"habit";S.lastCheck=t;S.habits=learn?[]:start.map(k=>({k,from:t}));S.started=true;S.tab="bugun";save();render();scrollTo(0,0)});
+  $("go").addEventListener("click",()=>{const t=today();delete S._rev;S.start=t;S.startMin=now().min;S.mode=learn?"learn":"habit";S.lastCheck=t;S.habits=learn?[]:start.map(k=>({k,from:t}));S.started=true;S.tab="bugun";save();track("plan_start");pixel("CompleteRegistration");render();scrollTo(0,0)});
 }
