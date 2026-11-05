@@ -27,10 +27,14 @@ import {renderToday} from "./screens/today.js";
 import {renderPath} from "./screens/path.js";
 import {renderLearn} from "./screens/learn.js";
 import {renderProfile} from "./screens/profile.js";
+import {legalSlug,renderLegal} from "./screens/legal.js";
+import {cookieBar} from "./ui/pixel.js";
 
 function render(){
   document.documentElement.style.setProperty("--z",S.z||1);
   if(ovOpen())return;
+  const ls=legalSlug();if(ls)return renderLegal(ls);
+  document.title="Sebat – namazı alışkanlık hâline getir";
   if(cloudEnabled&&(!signedIn()||session.loading)){tabs.hidden=true;
     // Giriş yapılmamış: satış sayfası; erişim kodu girilmiş, "Giriş yap" seçilmiş ya da linkle gelinmişse giriş ekranı.
     return S.paid||session.wantLogin||session.stage!=="email"||session.loading?renderLogin():renderLanding()}
@@ -54,3 +58,4 @@ applyTheme();
 if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start())}
 render();enter();
 setupSW();
+cookieBar();

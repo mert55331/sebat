@@ -75,3 +75,17 @@ Uygulama kapalıyken de "vakit girdi" ve "vakit çıkmadan X dk önce" bildiriml
 - **Kurallar:** Gece sessiz saatlerinde (23:00–06:00) bildirim gönderilmez; sabah vaktinin girişi hariç. "Kıldım" işaretlenen vakit için "çıkmasına az kaldı" bildirimi gitmez. Özel gün modunda hiç gönderilmez.
 - **iPhone:** Bildirim yalnız ana ekrana eklenmiş uygulamaya gelir (iOS 16.4+).
 - **KVKK:** Sunucuda yalnız konum (enlem/boylam), seçilen vakitler, son iki günün "kılındı" işaretleri ve push adresi tutulur. Bildirim kapatılınca kayıt silinir. Aydınlatma metninde belirtilmeli.
+
+## Yayın ayarları (Netlify ortam değişkenleri)
+Netlify > Site configuration > Environment variables. Değiştirince yeniden yayınla (Deploys > Trigger deploy).
+- `VITE_SELLER_NAME`, `VITE_SELLER_ADDRESS`, `VITE_SELLER_EMAIL` (zorunlu), `VITE_SELLER_PHONE`, `VITE_SELLER_TAX_ID`, `VITE_SELLER_MERSIS`, `VITE_SELLER_KEP`: yasal metinlerdeki satıcı bilgileri. Boşsa metinlerde kırmızı "doldurulacak" görünür.
+- `VITE_PRICE` (varsayılan 299 TL), `VITE_REFUND_DAYS` (varsayılan 14), `VITE_SHOP_URL` (satış sayfası linki).
+- `VITE_META_PIXEL_ID`: Meta pikseli. Boşsa piksel ve çerez sorusu hiç çıkmaz. Doluysa ilk açılışta çerez onayı sorulur; yalnız onay verenlerde, yalnız `CompleteRegistration` (plan başladı) gönderilir. Satın alma olayını ödeme sayfasının kendi pikseli gönderir.
+- `VITE_ADMIN_EMAILS`: demo araçlarını görecek hesaplar. Hesapsız kullanımda Profil'in en altındaki sürüm satırına 7 kez dokunmak o cihazda yönetici modunu açar/kapatır.
+- `STATS_KEY`: anonim sayaç okuma anahtarı. Son 30 gün: `https://<site>/.netlify/functions/stats?key=<STATS_KEY>`.
+
+## Yasal sayfalar
+`/yasal/kvkk`, `/yasal/riza`, `/yasal/satis`, `/yasal/iade`, `/yasal/cerez`, `/yasal/hesap-silme` (metinler: `src/content/legal.js`). Kurulumun ilk adımında aydınlatma + açık rıza onayı alınır (namaz verisi KVKK m.6 özel nitelikli veri). Profil > Yasal ve gizlilik > "Verilerimi sil": cihaz verisi, bildirim aboneliği ve (varsa) Firebase hesabı silinir. **Metinler taslaktır; avukat kontrolünden geçmeden satışa çıkma.**
+
+## Ölçüm
+`src/lib/track.js` → `netlify/functions/stats.mjs`: yalnız olay adı ve gün (landing, buy_click, code_used, onboard_start, plan_start, lesson_done, push_on, delete). Kimlik, IP ya da ibadet verisi saklanmaz.

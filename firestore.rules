@@ -12,7 +12,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['email', 'createdAt'])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      // Kullanıcı hesabını silebilir (Profil > Verilerimi sil).
+      allow delete: if me(uid);
 
       // Uygulama durumu: tek belge, JSON metni olarak.
       match /data/state {

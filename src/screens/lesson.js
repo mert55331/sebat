@@ -1,3 +1,4 @@
+import {track} from "../lib/track.js";
 import {LEARN} from "../content/coach.js";
 import {EZBER,LESSONS} from "../content/texts.js";
 import {PRAY,VN} from "../content/vakit.js";
@@ -29,7 +30,7 @@ export function openLesson(i){const[tp,key,title]=ALL[i];let body="",mount=null;
     const reset=()=>{on=false;if(lb)lb.innerHTML=`${ico("oynat")}Dersi dinle`;hl(null)};
     lb?.addEventListener("click",()=>{if(on){stopAudio();reset();return}on=true;lb.innerHTML="❚❚ Durdur";
       sayAll(seq,ok=>{if(!ok)toast(navigator.onLine?"Bir ses çalınamadı.":"Sureler için internet gerekiyor.");reset()},{onItem:(_,it)=>hl(it.el)})});
-    o.querySelector("#dn").addEventListener("click",()=>{if(!done){S.lessons[i]=true;S.lessonDay[today()]=true;save()}
+    o.querySelector("#dn").addEventListener("click",()=>{if(!done){S.lessons[i]=true;S.lessonDay[today()]=true;save();track("lesson_done",{once:false})}
       closeOv();if(!done&&learning()&&lessonsDone()===LEARN.length)readyScreen();else if(!done)toast("Harika! Yarın sıradaki ders açılacak.")})});
 }
 

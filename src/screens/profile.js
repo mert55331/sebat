@@ -12,6 +12,10 @@ import {sfx} from "../ui/sound.js";
 import {session,signedIn} from "../cloud/session.js";
 import {app,esc,render,toast,openSheet,closeSheet} from "../ui/dom.js";
 import {ico} from "../ui/icons.js";
+import {CONFIG} from "../config.js";
+import {legalLinks} from "./legal.js";
+import {setCookie} from "../ui/pixel.js";
+import {track} from "../lib/track.js";
 import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
 
 export function renderProfile(){
@@ -43,12 +47,17 @@ ${env().standalone?"":`<div class="sw"><span class="si">${ico("telefon")}</span>
 ${signedIn()?`<p class="sec">Hesap</p>
 <div class="card"><div class="sw"><span class="si">${ico("kisi")}</span><span class="sl">E-posta<small>${esc(session.owner.email||"")}</small></span><button class="pill" id="lo">Çıkış yap</button></div>
 <p class="small" style="padding:8px 0 0">İlerlemen hesabına kaydediliyor; başka bir telefonda aynı e-postayla giriş yaparsan kaldığın yerden devam edersin.</p></div>`:""}
-<details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
+<p class="sec">Yasal ve gizlilik</p>
+<div class="card"><div class="legal-links">${legalLinks()}</div>
+${CONFIG.META_PIXEL?`<div class="sw"><span class="sl">Çerez tercihi<small>Pazarlama ölçümü (Meta pikseli)</small></span><span class="seg" role="group" aria-label="Çerez tercihi">${[["need","Zorunlu"],["all","Hepsi"]].map(([v,l])=>`<button data-ck="${v}" aria-pressed="${(S.cookie||"need")===v}">${l}</button>`).join("")}</span></div>`:""}
+<div class="sw"><span class="sl">Verilerimi sil<small>İlerleme, ayarlar, bildirim aboneliği${signedIn()?" ve hesabın":""} silinir; geri alınamaz.</small></span><button class="pill" id="del" style="background:var(--warn-soft);color:var(--warn)">Sil</button></div></div>
+${isAdmin()?`<details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
 <div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
 <div class="sw"><span>Saat kilidini kaldır</span><button class="tog" id="lk" aria-pressed="${S.lockOff}"></button></div>
 ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button class="pill" id="ul">Aç</button></div><div class="sw"><span>Tüm dersleri bitir</span><button class="pill" id="fl">Bitir</button></div>`:`<div class="sw"><span>Haftalık değerlendirmeyi göster</span><button class="pill" id="ck">Göster</button></div>`}
-<div class="sw"><span>Her şeyi sıfırla</span><button class="pill" id="rs" style="background:var(--warn-soft);color:var(--warn)">Sıfırla</button></div></details>
-<p class="small" style="text-align:center;margin:18px 0 0">Sebat · sürüm ${__APP_VERSION__}</p>`;
+</details>
+`:""}
+<p class="small" id="ver" style="text-align:center;margin:18px 0 0">Sebat · sürüm ${__APP_VERSION__}</p>`;
   const $=id=>document.getElementById(id);
   $("why").addEventListener("change",e=>{S.why=e.target.value.trim();save();toast("Kaydedildi.")});
   app.querySelectorAll("[data-br]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.br;S.barriers=S.barriers.includes(k)?S.barriers.filter(x=>x!==k):[...S.barriers,k];save();render()}));
@@ -77,12 +86,27 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("lo")?.addEventListener("click",()=>{if(confirm("Çıkış yapılsın mı? İlerlemen hesabında kalır."))import("../cloud/account.js").then(m=>m.logout())});
   app.querySelectorAll("[data-th]").forEach(b=>b.addEventListener("click",()=>{setTheme(b.dataset.th);render()}));
   $("zz").addEventListener("click",()=>{S.z=S.z>1?1:1.15;save();render()});
-  $("dj").addEventListener("change",e=>{const ns=addDays(today(),-(+e.target.value-1));S.habits.forEach(h=>h.from=ns);S.start=ns;S.startMin=null;S.lastCheck=ns;S.pauses=[];S.pauseFrom=null;save();toast(`Gün ${e.target.value}`);render()});
-  $("lk").addEventListener("click",()=>{S.lockOff=!S.lockOff;save();render()});
+  $("dj")?.addEventListener("change",e=>{const ns=addDays(today(),-(+e.target.value-1));S.habits.forEach(h=>h.from=ns);S.start=ns;S.startMin=null;S.lastCheck=ns;S.pauses=[];S.pauseFrom=null;save();toast(`Gün ${e.target.value}`);render()});
+  $("lk")?.addEventListener("click",()=>{S.lockOff=!S.lockOff;save();render()});
   $("ck")?.addEventListener("click",()=>{S.lastCheck=addDays(today(),-7);S.tab="bugun";save();render()});
   $("ul")?.addEventListener("click",()=>{delete S.lessonDay[today()];S.tab="bugun";save();render()});
   $("fl")?.addEventListener("click",()=>{LEARN.forEach((_,i)=>S.lessons[i]=true);save();readyScreen()});
-  $("rs").addEventListener("click",()=>{if(confirm("Tüm ilerleme silinsin mi?")){replaceState();save();render()}});
+  app.querySelectorAll("[data-ck]").forEach(b=>b.addEventListener("click",()=>{setCookie(b.dataset.ck);render()}));
+  $("del").addEventListener("click",deleteAll);
+  // Yönetici modu: sürüm satırına 7 kez dokun (yalnız bu cihazda demo araçlarını açar/kapatır).
+  let taps=0;$("ver").addEventListener("click",()=>{if(++taps<7)return;taps=0;S.admin=!S.admin;save();toast(S.admin?"Yönetici modu açık.":"Yönetici modu kapalı.");render()});
+}
+
+const isAdmin=()=>import.meta.env.DEV||!!S.admin||(signedIn()&&CONFIG.ADMINS.includes((session.owner.email||"").toLowerCase()));
+
+/** Verilerimi sil: bildirim aboneliği sunucudan, hesap (varsa) Firebase'den, ilerleme cihazdan silinir. */
+async function deleteAll(){
+  if(!confirm("Tüm ilerlemen, ayarların"+(signedIn()?", hesabın":"")+" ve bildirim aboneliğin silinsin mi? Bu işlem geri alınamaz."))return;
+  track("delete");
+  if(pushOn())await disablePush().catch(()=>{});
+  if(signedIn()){try{await (await import("../cloud/account.js")).deleteAccount();return}catch(e){toast(String(e?.message||"Hesap silinemedi. Çıkış yapıp tekrar giriş yaptıktan sonra dene."));return}}
+  replaceState();try{localStorage.clear()}catch(e){/* yok */}
+  location.replace("/");
 }
 
 function pushNote(){const st=pushState();

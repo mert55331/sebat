@@ -1,5 +1,6 @@
 // Vakit bildirimleri (uygulama kapalıyken de gelir): izin, abonelik ve tercihlerin sunucuya iletilmesi.
 // Sunucu: netlify/functions/push.mjs (abonelik) + push-cron.mjs (5 dakikada bir gönderim).
+import {track} from "../lib/track.js";
 import {S,save,onSave} from "../state/store.js";
 import {PRAY} from "../content/vakit.js";
 import {addDays} from "../lib/time.js";
@@ -40,7 +41,7 @@ export async function enablePush(){
   const {publicKey}=await kr.json();
   let sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});
-  await upsert(sub);S.push={on:true,endpoint:sub.endpoint};save();
+  await upsert(sub);S.push={on:true,endpoint:sub.endpoint};save();track("push_on");
 }
 export async function disablePush(){
   try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
