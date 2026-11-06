@@ -30,6 +30,7 @@ import {renderProfile} from "./screens/profile.js";
 import {legalSlug,renderLegal} from "./screens/legal.js";
 import {cookieBar} from "./ui/pixel.js";
 import {recheck} from "./ui/access.js";
+import {syncPush} from "./ui/push.js";
 import {LEGAL_UPDATED} from "./content/legal.js";
 
 function render(){
@@ -61,7 +62,7 @@ if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start
 render();enter();
 setupSW();
 cookieBar();
-recheck();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recheck()});
+recheck();syncPush();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recheck()});
 /* Rıza metni yayınlanmadan önce başlamış kullanıcılardan bir kez onay istenir. */
 if(S.started&&!S.consent&&!location.pathname.startsWith("/yasal/"))openSheet(`<div class="hd"><div><b>Gizlilik onayı</b><span class="small">Bir kez soruyoruz</span></div></div>
 <p>Namaz takibin dini inancını gösterebilecek bir veri; bu yüzden KVKK gereği açık onayını istiyoruz. Verilerin reklama kullanılmaz, istediğin an Profil'den silebilirsin.</p>

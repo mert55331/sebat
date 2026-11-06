@@ -100,3 +100,18 @@ Netlify > Site configuration > Environment variables. Değiştirince yeniden yay
 2. Shopify Admin > Settings > Notifications > Webhooks: format JSON, URL `https://<site>/.netlify/functions/access?a=shopify`, olaylar: **Order payment** (orders/paid), **Refund create** (refunds/create), **Order cancellation** (orders/cancelled).
 3. Aynı sayfadaki imza anahtarını ("Your webhooks will be signed with ...") Netlify'da `SHOPIFY_WEBHOOK_SECRET` olarak gir ve yeniden yayınla.
 4. Shopify'ın sipariş onay e-postasına şunu ekle: "Uygulamayı açmak için <site> adresinde 'Satın aldım'a dokun ve bu e-postayı yaz."
+
+## Cloudflare'e yayın (önerilen)
+Site + `/api/push`, `/api/access`, `/api/stats` tek bir Cloudflare Worker'da çalışır (`worker/index.js`, ayarlar `wrangler.jsonc`). Kayıtlar Cloudflare D1 veritabanında (`kv` tablosu, ilk istekte kendiliğinden oluşur). Bildirim görevi 5 dakikada bir (`triggers.crons`). Bildirim şifrelemesi `worker/webpush.js` (WebCrypto, testli).
+
+**Kurulum (bir kez):**
+1. dash.cloudflare.com → Workers & Pages → Create → **Import a repository** → GitHub'ı bağla, `sebat` reposunu seç.
+2. Build ayarları: Build command `npm run build`, Deploy command `npx wrangler deploy` (varsayılan), Root `/`.
+3. Build variables (Settings → Build → Variables): `VITE_SELLER_*`, `VITE_PRICE`, `VITE_SHOP_URL`, `VITE_META_PIXEL_ID`, `VITE_ADMIN_EMAILS`, `VITE_SITE_URL` (bunlar derlemede sayfaya gömülür).
+4. Worker secrets (Settings → Variables and Secrets → Add → Secret): `ACCESS_ADMIN_KEY`, `SHOPIFY_WEBHOOK_SECRET` (Shopify bağlanınca).
+5. İlk yayında D1 veritabanı (`sebat`) kendiliğinden oluşturulur. Oluşmazsa: Storage & Databases → D1 → Create → ad `sebat`; çıkan Database ID'yi `wrangler.jsonc` içinde `"database_id"` olarak ekle.
+6. Kendi alan adın: Worker → Settings → Domains & Routes → Add → Custom domain.
+
+**Yerelde dene:** `.dev.vars` dosyasına `ACCESS_ADMIN_KEY=...` yaz, `npm run cf:dev` → http://localhost:8787. Bildirim görevini elle tetiklemek: `curl "http://localhost:8787/cdn-cgi/handler/scheduled"`.
+
+**Netlify'dan geçiş:** İstemci her iki yerde de `/api/*` kullanır (Netlify'da `netlify.toml` yönlendirir). Bildirimi açık kullanıcılar uygulamayı yeni adreste açınca, sunucu anahtarı farklı olduğu için izin sorulmadan yeniden abone olur. Cloudflare çalışınca Netlify'da Site configuration → Build & deploy → **Stop builds**.

@@ -1,5 +1,5 @@
 // Vakit bildirimleri (uygulama kapalıyken de gelir): izin, abonelik ve tercihlerin sunucuya iletilmesi.
-// Sunucu: netlify/functions/push.mjs (abonelik) + push-cron.mjs (5 dakikada bir gönderim).
+// Sunucu: /api/push (Cloudflare: worker/index.js; Netlify: functions/push.mjs) + 5 dakikalık gönderim görevi.
 import {track} from "../lib/track.js";
 import {S,save,onSave} from "../state/store.js";
 import {PRAY} from "../content/vakit.js";
@@ -7,7 +7,7 @@ import {addDays} from "../lib/time.js";
 import {today} from "../state/logic.js";
 import {env} from "./pwa.js";
 
-const API="/.netlify/functions/push";
+const API="/api/push";
 const post=(a,body)=>fetch(`${API}?a=${a}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
 
 /** "ok" | "unsupported" | "install" (iPhone'da önce ana ekrana eklenmeli) | "denied" */
@@ -40,8 +40,19 @@ export async function enablePush(){
   const kr=await fetch(`${API}?a=key`);if(!kr.ok)throw new Error("server "+kr.status);
   const {publicKey}=await kr.json();
   let sub=await reg.pushManager.getSubscription();
+  if(sub&&S.push?.key!==publicKey){await sub.unsubscribe().catch(()=>{});sub=null} // sunucu anahtarı değişmiş
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});
-  await upsert(sub);S.push={on:true,endpoint:sub.endpoint};save();track("push_on");
+  await upsert(sub);S.push={on:true,endpoint:sub.endpoint,key:publicKey};save();track("push_on");
+}
+/** Açılışta: bildirim açıksa ve sunucu değiştiyse (yeni anahtar) izin sormadan yeniden abone olur. */
+export async function syncPush(){
+  if(!pushOn()||pushState()!=="ok"||Notification.permission!=="granted"||!navigator.onLine)return;
+  try{const kr=await fetch(`${API}?a=key`);if(!kr.ok)return;const {publicKey}=await kr.json();
+    if(S.push.key===publicKey)return;
+    const reg=await navigator.serviceWorker.ready;const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe().catch(()=>{});
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});
+    await upsert(sub);S.push={on:true,endpoint:sub.endpoint,key:publicKey};save();
+  }catch(e){/* sonra tekrar denenir */}
 }
 export async function disablePush(){
   try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();

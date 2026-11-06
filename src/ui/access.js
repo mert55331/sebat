@@ -1,8 +1,8 @@
-// Erişim: satın alınan e-postayla bu cihazı etkinleştirme ve iade kontrolü. Sunucu: netlify/functions/access.mjs
+// Erişim: satın alınan e-postayla bu cihazı etkinleştirme ve iade kontrolü. Sunucu: /api/access
 import {S,save} from "../state/store.js";
 import {render,toast} from "./dom.js";
 
-const API="/.netlify/functions/access";
+const API="/api/access";
 const DKEY="sebat-device";
 export function deviceId(){let d=null;try{d=localStorage.getItem(DKEY)}catch(e){/* yok */}
   if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(DKEY,d)}catch(e){/* yok */}}return d}
