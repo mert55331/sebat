@@ -22,7 +22,6 @@ import {cloudEnabled} from "./cloud/config.js";
 import {session,signedIn,markUnsent} from "./cloud/session.js";
 import {renderLogin} from "./screens/login.js";
 import {renderLanding} from "./screens/landing.js";
-import {renderOnboard} from "./screens/onboard.js";
 import {renderToday} from "./screens/today.js";
 import {renderPath} from "./screens/path.js";
 import {renderLearn} from "./screens/learn.js";
@@ -30,6 +29,8 @@ import {renderProfile} from "./screens/profile.js";
 import {legalSlug,renderLegal} from "./screens/legal.js";
 import {cookieBar} from "./ui/pixel.js";
 import {recheck} from "./ui/access.js";
+import {waitForAccess,setOnPaid} from "./ui/checkout.js";
+import {renderOnboard,startPlan} from "./screens/onboard.js";
 import {syncPush} from "./ui/push.js";
 import {LEGAL_UPDATED} from "./content/legal.js";
 
@@ -41,7 +42,8 @@ function render(){
   if(cloudEnabled&&(!signedIn()||session.loading)){tabs.hidden=true;
     // Giriş yapılmamış: satış sayfası; erişim kodu girilmiş, "Giriş yap" seçilmiş ya da linkle gelinmişse giriş ekranı.
     return S.paid||session.wantLogin||session.stage!=="email"||session.loading?renderLogin():renderLanding()}
-  if(!S.paid){tabs.hidden=true;return renderLanding()}
+  // Reklamdan /plan adresine gelen ya da "Planımı oluştur" diyen: önce ücretsiz kurulum ve plan, ödeme plan ekranında.
+  if(!S.paid){tabs.hidden=true;return S.funnel&&!S.started?renderOnboard():renderLanding()}
   if(!S.started){tabs.hidden=true;return renderOnboard()}
   tabs.hidden=false;tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
   ({bugun:renderToday,yol:renderPath,ogren:renderLearn,profil:renderProfile}[S.tab]||renderToday)();
@@ -57,6 +59,10 @@ let sig="",prev=null;setInterval(()=>{if(!S.started)return;const W=win(),m=now()
   const entered=prev&&prev.t===t?watch.find(v=>prev.st[v.k]==="wait"&&st[v.k]==="cur"):null;prev={t,st};
   if(entered&&S.notif?.sound!==false&&!paused(t)){sfx.vakit();toast(`${entered.n} vakti girdi.`)}
   if(ovOpen()||document.querySelector(".sheetbg"))return;const s=Object.values(st).join()+t;if(s!==sig){sig=s;render()}else if(S.tab==="bugun")render()},60000);
+/* Reklam bağlantısı: /plan → doğrudan plan oluşturma. PayTR sayfadan çıkarsa /?odeme=ok ile döner. */
+{const q=new URLSearchParams(location.search),od=q.get("odeme");
+  if(location.pathname.replace(/\/$/,"")==="/plan"){if(!S.paid&&!S.funnel){S.funnel=true;S.src=q.get("utm_source")||"plan";save()}history.replaceState(null,"","/"+location.search)}
+  if(od){history.replaceState(null,"","/");if(od==="ok"&&S.pay?.email&&!S.paid)setTimeout(()=>{setOnPaid(startPlan);waitForAccess()},300);else if(od==="hata")setTimeout(()=>toast("Ödeme tamamlanamadı; kartından para çekilmedi."),300)}}
 applyTheme();
 if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start())}
 render();enter();

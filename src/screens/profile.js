@@ -13,6 +13,7 @@ import {session,signedIn} from "../cloud/session.js";
 import {app,esc,render,toast,openSheet,closeSheet} from "../ui/dom.js";
 import {ico} from "../ui/icons.js";
 import {CONFIG} from "../config.js";
+import {planProfile} from "../lib/plan.js";
 import {legalLinks} from "./legal.js";
 import {setCookie} from "../ui/pixel.js";
 import {track} from "../lib/track.js";
@@ -21,7 +22,7 @@ import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
 export function renderProfile(){
   const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?"selected":""}>${o[1]}</option>`).join("")}</select>`;
   const days=Object.values(S.log).filter(L=>Object.keys(L).length).length,cnt=Object.values(S.log).reduce((a,L)=>a+Object.keys(L).length,0),memo=Object.values(S.memo).filter(Boolean).length;
-  app.innerHTML=`<div class="phero"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>${esc(S.name)}</b><span>${learning()?"Öğrenme yolu":"Alışkanlık yolu"} · ${esc(S.city.name)}</span></span>
+  app.innerHTML=`<div class="phero"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>${esc(S.name)}</b><span>${planProfile(S).name} · ${esc(S.city.name)}</span></span>
 <div class="ph-st"><span><b>${Math.min(dayNo(),66)}</b>gün</span><span><b>${days}</b>namazlı gün</span><span><b>${cnt}</b>vakit</span><span><b>${memo}</b>ezber</span></div></div>
 <p class="sec" style="margin-top:4px">Planım</p>
 <div class="card"><p style="font-weight:800">Neden başladım</p><textarea class="inp" id="why" style="min-height:70px;font-size:17px;margin-top:6px">${esc(S.why)}</textarea>

@@ -583,3 +583,23 @@ nav.tabs button[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
 .cookiebar p{margin:0 0 10px;color:var(--ink)}.cookiebar a{color:var(--pri);font-weight:800}.cookiebar .row{display:flex;gap:8px}.cookiebar button{flex:1}
 .legal>#lb{display:inline-block;width:auto;padding:8px 0;text-align:left}
 .sheet a{color:var(--pri);font-weight:800}
+.ov-b .pctl{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:8px 0;margin-bottom:0}
+/* ===== Ödeme ===== */
+.co{padding-bottom:10px}
+.co-sum{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r-lg);padding:18px;background:var(--hero-g);color:#fff;margin-bottom:16px;box-shadow:var(--shadow)}
+.co-sum::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--pattern-w) center/56px;opacity:.1}
+.co-l{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin:0 0 4px}
+.co-plan{font-size:18px;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}.co-plan svg{width:24px;height:24px}
+.co-feat{margin:0;padding-left:18px;font-size:14px;line-height:1.7;opacity:.92}
+.co-price{font-size:34px;font-weight:900;margin:10px 0 0;line-height:1}.co-price small{display:block;font-size:12px;font-weight:800;opacity:.8;margin-top:4px}
+.lbl2{display:block;font-size:13px;font-weight:900;color:var(--muted);margin:10px 0 0}.lbl2 .inp{margin-top:4px;font-size:17px}
+.co-safe{text-align:center;margin:6px 0 10px}
+.co-code{margin-top:6px}.co-code summary{cursor:pointer;color:var(--muted);font-weight:800;font-size:14px;text-align:center;list-style:none}.co-code .inp{margin-top:8px}
+iframe.paytr{width:100%;min-height:calc(100vh - 170px);border:0;border-radius:var(--r);background:#fff}
+.co-wait{text-align:center;padding:50px 10px}.co-wait h2{margin:14px 0 6px}.co-big{font-size:48px;margin:0}
+.spin{display:inline-block;width:46px;height:46px;border-radius:50%;border:4px solid var(--pri-soft);border-top-color:var(--pri);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.l-sub{margin:6px 0 0;text-align:center}
+.ptype{display:inline-block;margin:4px 0 2px;font-size:12px;font-weight:900;letter-spacing:.02em;color:var(--pri);background:var(--pri-soft);border-radius:999px;padding:4px 11px}
+.focus3{margin-top:12px;border-color:color-mix(in srgb,var(--pri) 25%,var(--line))}
+.co-pn{font-size:13px;font-weight:900;opacity:.9;margin:0 0 4px}

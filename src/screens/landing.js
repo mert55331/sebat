@@ -45,7 +45,7 @@ export function renderLanding(){
     <p class="l-eyebrow">66 günlük namaz koçu</p>
     <h1>Namazı hayatının bir parçası yap.</h1>
     <p class="lead">Bilmiyorsan öğrenerek, biliyorsan alışkanlık kurarak. Sana göre ilerleyen, seni yargılamayan bir yol.</p>
-    <div class="l-cta"><button class="btn" id="buy">Hemen başla · ${CONFIG.PRICE}</button><button class="link" id="has">${launched?"Satın aldım, uygulamayı aç":"Satın aldım / erişim kodum var"}</button></div>
+    <div class="l-cta"><button class="btn" id="buy">Ücretsiz planımı oluştur</button><p class="small l-sub">1 dakikalık sorular · plan hazır olunca ${CONFIG.PRICE}, tek seferlik</p><button class="link" id="has">${launched?"Satın aldım, uygulamayı aç":"Satın aldım / erişim kodum var"}</button></div>
     <div id="box" hidden><p class="small" style="margin:0 0 6px">Ödemede kullandığın e-posta adresini yaz; bu cihazda uygulaman açılsın (en fazla 2 cihaz).</p><input class="inp" id="pe" type="email" placeholder="E-posta adresin" autocomplete="email" inputmode="email"><p class="err" id="per"></p><button class="btn" id="claim">Erişimimi aç</button>
 ${launched?"":`<p class="small" style="margin:14px 0 6px">Satış başlamadan önce: ön erişim kodu</p><input class="inp" id="cd" placeholder="Erişim kodu" autocomplete="one-time-code"><p class="err" id="er"></p><button class="btn ghost" id="use">Kodla aç</button>`}</div>
   </div>
@@ -55,12 +55,12 @@ ${launched?"":`<p class="small" style="margin:14px 0 6px">Satış başlamadan ö
 <section class="l-sec"><h2>Nasıl çalışır?</h2><ol class="l-steps">${steps.map(([t,d],i)=>`<li><span class="l-n">${i+1}</span><span><b>${t}</b><p>${d}</p></span></li>`).join("")}</ol></section>
 <section class="l-sec"><h2>66 günlük yol</h2><p class="lead" style="margin-top:-6px">Araştırmalar bir alışkanlığın çoğu insanda iki ay civarında oturduğunu gösteriyor. Yol dört aşamada ilerler:</p>
   <div class="l-path">${PHASE4.map((p,i)=>`<div class="l-ph" style="--w:${p.t-p.f+1}"><span class="l-bar"></span><b>${p.n}</b><small>Gün ${p.f}–${p.t}</small><p>${p.d}</p></div>`).join("")}</div></section>
-<section class="l-sec l-price"><p class="l-eyebrow">Tek seferlik</p><p class="price">${CONFIG.PRICE}</p><ul class="feat"><li>66 günlük kişisel plan ve koçluk</li><li>14 ders, hareket animasyonları, hafız sesi</li><li>Vakit bildirimleri, kıble, zikirmatik, kaza takibi</li><li>Abonelik yok; güncellemeler dahil</li></ul><button class="btn" id="buy2">Hemen başla</button></section>
+<section class="l-sec l-price"><p class="l-eyebrow">Tek seferlik</p><p class="price">${CONFIG.PRICE}</p><ul class="feat"><li>66 günlük kişisel plan ve koçluk</li><li>14 ders, hareket animasyonları, hafız sesi</li><li>Vakit bildirimleri, kıble, zikirmatik, kaza takibi</li><li>Abonelik yok; güncellemeler dahil</li></ul><button class="btn" id="buy2">Ücretsiz planımı oluştur</button></section>
 <section class="l-sec"><h2>Sık sorulanlar</h2>${faq.map(([q,a])=>`<details class="l-faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
 <p class="small" style="text-align:center;margin:28px 0 8px">Sebat · namazı alışkanlık hâline getir</p><nav class="l-foot">${legalLinks()}</nav>
 </div>`;
   const show=()=>{const b=document.getElementById("box");b.hidden=false;b.scrollIntoView({block:"center",behavior:"smooth"});document.getElementById("pe").focus({preventScroll:true})};
-  const buy=()=>(track("buy_click"),CONFIG.SHOP_URL!=="#"?location.href=CONFIG.SHOP_URL:show());
+  const buy=()=>{track("buy_click");S.funnel=true;if(!S.obk)S.obk="ad";save();render();scrollTo(0,0)};
   document.getElementById("buy").addEventListener("click",buy);document.getElementById("buy2").addEventListener("click",buy);
   document.getElementById("has").addEventListener("click",show);
   document.getElementById("lgn")?.addEventListener("click",()=>{session.wantLogin=true;render();scrollTo(0,0)});

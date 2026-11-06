@@ -3,7 +3,7 @@
 // cevaplarla şekillendikçe dolar. Plan hesabı: lib/plan.js
 import {ANCHORS,BARRIERS,PHASE4,STRAT,WHYS2,LEARN} from "../content/coach.js";
 import {CITIES,PRAY,VN,VCOL} from "../content/vakit.js";
-import {ROUTINES,WAKES,startVakits,firstVakit,roadmap,sabahAdvice,routineTip,firstTime} from "../lib/plan.js";
+import {ROUTINES,WAKES,planProfile,startVakits,firstVakit,roadmap,sabahAdvice,routineTip,firstTime} from "../lib/plan.js";
 import {now,today} from "../state/logic.js";
 import {S,save} from "../state/store.js";
 import {app,esc,render,toast} from "../ui/dom.js";
@@ -14,6 +14,8 @@ import {openInstall} from "../ui/pwa.js";
 import {LEGAL_UPDATED} from "../content/legal.js";
 import {track} from "../lib/track.js";
 import {pixel} from "../ui/pixel.js";
+import {openCheckout} from "../ui/checkout.js";
+import {CONFIG} from "../config.js";
 
 /** Bu kişiye sorulacak adımlar (sırasıyla). */
 function steps(){return["ad","cins","konum","bilgi",...(S.know==="evet"?["vakit"]:[]),"duzen","uyanis","engel","neden",...(S.know==="evet"?["bag"]:[])]}
@@ -39,7 +41,7 @@ export function renderOnboard(){
   const bar=`<div class="ob-bar"><i style="width:${Math.round((i+1)/(st.length+1)*100)}%"></i></div>`;
   const go=(label="Devam",ok=true)=>`<button class="btn" id="go" ${ok?"":"disabled"}>${label}</button>`;
   let h="";
-  if(k==="ad")h=`<h1>Selam! Seni tanıyalım 🌱</h1><p class="lead">Birkaç kısa soruyla sana özel 66 günlük bir namaz planı hazırlayacağım. Yaklaşık 1 dakika sürer.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name"><label class="consent"><input type="checkbox" id="rz" ${S.consent?"checked":""}><span><a href="/yasal/kvkk" data-legal="kvkk">Aydınlatma metnini</a> okudum; namaz takibim gibi ibadet verilerimin planım için işlenmesine <a href="/yasal/riza" data-legal="riza">açık rıza</a> veriyorum. İbadet verilerin asla reklama kullanılmaz.</span></label><p class="err" id="er"></p>${go("Başlayalım")}`;
+  if(k==="ad")h=`<h1>Selam! Seni tanıyalım 🌱</h1><p class="lead">Birkaç kısa soruyla sana özel 66 günlük bir namaz planı hazırlayacağım. Yaklaşık 1 dakika sürer.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name"><label class="consent"><input type="checkbox" id="rz" ${S.consent?"checked":""}><span><a href="/yasal/kvkk" data-legal="kvkk">Aydınlatma metnini</a> okudum; namaz takibim gibi ibadet verilerimin planım için işlenmesine <a href="/yasal/riza" data-legal="riza">açık rıza</a> veriyorum. İbadet verilerin asla reklama kullanılmaz.</span></label><p class="err" id="er"></p>${go("Başlayalım")}${S.paid?"":'<button class="link" id="land">‹ Tanıtıma dön</button>'}`;
   if(k==="cins")h=`<h1>${esc(S.name)}, kadın mısın, erkek mi?</h1><p class="lead">Kılınışı, figürü ve özel gün modunu sana göre ayarlamak için.</p>${opt("g","k",S.gender==="k","👩",optT("Kadın"))}${opt("g","e",S.gender==="e","👨",optT("Erkek"))}${go("Devam",!!S.gender)}${back}`;
   if(k==="konum")h=pendingCity?`<h1>Konumun doğru mu?</h1><p class="lead">Namaz vakitlerin ve kıble buna göre hesaplanacak.</p>${cityCard(pendingCity)}<button class="btn" id="cy">Evet, doğru</button><button class="btn ghost" id="cn">Değiştir</button>${back}`
     :`<h1>Nerede yaşıyorsun?</h1><p class="lead">Vakitlerini ve kıbleni dakikası dakikasına hesaplayacağım.</p><button class="opt" id="geo">📍<span>${optT("Konumumu kullan","En doğru vakitler ve kıble için")}</span></button><p class="small" style="text-align:center;margin:2px 0">ya da</p><select class="inp" id="ct"><option value="">Şehrini listeden seç</option>${CITIES.map(c=>`<option>${c[0]}</option>`).join("")}</select><p class="err" id="er"></p>${back}`;
@@ -65,6 +67,7 @@ function bind(k,st){
   const $=id=>document.getElementById(id),next=()=>{const i=st.indexOf(k);S.obk=i<st.length-1?steps()[i+1]:"hazir";save();render();scrollTo(0,0)};
   const pick=(attr,fn)=>app.querySelectorAll(`[data-${attr}]`).forEach(b=>b.addEventListener("click",()=>{fn(b.dataset[attr==="g"?"g":attr]);save();render()}));
   $("bk")?.addEventListener("click",()=>{if(k==="konum"&&pendingCity){pendingCity=null;render();return}const s=steps();S.obk=s[Math.max(0,s.indexOf(k)-1)];save();render();scrollTo(0,0)});
+  $("land")?.addEventListener("click",()=>{S.funnel=false;save();render();scrollTo(0,0)});
   if(k==="ad")$("go").addEventListener("click",()=>{const n=$("nm").value.trim();if(!n){$("er").textContent="Adını yaz.";return}if(!$("rz").checked){$("er").textContent="Devam etmek için onay kutusunu işaretle.";return}S.name=n;S.consent={v:LEGAL_UPDATED,at:new Date().toISOString()};track("onboard_start");next()});
   if(k==="konum"&&pendingCity){$("cy").addEventListener("click",()=>{S.city=pendingCity;pendingCity=null;next()});$("cn").addEventListener("click",()=>{pendingCity=null;render()});return}
   if(k==="konum"){$("ct").addEventListener("change",e=>{const c=cityFromList(e.target.value);if(c){pendingCity=c;render();scrollTo(0,0)}});
@@ -81,6 +84,10 @@ function bind(k,st){
 }
 
 /* ===== plan hazırlanıyor + kişisel plan ===== */
+/** Planı başlatır (ödeme sonrası ya da erişimi olan için). */
+export function startPlan(){const t=today(),learn=S.know!=="evet",start=startVakits(S);delete S._rev;S.start=t;S.startMin=now().min;S.mode=learn?"learn":"habit";S.lastCheck=t;
+  S.habits=learn?[]:start.map(k=>({k,from:t}));S.started=true;S.funnel=false;S.tab="bugun";save();track("plan_start");pixel("CompleteRegistration");render();scrollTo(0,0)}
+
 export function renderPlanReveal(){
   if(!S._rev){
     // Plan hazırlanırken adımlar sırayla tamamlanır (cihazda "hareketi azalt" açık olsa da süre aynı kalır).
@@ -92,7 +99,7 @@ export function renderPlanReveal(){
       lis.at(-1).classList.add("done");setTimeout(()=>{if(!app.querySelector(".prep"))return;S._rev=1;render();app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")},500)};
     step();return}
   const learn=S.know!=="evet",start=startVakits(S),fv=firstVakit(S),n=now(),ft=firstTime(S,n.y,n.m,n.d,n.min),sa=sabahAdvice(S,n.y,n.m,n.d);
-  const bs=S.barriers.length?S.barriers:["motiv"],col=VCOL[fv];
+  const bs=S.barriers.length?S.barriers:["motiv"],col=VCOL[fv],prof=planProfile(S);
   const first=learn?`<div class="coach" style="background:${VCOL.step.g};color:${VCOL.step.t}"><span class="tag">İlk adımın · bugün</span><h2>${LEARN[0][2]}</h2><p class="d">5 dakikalık ilk dersin. 14 dersin sonunda (${VN.aksam.n.toLowerCase()} namazıyla) kılmaya başlıyorsun.</p></div>`
     :`<div class="coach" style="background:${col.g};color:${col.t}"><span class="ic">${vIcon(fv)}</span><span class="tag">İlk adımın · ${ft.when.toLowerCase()}</span><h2>${VN[fv].n} · ${ft.time}</h2><p class="d">${S.plans[fv]?`Planın: ${S.plans[fv].charAt(0).toLowerCase()+S.plans[fv].slice(1)} kılıyorsun.`:"Vakit girince ilk 10 dakikada kıl."}${start.length>1?` Sonra ${start.slice(1).map(x=>VN[x].n).join(", ")}.`:""}</p></div>`;
   const road=roadmap(S).map(r=>`<li><span class="rw">${r.to?`${r.w}–${r.to}. hafta`:`${r.w}. hafta`}</span><span>${r.kind==="learn"?"📚 Günde bir ders: abdest, hareketler, dualar":r.kind==="start"?`${r.ks.map(x=>vIcon(x)).join("")} ${r.ks.map(x=>VN[x].n).join(", ")} ile başlangıç`:`${vIcon(r.k)} ${VN[r.k].n} eklenir`}</span></li>`).join("");
@@ -102,7 +109,8 @@ export function renderPlanReveal(){
     :ps==="install"?`<p>iPhone’da bildirim gelmesi için Sebat’ı önce ana ekrana eklemen gerekiyor. Ekledikten sonra Profil › Hatırlatmalar’dan açabilirsin.</p><button class="btn ghost" id="pinst" style="margin-top:10px">Ana ekrana nasıl eklenir?</button>`
     :ps==="denied"?`<p class="small">Bildirim izni kapalı. Telefon ayarlarından Sebat’a izin verirsen vakitleri haber verebilirim.</p>`:`<p class="small">Bu tarayıcı bildirimleri desteklemiyor. Uygulama açıkken vakit girince zil çalar.</p>`;
   app.innerHTML=`<section class="plan" style="padding-top:8px">
-<div class="planhero"><p class="small" style="font-weight:800">${esc(S.name)}, planın hazır</p><h1>${learn?"Önce öğren, sonra alışkanlık kur":start.length===5?"Beş vakti kalıcı hâle getir":"Küçük başla, sağlam ilerle"}</h1><p style="margin-top:6px">${learn?"İki hafta boyunca günde 5 dakikalık derslerle namazı öğreneceksin. Sonra akşamla başlayıp vakitleri sırayla ekleyeceğiz.":`${start.map(x=>VN[x].n).join(", ")} ile başlıyorsun. Her hafta birlikte bakacağız; hazır olduğunda sıradaki vakti ekleyeceğiz.`}</p></div>
+<div class="planhero"><p class="small" style="font-weight:800">${esc(S.name)}, planın hazır</p><span class="ptype">${prof.label?`${prof.label} · `:""}${prof.name}</span><h1>${prof.title}</h1><p style="margin-top:6px">${learn?"İki hafta boyunca günde 5 dakikalık derslerle namazı öğreneceksin. Sonra akşamla başlayıp vakitleri sırayla ekleyeceğiz.":`${start.map(x=>VN[x].n).join(", ")} ile başlıyorsun. Her hafta birlikte bakacağız; hazır olduğunda sıradaki vakti ekleyeceğiz.`}</p></div>
+<div class="card focus3"><p class="pt">Bu planın odağı <small>sana özel</small></p>${prof.focus.map(f=>`<div class="pitem"><span class="e">${f[0]}</span><span><b>${f[1]}</b><span>${f[2]}</span></span></div>`).join("")}</div>
 ${first}
 <div class="card" style="margin-top:12px"><p class="pt">Yolun <small>tahmini</small></p><ol class="road">${road}</ol><p class="small" style="margin-top:8px">Yeni vakit, haftalık değerlendirmede “kendiliğinden geliyor” dediğinde eklenir; acele yok.</p></div>
 <div class="card" style="margin-top:12px"><p class="pt">Senin gününe göre</p>
@@ -112,10 +120,12 @@ ${first}
 <div class="card" style="margin-top:12px"><p class="pt">Hatırlatmalar</p>${notif}</div>
 <div class="card" style="margin-top:12px"><p class="pt">66 günlük yol</p><div class="phases">${PHASE4.map((x,i)=>`<div class="ph ${i===0?"now":""}"><span class="dot">${i+1}</span><span><b>${x.n} · gün ${x.f}–${x.t}</b><span>${x.d}</span></span></div>`).join("")}</div></div>
 <div class="card" style="margin-top:12px"><p class="pt">Neden başladın</p><p style="font-size:18px;margin-top:4px">“${esc(S.why)}”</p></div>
-<button class="btn" id="go" style="margin:18px 0 8px">${ico("tik")}Planımı başlat</button><button class="link" id="bk" style="margin-bottom:24px">‹ Cevaplarımı düzenle</button></section>`;
+<button class="btn" id="go" style="margin:18px 0 8px">${ico("tik")}Planımı başlat${S.paid?"":` · ${CONFIG.PRICE}`}</button>${S.paid?"":`<p class="small" style="text-align:center;margin:-2px 0 10px">Tek seferlik ödeme · abonelik yok · ${CONFIG.REFUND_DAYS} gün iade</p>`}<button class="link" id="bk" style="margin-bottom:24px">‹ Cevaplarımı düzenle</button></section>`;
   const $=id=>document.getElementById(id);
   $("pon")?.addEventListener("click",async e=>{e.currentTarget.disabled=true;try{await enablePush();toast("Bildirimler açık.")}catch(err){toast(String(err?.message)==="denied"?"İzin verilmedi; sonra Profil’den açabilirsin.":"Bildirimler açılamadı; sonra Profil’den tekrar dene.")}render()});
   $("pinst")?.addEventListener("click",openInstall);
   $("bk").addEventListener("click",()=>{delete S._rev;S.obk=steps().at(-1);save();render();scrollTo(0,0)});
-  $("go").addEventListener("click",()=>{const t=today();delete S._rev;S.start=t;S.startMin=now().min;S.mode=learn?"learn":"habit";S.lastCheck=t;S.habits=learn?[]:start.map(k=>({k,from:t}));S.started=true;S.tab="bugun";save();track("plan_start");pixel("CompleteRegistration");render();scrollTo(0,0)});
+  $("go").addEventListener("click",()=>{if(S.paid)return startPlan();
+    const sum=`<p class="co-pn">${esc(S.name)} için · ${prof.name}</p>`+(learn?`<p class="co-plan">📚 Önce 14 günlük dersler, sonra ${VN.aksam.n} ile başlangıç</p>`:`<p class="co-plan">${start.map(k=>vIcon(k)).join("")} ${start.map(k=>VN[k].n).join(", ")} ile başlıyorsun</p>`);
+    openCheckout({summary:sum,onPaid:startPlan})});
 }

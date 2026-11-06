@@ -35,9 +35,9 @@ export const LEGAL={
 <h2>4. Nerede saklanır, kime aktarılır?</h2>
 <p>Hesap açmadıysan verilerin <b>yalnız kendi telefonunda</b> durur. Hesap açarsan, telefon değişince kaybolmasın diye hesabına yedeklenir. Hizmet aldığımız ve verilerin işlendiği altyapı sağlayıcıları:</p>
 <ul>
-<li>Barındırma ve bildirim sunucusu: Netlify, Inc. (ABD)</li>
+<li>Barındırma, erişim ve bildirim sunucusu: Cloudflare, Inc. (ABD; küresel sunucular)</li>
 <li>Hesap ve yedekleme (hesap açılırsa): Google Firebase (Google LLC, ABD/AB sunucuları)</li>
-<li>Ödeme: kullanılan ödeme sağlayıcısı (satış sayfasında belirtilir)</li>
+<li>Ödeme: PayTR Ödeme ve Elektronik Para Kuruluşu A.Ş. (Türkiye). Ödeme için ad soyad, e-posta ve telefon PayTR’ye iletilir; kart bilgilerini yalnız PayTR işler.</li>
 <li>Pazarlama ölçümü (yalnız çerez onayı verirsen): Meta Platforms Ireland Ltd.</li>
 </ul>
 <p>Bu sağlayıcıların sunucuları yurt dışında olabilir. Yurt dışına aktarım KVKK m.9 uyarınca açık rızana ya da Kurul'un öngördüğü standart sözleşmelere dayanır. Veriler kamu kurumlarına ancak kanunen zorunlu olduğunda verilir.</p>
@@ -53,7 +53,7 @@ export const LEGAL={
 <li>kıldığım vakitler, ders ilerlemem, engellerim ve planlarım gibi <b>dini inancımı gösterebilecek verilerimin</b>,</li>
 <li>özel gün modunu kullanırsam bu moda ait tarihlerin,</li>
 </ul>
-<p>bana kişisel namaz planı hazırlanması, ilerlememin takibi ve hatırlatma gönderilmesi amacıyla işlenmesine; hesap açarsam ya da bildirimleri açarsam bu verilerin aydınlatma metninde sayılan yurt dışındaki altyapı sağlayıcılarına (Netlify, Google Firebase) aktarılmasına <b>açık rıza veriyorum</b>.</p>
+<p>bana kişisel namaz planı hazırlanması, ilerlememin takibi ve hatırlatma gönderilmesi amacıyla işlenmesine; hesap açarsam ya da bildirimleri açarsam bu verilerin aydınlatma metninde sayılan yurt dışındaki altyapı sağlayıcılarına (Cloudflare, Google Firebase) aktarılmasına <b>açık rıza veriyorum</b>.</p>
 <p>Rızamı dilediğim zaman Profil &gt; Yasal &gt; "Verilerimi sil" ile ya da ${mail()} adresine yazarak geri alabileceğimi biliyorum. İbadet verilerimin reklam ya da pazarlama amacıyla kullanılmayacağı ve üçüncü kişilere satılmayacağı taahhüt edilmiştir.</p>`],
 
   satis:["Mesafeli Satış Sözleşmesi",()=>`
@@ -65,7 +65,7 @@ export const LEGAL={
 <h2>3. Ürün ve fiyat</h2>
 <ul><li>Ürün: Sebat uygulaması, süresiz kişisel kullanım hakkı (tek kullanıcı, en fazla 2 cihaz).</li>
 <li>Fiyat: ${CONFIG.PRICE} (KDV dahil), tek seferlik. Abonelik ve otomatik yenileme yoktur.</li>
-<li>Ödeme: satış sayfasındaki ödeme sağlayıcısı aracılığıyla kart ile.</li></ul>
+<li>Ödeme: PayTR güvenli ödeme altyapısı ile kredi/banka kartı. Kart bilgileri Satıcı’ya iletilmez.</li></ul>
 <h2>4. Teslimat</h2>
 <p>Ürün dijitaldir; fiziksel teslimat yoktur. Ödeme onaylanınca erişim, satın almada kullanılan e-posta adresiyle hemen açılır. Teslim, erişimin açıldığı andır.</p>
 <h2>5. Cayma hakkı</h2>

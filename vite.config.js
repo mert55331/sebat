@@ -40,7 +40,7 @@ export default defineConfig({
       globPatterns:["**/*.{js,css,html,woff2,png,svg}"],
       navigateFallback:"index.html",
       // Netlify fonksiyonları (bildirim aboneliği) uygulama kabuğuna yönlendirilmez
-      navigateFallbackDenylist:[/^\/\.netlify\//,/^\/api\//],
+      navigateFallbackDenylist:[/^\/\.netlify\//,/^\/api\//,/^\/odeme-sonuc/],
       // Bildirimleri gösteren kod (public/push-sw.js)
       importScripts:["push-sw.js"],
       cleanupOutdatedCaches:true
