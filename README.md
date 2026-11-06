@@ -89,3 +89,14 @@ Netlify > Site configuration > Environment variables. Değiştirince yeniden yay
 
 ## Ölçüm
 `src/lib/track.js` → `netlify/functions/stats.mjs`: yalnız olay adı ve gün (landing, buy_click, code_used, onboard_start, plan_start, lesson_done, push_on, delete). Kimlik, IP ya da ibadet verisi saklanmaz.
+
+## Erişim ve ödeme (Firebase gerekmez)
+`netlify/functions/access.mjs` (+ `netlify/lib/access-core.mjs`, testli). Ödeme gelen e-posta yetkilenir (e-postanın SHA-256 özeti saklanır); kullanıcı satış sayfasında "Satın aldım" → e-postasını yazar → cihaz etkinleşir. Bir satın alma en fazla 2 cihaz. Uygulama günde bir kez kontrol eder; iade/iptal olursa erişim kapanır.
+- `ACCESS_ADMIN_KEY` (Netlify ortam değişkeni, uzun rastgele bir metin): Profil > Yönetim panelinden elle erişim ver / kapat / cihazları sıfırla ve son 7 günün istatistiği. Panel yönetici modunda görünür (sürüm satırına 7 dokunuş).
+- `VITE_SHOP_URL` boşken "ön erişim kodu" kutusu da görünür (satış öncesi deneme). Satış linki girilince kod kutusu kalkar, yalnız satın alınan e-postayla açılır.
+
+### Shopify bağlama (hesap açılınca, ~5 dk)
+1. Shopify'da ürünü oluştur (dijital ürün, kargo yok), ürün/ödeme linkini `VITE_SHOP_URL` olarak gir.
+2. Shopify Admin > Settings > Notifications > Webhooks: format JSON, URL `https://<site>/.netlify/functions/access?a=shopify`, olaylar: **Order payment** (orders/paid), **Refund create** (refunds/create), **Order cancellation** (orders/cancelled).
+3. Aynı sayfadaki imza anahtarını ("Your webhooks will be signed with ...") Netlify'da `SHOPIFY_WEBHOOK_SECRET` olarak gir ve yeniden yayınla.
+4. Shopify'ın sipariş onay e-postasına şunu ekle: "Uygulamayı açmak için <site> adresinde 'Satın aldım'a dokun ve bu e-postayı yaz."
