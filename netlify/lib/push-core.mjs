@@ -56,7 +56,7 @@ export function makePushApi({store,webpush}){
 }
 
 async function send(webpush,keys,subscription,payload){
-  try{await webpush.sendNotification(subscription,JSON.stringify({...payload,url:"/"}),{vapidDetails:{subject:"mailto:destek@sebat.app",publicKey:keys.publicKey,privateKey:keys.privateKey},TTL:3600,urgency:"high"});return{ok:true}}
+  try{await webpush.sendNotification(subscription,JSON.stringify({...payload,url:"/"}),{vapidDetails:{subject:"mailto:sebatnamaz@gmail.com",publicKey:keys.publicKey,privateKey:keys.privateKey},TTL:3600,urgency:"high"});return{ok:true}}
   catch(e){const st=e?.statusCode;return{ok:false,status:st,gone:st===404||st===410}}
 }
 
