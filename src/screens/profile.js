@@ -100,10 +100,10 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("ck")?.addEventListener("click",()=>{S.lastCheck=addDays(today(),-7);S.tab="bugun";save();render()});
   const out=t=>{$("aout").textContent=t};
   app.querySelectorAll("[data-adm]").forEach(b=>b.addEventListener("click",async()=>{const key=$("ak").value.trim(),email=$("ae").value.trim();setAdminKey(key);
-    try{const r=await fetch(`/.netlify/functions/access?a=${b.dataset.adm}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key,email})});const j=await r.json();
+    try{const r=await fetch(`/api/access?a=${b.dataset.adm}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key,email})});const j=await r.json();
       out(r.status===401?"Anahtar yanlış ya da Netlify'da ACCESS_ADMIN_KEY tanımlı değil.":j.ok?`Tamam: ${email} · ${b.textContent}`:`Olmadı: ${j.error||"kayıt yok"}`)}catch(e){out("Sunucuya ulaşılamadı.")}}));
   $("ast")?.addEventListener("click",async()=>{const key=$("ak").value.trim();setAdminKey(key);
-    try{const r=await fetch(`/.netlify/functions/stats?key=${encodeURIComponent(key)}`);if(!r.ok)return out("Anahtar yanlış.");const j=await r.json();
+    try{const r=await fetch(`/api/stats?key=${encodeURIComponent(key)}`);if(!r.ok)return out("Anahtar yanlış.");const j=await r.json();
       out(j.days.slice(0,7).map(d=>`${d.day}: `+j.events.filter(e=>d[e]).map(e=>`${e} ${d[e]}`).join(", ")||"-").join("\n"))}catch(e){out("Sunucuya ulaşılamadı.")}});
   $("ul")?.addEventListener("click",()=>{delete S.lessonDay[today()];S.tab="bugun";save();render()});
   $("fl")?.addEventListener("click",()=>{LEARN.forEach((_,i)=>S.lessons[i]=true);save();readyScreen()});

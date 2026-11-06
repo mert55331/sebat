@@ -11,7 +11,7 @@ const isHHMM=s=>typeof s==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 /** VAPID anahtarları: ilk istekte üretilip depoda saklanır (ortam değişkeni gerekmez). */
 export async function vapid(store,webpush){
   let k=await store.get("vapid",{type:"json"});
-  if(!k){k=webpush.generateVAPIDKeys();await store.setJSON("vapid",k)}
+  if(!k){k=await webpush.generateVAPIDKeys();await store.setJSON("vapid",k)}
   return k;
 }
 /** İstemciden gelen tercihleri doğrular; bilinmeyen alanlar atılır. */

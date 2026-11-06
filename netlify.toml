@@ -10,6 +10,20 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# İstemci /api/* adreslerini kullanır (Cloudflare ile aynı); Netlify'da fonksiyonlara yönlenir.
+[[redirects]]
+  from = "/api/push"
+  to = "/.netlify/functions/push"
+  status = 200
+[[redirects]]
+  from = "/api/access"
+  to = "/.netlify/functions/access"
+  status = 200
+[[redirects]]
+  from = "/api/stats"
+  to = "/.netlify/functions/stats"
+  status = 200
+
 # Tek sayfalık uygulama: her adres index.html'e düşer (giriş linki ?mode=signIn… dahil)
 [[redirects]]
   from = "/*"

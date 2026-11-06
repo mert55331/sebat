@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "test:emulator": "firebase emulators:exec --project demo-sebat --only auth,firestore \"vitest run tests/emulator\"",
     "emulators": "firebase emulators:start --project demo-sebat --only auth,firestore",
-    "test:e2e": "firebase emulators:exec --project demo-sebat --only auth,firestore \"node tests/e2e/account.e2e.mjs\""
+    "test:e2e": "firebase emulators:exec --project demo-sebat --only auth,firestore \"node tests/e2e/account.e2e.mjs\"",
+    "cf:dev": "vite build && wrangler dev --test-scheduled",
+    "cf:deploy": "vite build && wrangler deploy"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
@@ -23,7 +25,8 @@
     "jsdom": "^25.0.1",
     "vite": "^6.4.5",
     "vite-plugin-pwa": "^1.3.0",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "wrangler": "^4.158.0"
   },
   "dependencies": {
     "@fontsource/amiri-quran": "^5.3.0",

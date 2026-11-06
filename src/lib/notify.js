@@ -1,4 +1,4 @@
-// Vakit bildirimlerinin zamanlaması. Hem sunucu (netlify/functions/push-cron.mjs) hem testler kullanır; DOM yok.
+// Vakit bildirimlerinin zamanlaması. Hem sunucu (Cloudflare worker/index.js, Netlify functions/push-cron.mjs) hem testler kullanır; DOM yok.
 // Bir abonenin tercihleri (prefs) ve bir zaman aralığı verilince, o aralıkta gönderilmesi gereken bildirimleri döndürür.
 import {prayerTimes,ymd,hm} from "./time.js";
 
