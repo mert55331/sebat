@@ -583,3 +583,4 @@ nav.tabs button[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
 .cookiebar p{margin:0 0 10px;color:var(--ink)}.cookiebar a{color:var(--pri);font-weight:800}.cookiebar .row{display:flex;gap:8px}.cookiebar button{flex:1}
 .legal>#lb{display:inline-block;width:auto;padding:8px 0;text-align:left}
 .sheet a{color:var(--pri);font-weight:800}
+.ov-b .pctl{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:8px 0;margin-bottom:0}
