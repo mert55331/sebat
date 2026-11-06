@@ -1,0 +1,10 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ödeme · Sebat</title>
+<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#F4F7FF;color:#141B3A;text-align:center}p{font-size:18px;max-width:320px}</style></head>
+<body><p id="m">Ödeme sonucu alınıyor…</p>
+<script>
+// PayTR ödeme sonrası bu sayfayı (çoğunlukla iframe içinde) açar: sonucu uygulamaya iletir.
+var d=new URLSearchParams(location.search).get("d")==="ok"?"ok":"hata";
+document.getElementById("m").textContent=d==="ok"?"Ödemen alındı, planın açılıyor…":"Ödeme tamamlanamadı.";
+if(window.parent&&window.parent!==window)window.parent.postMessage({sebatPay:d},location.origin);
+else location.replace("/?odeme="+d);
+</script></body></html>

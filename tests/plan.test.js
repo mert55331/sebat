@@ -26,3 +26,20 @@ describe("kişisel plan",()=>{
   });
   it("düzen önerisi",()=>{expect(routineTip({routine:"is"})).toContain("öğle arası");expect(routineTip({})).toContain("ezanla")});
 });
+
+import {planType,planProfile} from "../src/lib/plan.js";
+describe("plan tipi",()=>{
+  const base={know:"evet",prays:[],barriers:[],routine:"is",wake:"6"};
+  it("cevaplara göre farklı plan",()=>{
+    expect(planType({...base,know:"hayir"})).toBe("temel");expect(planType({...base,know:"biraz"})).toBe("tazele");
+    expect(planType(base)).toBe("ilk");expect(planType({...base,prays:["aksam"]})).toBe("genis");
+    expect(planType({...base,prays:["aksam","yatsi","ogle"]})).toBe("tamam");expect(planType({...base,prays:["sabah","ogle","ikindi","aksam","yatsi"]})).toBe("kalici");});
+  it("odaklar engellerden ve düzenden gelir, her zaman 3 tane",()=>{
+    const p=planProfile({...base,prays:["aksam","yatsi"],barriers:["sabah","unut","motiv"]});
+    expect(p.name).toBe("Adım Adım Genişleme Planı");expect(p.label).toBe("Akşam-Yatsı");expect(p.focus).toHaveLength(3);
+    expect(p.focus.map(f=>f[1])).toEqual(["Sabah en sona","Hatırlatma + anına bağlama","Mesai düzenine göre"]);
+    const r=planProfile({...base,prays:["aksam"],barriers:["is","unut"]});expect(r.focus.map(f=>f[1])).toEqual(["İş/okul arası namaz","Hatırlatma + anına bağlama","Küçük ve sürekli"]);
+    expect(planProfile({...base,prays:["aksam","yatsi","ogle"]}).label).toBe("");
+    const q=planProfile({...base,know:"hayir",routine:"ev",wake:"8"});expect(q.focus).toHaveLength(3);expect(q.label).toBe("");
+    expect(q.focus.map(f=>f[1])).toContain("Geç kalkan için sabah");});
+});

@@ -17,8 +17,8 @@ export async function verify(store,token){const [p,sig]=String(token||"").split(
   if(!same(sig,createHmac("sha256",await secret(store)).update(p).digest("base64url")))return null;try{return JSON.parse(Buffer.from(p,"base64url").toString())}catch(e){return null}}
 
 /** Ödemeyi kaydeder (aynı e-posta ikinci kez alırsa kayıt korunur, iade işareti kalkar). */
-export async function grant(store,email,{src="manual",order=null,now=Date.now()}={}){
-  const h=emailHash(email),k="paid/"+h,old=await store.get(k,{type:"json"});
+export async function grant(store,email,{src="manual",order=null,now=Date.now(),hash=null}={}){
+  const h=hash||emailHash(email),k="paid/"+h,old=await store.get(k,{type:"json"});
   const rec={...(old||{devices:[]}),src,order:order??old?.order??null,paidAt:old?.paidAt||now,revoked:false};
   await store.setJSON(k,rec);if(order!=null)await store.set("order/"+order,h);return rec}
 export async function revoke(store,{email,order}){

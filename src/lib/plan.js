@@ -44,3 +44,40 @@ export const routineTip=a=>ROUTINE_TIP[a.routine]||ROUTINE_TIP.ev;
 export function firstTime(a,y,m,d,nowMin){const T=prayerTimes(y,m,d,a.city.lat,a.city.lng,a.city.tz),k=firstVakit(a);
   const key={sabah:"imsak",ogle:"ogle",ikindi:"ikindi",aksam:"aksam",yatsi:"yatsi"}[k],t=T[key];
   return{k,time:hm(t),when:nowMin<t?"Bugün":"Yarın"}}
+
+/**
+ * Plan tipi: cevaplara göre her kişiye farklı bir plan adı, kısa açıklama ve 3 odak noktası.
+ * Tip, namaz bilgisi ve şu an kılınan vakit sayısından; vurgu, en zorlayan engel, gün düzeni ve kalkış saatinden gelir.
+ */
+const TYPES={
+  temel:{h:"Önce öğren, sonra alışkanlık kur",n:"Temelden Başlangıç",d:"Önce namazı rahatça öğren, sonra tek vakitle alışkanlığı kur."},
+  tazele:{h:"Bildiğini tazele, hemen başla",n:"Hatırla ve Başla",d:"Bildiklerini tazele, kısa sürede ilk vaktini oturt."},
+  ilk:{h:"Tek vakitle başla, sağlam kur",n:"İlk Vakit",d:"Tek bir vakitle başla; o oturunca diğerleri gelsin."},
+  genis:{h:"Küçük başla, sağlam ilerle",n:"Adım Adım Genişleme",d:"Kıldığın vakitleri sağlamlaştır, eksikleri birer birer ekle."},
+  tamam:{h:"Beş vakte az kaldı",n:"Beş Vakte Tamamlama",d:"Az kaldı: kalan vakitleri düzenli hâle getir."},
+  kalici:{h:"Beş vakti kalıcı hâle getir",n:"Kalıcılık",d:"Beş vakti kılıyorsun; amaç kaçırmadan, vaktinde ve huzurla sürdürmek."}};
+const FOCUS={
+  unut:["⏰","Hatırlatma + anına bağlama","Her vakit günlük bir anına bağlanır, bildirim vakit girince gelir."],
+  erte:["⚡","İlk 10 dakika kuralı","Vakit girince ilk iş; ertelemek alışkanlığı zayıflatır."],
+  bilgi:["📖","Günde 5 dakika ders","Bilmediğin kısımları kısa derslerle tamamlarsın."],
+  is:["💼","İş/okul arası namaz","Öğle ve ikindi molalarına yerleşir."],
+  sabah:["🌅","Sabah en sona","Sabah, diğerleri oturduktan sonra kalkış planıyla eklenir."],
+  abdest:["💧","Abdest kolaylığı","Abdesti önceden al; rehber her zaman yanında."],
+  motiv:["📈","Görünür ilerleme","Her hafta nerede olduğunu ve nedenini hatırlarsın."]};
+const ROUTINE_FOCUS={is:["🏢","Mesai düzenine göre","Öğle arası ve çıkış öncesi molalar."],okul:["🎒","Ders arasına göre","Teneffüs ve ders araları."],ev:["🏠","Evde ezanla","Vakit girer girmez kılma alışkanlığı."],vardiya:["🔄","Esnek vardiya","Vardiyandaki ilk molada kılma."]};
+
+export function planType(a){
+  const n=(a.prays||[]).length;
+  if(a.know==="hayir")return"temel";if(a.know!=="evet")return"tazele";
+  if(n===0)return"ilk";if(n>=5)return"kalici";if(n>=3)return"tamam";return"genis";
+}
+export function planProfile(a){
+  const key=planType(a),t=TYPES[key],start=startVakits(a),late=+a.wake>=8;
+  const bs=(a.barriers||[]).filter(b=>FOCUS[b]);
+  const focus=[];for(const b of bs){if(focus.length<2)focus.push(FOCUS[b])}
+  if(a.routine&&ROUTINE_FOCUS[a.routine]&&!(bs.includes("is")&&(a.routine==="is"||a.routine==="okul")))focus.push(ROUTINE_FOCUS[a.routine]);
+  if(late&&!bs.includes("sabah")&&focus.length<3)focus.push(["⏰","Geç kalkan için sabah","Sabah için alarm saati önerisi ve sona bırakma."]);
+  if(focus.length<3)focus.push(["🌱","Küçük ve sürekli","Az ama her gün; seri yok, her gün yeni bir başlangıç."]);
+  const label=a.know==="evet"&&start.length&&start.length<=2?start.map(k=>({sabah:"Sabah",ogle:"Öğle",ikindi:"İkindi",aksam:"Akşam",yatsi:"Yatsı"})[k]).join("-"):"";
+  return{key,name:t.n+" Planı",title:t.h,label,desc:t.d,focus:focus.slice(0,3)};
+}

@@ -115,3 +115,13 @@ Site + `/api/push`, `/api/access`, `/api/stats` tek bir Cloudflare Worker'da ça
 **Yerelde dene:** `.dev.vars` dosyasına `ACCESS_ADMIN_KEY=...` yaz, `npm run cf:dev` → http://localhost:8787. Bildirim görevini elle tetiklemek: `curl "http://localhost:8787/cdn-cgi/handler/scheduled"`.
 
 **Netlify'dan geçiş:** İstemci her iki yerde de `/api/*` kullanır (Netlify'da `netlify.toml` yönlendirir). Bildirimi açık kullanıcılar uygulamayı yeni adreste açınca, sunucu anahtarı farklı olduğu için izin sorulmadan yeniden abone olur. Cloudflare çalışınca Netlify'da Site configuration → Build & deploy → **Stop builds**.
+
+## Satış akışı ve PayTR
+Reklam linki: `https://<site>/plan?utm_source=meta` → doğrudan ücretsiz kurulum ve kişisel plan (plan tipi `src/lib/plan.js > planProfile`). Plan ekranında "Planımı başlat · 299 TL" → ödeme ekranı (ad soyad, e-posta, telefon, mesafeli satış onayı) → PayTR iFrame → PayTR sunucumuza bildirir (`/api/pay?a=callback`) → e-posta yetkilenir → uygulama bu cihazı etkinleştirir ve planı başlatır. Satış sayfasındaki "Ücretsiz planımı oluştur" da aynı akışa girer.
+
+**PayTR'yi bağlama:**
+1. PayTR Mağaza Paneli → Destek & Kurulum → Entegrasyon Bilgileri: **Mağaza No, Mağaza Parola (key), Mağaza Gizli Anahtar (salt)**.
+2. Cloudflare → sebat Worker → Settings → Variables and Secrets → **Secret** olarak ekle: `PAYTR_MERCHANT_ID`, `PAYTR_MERCHANT_KEY`, `PAYTR_MERCHANT_SALT`. Düz değişken: `PAYTR_PRICE_TL` (varsayılan 299), denemede `PAYTR_TEST_MODE=1` (canlıda sil ya da 0).
+3. PayTR Paneli → Destek & Kurulum → Ayarlar → **Bildirim URL**: `https://<site>/api/pay?a=callback` (HTTPS).
+4. Test kartıyla bir ödeme dene; Profil > Yönetim > istatistikte `purchase` sayısı artar.
+İade: PayTR panelinden iade et, ardından Profil > Yönetim'den "Erişimi kapat".

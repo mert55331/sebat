@@ -20,6 +20,10 @@
   to = "/.netlify/functions/access"
   status = 200
 [[redirects]]
+  from = "/api/pay"
+  to = "/.netlify/functions/pay"
+  status = 200
+[[redirects]]
   from = "/api/stats"
   to = "/.netlify/functions/stats"
   status = 200
