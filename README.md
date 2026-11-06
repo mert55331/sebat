@@ -82,7 +82,7 @@ Netlify > Site configuration > Environment variables. Değiştirince yeniden yay
 - `VITE_PRICE` (varsayılan 299 TL), `VITE_REFUND_DAYS` (varsayılan 14), `VITE_SHOP_URL` (satış sayfası linki).
 - `VITE_META_PIXEL_ID`: Meta pikseli. Boşsa piksel ve çerez sorusu hiç çıkmaz. Doluysa ilk açılışta çerez onayı sorulur; yalnız onay verenlerde, yalnız `CompleteRegistration` (plan başladı) gönderilir. Satın alma olayını ödeme sayfasının kendi pikseli gönderir.
 - `VITE_ADMIN_EMAILS`: demo araçlarını görecek hesaplar. Hesapsız kullanımda Profil'in en altındaki sürüm satırına 7 kez dokunmak o cihazda yönetici modunu açar/kapatır.
-- `STATS_KEY`: anonim sayaç okuma anahtarı. Son 30 gün: `https://<site>/.netlify/functions/stats?key=<STATS_KEY>`.
+- `STATS_KEY`: anonim sayaç okuma anahtarı. Son 30 gün: `https://<site>/api/stats?key=<STATS_KEY>`.
 
 ## Yasal sayfalar
 `/yasal/kvkk`, `/yasal/riza`, `/yasal/satis`, `/yasal/iade`, `/yasal/cerez`, `/yasal/hesap-silme` (metinler: `src/content/legal.js`). Kurulumun ilk adımında aydınlatma + açık rıza onayı alınır (namaz verisi KVKK m.6 özel nitelikli veri). Profil > Yasal ve gizlilik > "Verilerimi sil": cihaz verisi, bildirim aboneliği ve (varsa) Firebase hesabı silinir. **Metinler taslaktır; avukat kontrolünden geçmeden satışa çıkma.**
@@ -97,7 +97,7 @@ Netlify > Site configuration > Environment variables. Değiştirince yeniden yay
 
 ### Shopify bağlama (hesap açılınca, ~5 dk)
 1. Shopify'da ürünü oluştur (dijital ürün, kargo yok), ürün/ödeme linkini `VITE_SHOP_URL` olarak gir.
-2. Shopify Admin > Settings > Notifications > Webhooks: format JSON, URL `https://<site>/.netlify/functions/access?a=shopify`, olaylar: **Order payment** (orders/paid), **Refund create** (refunds/create), **Order cancellation** (orders/cancelled).
+2. Shopify Admin > Settings > Notifications > Webhooks: format JSON, URL `https://<site>/api/access?a=shopify`, olaylar: **Order payment** (orders/paid), **Refund create** (refunds/create), **Order cancellation** (orders/cancelled).
 3. Aynı sayfadaki imza anahtarını ("Your webhooks will be signed with ...") Netlify'da `SHOPIFY_WEBHOOK_SECRET` olarak gir ve yeniden yayınla.
 4. Shopify'ın sipariş onay e-postasına şunu ekle: "Uygulamayı açmak için <site> adresinde 'Satın aldım'a dokun ve bu e-postayı yaz."
 
