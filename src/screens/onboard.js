@@ -1,16 +1,15 @@
 // Kurulum: seni tanıyan sorular → plan hazırlanıyor → kişisel plan (ilk adım, yol, düzenine göre öneriler, bildirimler).
 // Sorular cevaplara göre değişir (namazı bilmeyene "hangi vakitleri kılıyorsun" sorulmaz). Üstteki şerit, plan
 // cevaplarla şekillendikçe dolar. Plan hesabı: lib/plan.js
-import {ANCHORS,BARRIERS,PHASE4,STRAT,WHYS2,LEARN} from "../content/coach.js";
+import {ANCHORS,BARRIERS,STRAT,WHYS2,LEARN} from "../content/coach.js";
 import {CITIES,PRAY,VN,VCOL} from "../content/vakit.js";
+import {qiblaBearing,dirName} from "../lib/qibla.js";
 import {ROUTINES,WAKES,planProfile,startVakits,firstVakit,roadmap,sabahAdvice,routineTip,firstTime} from "../lib/plan.js";
 import {now,today} from "../state/logic.js";
 import {S,save} from "../state/store.js";
-import {app,esc,render,toast} from "../ui/dom.js";
+import {app,esc,render} from "../ui/dom.js";
 import {vIcon,ico} from "../ui/icons.js";
 import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
-import {pushState,pushOn,enablePush} from "../ui/push.js";
-import {openInstall} from "../ui/pwa.js";
 import {LEGAL_UPDATED} from "../content/legal.js";
 import {track} from "../lib/track.js";
 import {pixel} from "../ui/pixel.js";
@@ -88,42 +87,61 @@ function bind(k,st){
 export function startPlan(){const t=today(),learn=S.know!=="evet",start=startVakits(S);delete S._rev;S.start=t;S.startMin=now().min;S.mode=learn?"learn":"habit";S.lastCheck=t;
   S.habits=learn?[]:start.map(k=>({k,from:t}));S.started=true;S.funnel=false;S.tab="bugun";save();track("plan_start");pixel("CompleteRegistration");render();scrollTo(0,0)}
 
+/** Ödeme sonrası açılan plan detayları: gün düzeni, sabah, engellere karşı stratejiler (Yolum'da da gösterilir). */
+export function planDetailsHTML(a=S){const n=now(),sa=sabahAdvice(a,n.y,n.m,n.d),bs=a.barriers?.length?a.barriers:["motiv"];
+  return `<div class="pitem"><span class="e">${{is:"💼",okul:"🎒",ev:"🏠",vardiya:"🔄"}[a.routine]||"🗓️"}</span><span><b>Öğle ve ikindi</b><span>${routineTip(a)}</span></span></div>
+<div class="pitem"><span class="e">⏰</span><span><b>Sabah${sa.inWindow?"":" alarmı: "+sa.alarm}</b><span>${sa.text}</span></span></div>
+${bs.map(b=>{const x=BARRIERS.find(y=>y[0]===b);return x?`<div class="pitem"><span class="e">${x[2]}</span><span><b>${x[1]}</b><span>${STRAT[b]}</span></span></div>`:""}).join("")}`}
+
 export function renderPlanReveal(){
-  if(!S._rev){
-    // Plan hazırlanırken adımlar sırayla tamamlanır (cihazda "hareketi azalt" açık olsa da süre aynı kalır).
-    const learn=S.know!=="evet";
-    const items=[`${esc(S.city?.name||"")} için vakitlerin hesaplanıyor`,learn?"14 günlük ders programın hazırlanıyor":`${VN[firstVakit(S)].n} ile başlangıcın ayarlanıyor`,`${S.barriers.length} engeline göre stratejiler seçiliyor`,"Gününe göre öneriler yazılıyor","66 günlük yolun çiziliyor"];
-    app.innerHTML=`<div class="loader prep"><div class="sp"></div><h2>${esc(S.name)}, planın hazırlanıyor…</h2><ul class="prep-list">${items.map((t,i)=>`<li data-i="${i}"><span class="pk"></span>${t}</li>`).join("")}</ul></div>`;
-    const lis=[...app.querySelectorAll(".prep-list li")];let k=0;
-    const step=()=>{if(!app.querySelector(".prep"))return;if(k<lis.length){lis[k].classList.add("on");if(k>0)lis[k-1].classList.add("done");k++;setTimeout(step,800);return}
-      lis.at(-1).classList.add("done");setTimeout(()=>{if(!app.querySelector(".prep"))return;S._rev=1;render();app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")},500)};
-    step();return}
   const learn=S.know!=="evet",start=startVakits(S),fv=firstVakit(S),n=now(),ft=firstTime(S,n.y,n.m,n.d,n.min),sa=sabahAdvice(S,n.y,n.m,n.d);
-  const bs=S.barriers.length?S.barriers:["motiv"],col=VCOL[fv],prof=planProfile(S);
+  const bs=S.barriers.length?S.barriers:["motiv"],col=VCOL[fv],prof=planProfile(S),qb=Math.round(qiblaBearing(S.city.lat,S.city.lng));
+  if(!S._rev){
+    // Plan hazırlanırken her adım kişinin cevaplarından çıkan sonucu gösterir (süre "hareketi azalt"tan bağımsız).
+    const R=ROUTINES.find(r=>r[0]===S.routine),W=WAKES.find(w=>w[0]===S.wake);
+    const items=[
+      [`${esc(S.city?.name||"")} için 66 günün namaz vakitleri`,"330 vakit hesaplandı"],
+      ["Kıble yönün",`${qb}° · ${dirName(qb)}`],
+      learn?["Öğrenme programın","14 ders · abdestten namaza"]:["Başlangıç vaktin",`${VN[fv].n} · ${ft.when.toLowerCase()} ${ft.time}`],
+      ["Gün düzenine göre öğle ve ikindi",R?R[1]:"Sana göre"],
+      ["Kalkış saatine göre sabah planı",W?`${W[1].split("–")[0]} kalkış · ${sa.inWindow?"vakit içinde":"alarm önerisi"}`:"Hazır"],
+      [`${bs.length} engelin için stratejiler`,bs.map(b=>BARRIERS.find(x=>x[0]===b)?.[2]||"").join(" ")],
+      ["66 günlük yolun",`4 aşama · ${roadmap(S).length} adım`],
+      ["Hatırlatma saatlerin","vakit girince + çıkmadan önce"]];
+    app.innerHTML=`<div class="loader prep"><div class="sp"></div><h2>${esc(S.name)}, planın hazırlanıyor…</h2><p class="small prep-type">${prof.name}</p>
+<div class="prep-bar"><i id="pb"></i></div><ul class="prep-list">${items.map(([t,r],i)=>`<li data-i="${i}"><span class="pk"></span><span class="pt2">${t}<em>${r}</em></span></li>`).join("")}</ul></div>`;
+    const lis=[...app.querySelectorAll(".prep-list li")],pb=app.querySelector("#pb");let k=0;
+    const step=()=>{if(!app.querySelector(".prep"))return;pb.style.width=Math.round(k/lis.length*100)+"%";
+      if(k<lis.length){lis[k].classList.add("on");if(k>0)lis[k-1].classList.add("done");k++;setTimeout(step,k<3?750:650);return}
+      lis.at(-1).classList.add("done");setTimeout(()=>{if(!app.querySelector(".prep"))return;S._rev=1;render();app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")},700)};
+    step();return}
   const first=learn?`<div class="coach" style="background:${VCOL.step.g};color:${VCOL.step.t}"><span class="tag">İlk adımın · bugün</span><h2>${LEARN[0][2]}</h2><p class="d">5 dakikalık ilk dersin. 14 dersin sonunda (${VN.aksam.n.toLowerCase()} namazıyla) kılmaya başlıyorsun.</p></div>`
-    :`<div class="coach" style="background:${col.g};color:${col.t}"><span class="ic">${vIcon(fv)}</span><span class="tag">İlk adımın · ${ft.when.toLowerCase()}</span><h2>${VN[fv].n} · ${ft.time}</h2><p class="d">${S.plans[fv]?`Planın: ${S.plans[fv].charAt(0).toLowerCase()+S.plans[fv].slice(1)} kılıyorsun.`:"Vakit girince ilk 10 dakikada kıl."}${start.length>1?` Sonra ${start.slice(1).map(x=>VN[x].n).join(", ")}.`:""}</p></div>`;
+    :`<div class="coach" style="background:${col.g};color:${col.t}"><span class="ic">${vIcon(fv)}</span><span class="tag">İlk adımın · ${ft.when.toLowerCase()}</span><h2>${VN[fv].n} · ${ft.time}</h2><p class="d">${start.length>1?`Sonra ${start.slice(1).map(x=>VN[x].n).join(", ")}. `:""}Diğer vakitler sen hazır oldukça eklenecek.</p></div>`;
   const road=roadmap(S).map(r=>`<li><span class="rw">${r.to?`${r.w}–${r.to}. hafta`:`${r.w}. hafta`}</span><span>${r.kind==="learn"?"📚 Günde bir ders: abdest, hareketler, dualar":r.kind==="start"?`${r.ks.map(x=>vIcon(x)).join("")} ${r.ks.map(x=>VN[x].n).join(", ")} ile başlangıç`:`${vIcon(r.k)} ${VN[r.k].n} eklenir`}</span></li>`).join("");
-  const ps=pushState();
-  const notif=pushOn()?`<div class="pitem"><span class="e">🔔</span><span><b>Bildirimler açık</b><span>Vakit girince ve çıkmadan önce haber vereceğim.</span></span></div>`
-    :ps==="ok"?`<p>Vakit girince ve çıkmadan önce haber vereyim; uygulama kapalıyken de gelir. Gece 23:00–06:00 arası sessiz.</p><button class="btn ghost" id="pon" style="margin-top:10px">🔔 Bildirimleri aç</button>`
-    :ps==="install"?`<p>iPhone’da bildirim gelmesi için Sebat’ı önce ana ekrana eklemen gerekiyor. Ekledikten sonra Profil › Hatırlatmalar’dan açabilirsin.</p><button class="btn ghost" id="pinst" style="margin-top:10px">Ana ekrana nasıl eklenir?</button>`
-    :ps==="denied"?`<p class="small">Bildirim izni kapalı. Telefon ayarlarından Sebat’a izin verirsen vakitleri haber verebilirim.</p>`:`<p class="small">Bu tarayıcı bildirimleri desteklemiyor. Uygulama açıkken vakit girince zil çalar.</p>`;
+  const lock=`<span class="lk">${ico("kilit")}</span>`;
+  const inside=[
+    ["🗓️",`${{is:"İş",okul:"Okul",ev:"Ev",vardiya:"Vardiya"}[S.routine]||"Gün"} düzenine göre öğle–ikindi planı`,routineTip(S)],
+    ["⏰",sa.inWindow?"Kalkış saatine göre sabah planı":`Sabah için alarm saatin: ${sa.alarm}`,sa.text],
+    ["🛡️",`${bs.length} engelin için özel strateji`,bs.map(b=>STRAT[b]).join(" ")]];
+  const perks=[["📚","14 ders, hareket animasyonları, hafız sesi"],["🔔","Vakit girince ve çıkmadan önce bildirim"],["📈","Her hafta değerlendirme ve yeni vakit önerisi"],["🧭","Kıble, zikirmatik, kaza takibi, Kur’an dinle"]];
+  const perDay=(parseFloat(String(CONFIG.PRICE).replace(",","."))/66).toFixed(1).replace(".",",");
   app.innerHTML=`<section class="plan" style="padding-top:8px">
-<div class="planhero"><p class="small" style="font-weight:800">${esc(S.name)}, planın hazır</p><span class="ptype">${prof.label?`${prof.label} · `:""}${prof.name}</span><h1>${prof.title}</h1><p style="margin-top:6px">${learn?"İki hafta boyunca günde 5 dakikalık derslerle namazı öğreneceksin. Sonra akşamla başlayıp vakitleri sırayla ekleyeceğiz.":`${start.map(x=>VN[x].n).join(", ")} ile başlıyorsun. Her hafta birlikte bakacağız; hazır olduğunda sıradaki vakti ekleyeceğiz.`}</p></div>
-<div class="card focus3"><p class="pt">Bu planın odağı <small>sana özel</small></p>${prof.focus.map(f=>`<div class="pitem"><span class="e">${f[0]}</span><span><b>${f[1]}</b><span>${f[2]}</span></span></div>`).join("")}</div>
+<div class="planhero"><p class="small" style="font-weight:800">${esc(S.name)}, planın hazır</p><span class="ptype">${prof.label?`${prof.label} · `:""}${prof.name}</span><h1>${prof.title}</h1>
+<p style="margin-top:6px">${learn?"İki hafta günde 5 dakikalık derslerle namazı öğreneceksin, sonra akşamla başlayıp vakitleri sırayla ekleyeceğiz.":`${start.map(x=>VN[x].n).join(", ")} ile başlıyorsun; hazır oldukça sıradaki vakti birlikte ekleyeceğiz.`}</p>
+<div class="fchips">${prof.focus.map(f=>`<span>${f[0]} ${f[1]}</span>`).join("")}</div></div>
 ${first}
-<div class="card" style="margin-top:12px"><p class="pt">Yolun <small>tahmini</small></p><ol class="road">${road}</ol><p class="small" style="margin-top:8px">Yeni vakit, haftalık değerlendirmede “kendiliğinden geliyor” dediğinde eklenir; acele yok.</p></div>
-<div class="card" style="margin-top:12px"><p class="pt">Senin gününe göre</p>
-<div class="pitem"><span class="e">${{is:"💼",okul:"🎒",ev:"🏠",vardiya:"🔄"}[S.routine]||"🗓️"}</span><span><b>Öğle ve ikindi</b><span>${routineTip(S)}</span></span></div>
-<div class="pitem"><span class="e">⏰</span><span><b>Sabah${sa.inWindow?"":" alarmı: "+sa.alarm}</b><span>${sa.text}</span></span></div></div>
-<div class="card" style="margin-top:12px"><p class="pt">Engellerine karşı</p>${bs.map(b=>{const x=BARRIERS.find(y=>y[0]===b);return `<div class="pitem"><span class="e">${x[2]}</span><span><b>${x[1]}</b><span>${STRAT[b]}</span></span></div>`}).join("")}</div>
-<div class="card" style="margin-top:12px"><p class="pt">Hatırlatmalar</p>${notif}</div>
-<div class="card" style="margin-top:12px"><p class="pt">66 günlük yol</p><div class="phases">${PHASE4.map((x,i)=>`<div class="ph ${i===0?"now":""}"><span class="dot">${i+1}</span><span><b>${x.n} · gün ${x.f}–${x.t}</b><span>${x.d}</span></span></div>`).join("")}</div></div>
-<div class="card" style="margin-top:12px"><p class="pt">Neden başladın</p><p style="font-size:18px;margin-top:4px">“${esc(S.why)}”</p></div>
-<button class="btn" id="go" style="margin:18px 0 8px">${ico("tik")}Planımı başlat${S.paid?"":` · ${CONFIG.PRICE}`}</button>${S.paid?"":`<p class="small" style="text-align:center;margin:-2px 0 10px">Tek seferlik ödeme · abonelik yok · ${CONFIG.REFUND_DAYS} gün iade</p>`}<button class="link" id="bk" style="margin-bottom:24px">‹ Cevaplarımı düzenle</button></section>`;
+<div class="card" style="margin-top:12px"><p class="pt">Planında seni bekleyenler <small>sana özel</small></p>
+${inside.map(([e,t,d])=>`<div class="pitem${S.paid?"":" locked"}"><span class="e">${e}</span><span><b>${t}</b><span class="blur" aria-hidden="${!S.paid}">${S.paid?d:d.slice(0,90)}</span></span>${S.paid?"":lock}</div>`).join("")}
+<div class="perks">${perks.map(([e,t])=>`<div><span>${e}</span>${t}</div>`).join("")}</div></div>
+<div class="card" style="margin-top:12px"><p class="pt">Yolun <small>66 gün</small></p><ol class="road">${road}</ol></div>
+<div class="card why2" style="margin-top:12px"><p class="pt">Neden işe yarar?</p>
+<p><b>66 gün.</b> Araştırmalar yeni bir davranışın otomatikleşmesinin ortalama 66 gün sürdüğünü gösteriyor; yolun bu yüzden 66 gün.</p>
+<p><b>Küçük başlangıç.</b> Beş vakti birden değil, birer birer: her yeni vakit, öncekiler oturunca gelir.</p>
+<p><b>Önceden kurulan plan.</b> “Eve girince kılarım” gibi net bir plan niyeti davranışa çevirmeyi kolaylaştırır; her vakit için birlikte kuracağız.</p></div>
+<div class="card" style="margin-top:12px;text-align:center"><p class="small" style="margin:0">Bu yolu</p><p style="font-size:20px;font-weight:900;margin:2px 0 0">“${esc(S.why)}”</p><p class="small" style="margin:2px 0 0">için başlatıyorsun.</p></div>
+${S.paid?"":`<div class="pricebox"><p class="pb-p">${CONFIG.PRICE}<small>tek seferlik</small></p><p class="pb-d">günde yaklaşık ${perDay} TL · abonelik yok</p><ul><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li><li>Telefon değişse de erişimin sürer (2 cihaz)</li><li>Güvenli ödeme: PayTR</li></ul></div>`}
+<button class="btn" id="go" style="margin:14px 0 8px">${ico("tik")}Planımı başlat${S.paid?"":` · ${CONFIG.PRICE}`}</button><button class="link" id="bk" style="margin-bottom:24px">‹ Cevaplarımı düzenle</button></section>`;
   const $=id=>document.getElementById(id);
-  $("pon")?.addEventListener("click",async e=>{e.currentTarget.disabled=true;try{await enablePush();toast("Bildirimler açık.")}catch(err){toast(String(err?.message)==="denied"?"İzin verilmedi; sonra Profil’den açabilirsin.":"Bildirimler açılamadı; sonra Profil’den tekrar dene.")}render()});
-  $("pinst")?.addEventListener("click",openInstall);
   $("bk").addEventListener("click",()=>{delete S._rev;S.obk=steps().at(-1);save();render();scrollTo(0,0)});
   $("go").addEventListener("click",()=>{if(S.paid)return startPlan();
     const sum=`<p class="co-pn">${esc(S.name)} için · ${prof.name}</p>`+(learn?`<p class="co-plan">📚 Önce 14 günlük dersler, sonra ${VN.aksam.n} ile başlangıç</p>`:`<p class="co-plan">${start.map(k=>vIcon(k)).join("")} ${start.map(k=>VN[k].n).join(", ")} ile başlıyorsun</p>`);
