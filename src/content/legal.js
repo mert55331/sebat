@@ -16,7 +16,7 @@ export const LEGAL={
 <h2>2. İşlenen veriler</h2>
 <ul>
 <li><b>Kimlik:</b> uygulamaya yazdığın ad (takma ad da olabilir).</li>
-<li><b>İletişim:</b> hesap açarsan e-posta adresin; satın alırsan ödeme sağlayıcısının bize ilettiği e-posta ve sipariş numarası.</li>
+<li><b>İletişim:</b> hesap açarsan e-posta adresin; satın alırsan ödeme sağlayıcısının bize ilettiği sipariş numarası ve e-postanın geri çevrilemez özeti (SHA-256; e-postanın kendisi erişim sunucusunda saklanmaz) ile erişim açılan cihazların rastgele kimlikleri (en fazla 2).</li>
 <li><b>Konum:</b> seçtiğin şehir ya da izin verirsen telefonunun yaklaşık konumu (yalnız vakit ve kıble hesabı için).</li>
 <li><b>İbadet verileri (özel nitelikli):</b> hangi vakitleri kıldığın, ders ilerlemen, engellerin, planların, ezber durumun, kaza sayıların. Bu veriler dini inancını gösterebileceği için KVKK 6. maddesi kapsamında <b>özel nitelikli kişisel veridir</b>.</li>
 <li><b>Özel gün modu (özel nitelikli):</b> kadın kullanıcı bu modu açarsa, açık olduğu tarihler. Sağlık verisi sayılabileceği için özel nitelikli kabul edilir.</li>

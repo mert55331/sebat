@@ -15,7 +15,7 @@ import {S,save,onSave} from "./state/store.js";
 import {now,today,win,stat,paused} from "./state/logic.js";
 import {sfx} from "./ui/sound.js";
 import {PRAY} from "./content/vakit.js";
-import {app,tabs,setRender,ovOpen,toast} from "./ui/dom.js";
+import {app,tabs,setRender,ovOpen,toast,openSheet,closeSheet} from "./ui/dom.js";
 import {setupSW} from "./ui/pwa.js";
 import {applyTheme} from "./ui/theme.js";
 import {cloudEnabled} from "./cloud/config.js";
@@ -29,6 +29,8 @@ import {renderLearn} from "./screens/learn.js";
 import {renderProfile} from "./screens/profile.js";
 import {legalSlug,renderLegal} from "./screens/legal.js";
 import {cookieBar} from "./ui/pixel.js";
+import {recheck} from "./ui/access.js";
+import {LEGAL_UPDATED} from "./content/legal.js";
 
 function render(){
   document.documentElement.style.setProperty("--z",S.z||1);
@@ -59,3 +61,12 @@ if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start
 render();enter();
 setupSW();
 cookieBar();
+recheck();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recheck()});
+/* Rıza metni yayınlanmadan önce başlamış kullanıcılardan bir kez onay istenir. */
+if(S.started&&!S.consent&&!location.pathname.startsWith("/yasal/"))openSheet(`<div class="hd"><div><b>Gizlilik onayı</b><span class="small">Bir kez soruyoruz</span></div></div>
+<p>Namaz takibin dini inancını gösterebilecek bir veri; bu yüzden KVKK gereği açık onayını istiyoruz. Verilerin reklama kullanılmaz, istediğin an Profil'den silebilirsin.</p>
+<p class="small" style="margin:8px 0 14px"><a href="/yasal/kvkk" data-legal="kvkk">Aydınlatma metni</a> · <a href="/yasal/riza" data-legal="riza">Açık rıza metni</a></p>
+<button class="btn" id="rzok">Okudum, onaylıyorum</button><button class="link" id="rzno">Onaylamıyorum, verilerimi sil</button>`,bg=>{
+  bg.querySelector("#rzok").addEventListener("click",()=>{S.consent={v:LEGAL_UPDATED,at:new Date().toISOString()};save();closeSheet()});
+  bg.querySelector("#rzno").addEventListener("click",()=>{closeSheet();S.tab="profil";save();render();setTimeout(()=>document.getElementById("del")?.click(),300)});
+  bg.querySelectorAll("[data-legal]").forEach(a=>a.addEventListener("click",closeSheet))});

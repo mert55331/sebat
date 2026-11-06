@@ -36,7 +36,7 @@ ${pushOn()?'<div class="sw"><span class="si">${ico("telefon")}</span><span class
 <div class="sw"><span class="si">${ico("ses")}</span><span class="sl">Vakit girince ses<small>Uygulama açıkken zil çalar</small></span><button class="tog" id="vs" aria-pressed="${S.notif.sound!==false}"></button></div>
 <div class="sw"><span class="si">${ico("tesbih")}</span><span class="sl">Uygulama sesleri<small>Zikirmatik, işaretleme, kıble</small></span><button class="tog" id="snd" aria-pressed="${S.sound!==false}"></button></div></div>
 <p class="sec">Destekçi</p>
-<div class="card buddy"><span class="si big">${ico("kalp")}</span><p>Yakının seni haftalık özetle desteklesin. Sadece kaç gün devam ettiğini görür, vakitlerini görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet linkini kopyala</button></div>
+<div class="card buddy"><span class="si big">${ico("kalp")}</span><p>Bir yakınına yolunu anlat, sana dua etsin ve arada sorsun. Davetle o da Sebat’ı tanır; senin vakitlerini ve ilerlemeni görmez.</p><input class="inp" id="bd" placeholder="Destekçinin adı (isteğe bağlı)" value="${esc(S.buddy)}" style="margin-top:10px;font-size:17px"><button class="btn ghost" id="bdb" style="margin-top:8px">Davet gönder</button></div>
 <p class="sec">Genel</p>
 <div class="card"><div class="sw"><span class="si">${ico("konum")}</span><span class="sl">Konum<small>${esc(S.city.name)}${S.city.precise?" · tam konum":""}</small></span>${sel("ct",[["","Şehir seç"],...CITIES.map(c=>[c[0],c[0]])],"")}</div>
 ${navigator.geolocation?`<div class="sw"><span class="si">${ico("kible")}</span><span class="sl">Telefonun konumu<small>En doğru vakitler ve kıble</small></span><button class="pill" id="geo">📍 Kullan</button></div>`:""}
@@ -51,6 +51,12 @@ ${signedIn()?`<p class="sec">Hesap</p>
 <div class="card"><div class="legal-links">${legalLinks()}</div>
 ${CONFIG.META_PIXEL?`<div class="sw"><span class="sl">Çerez tercihi<small>Pazarlama ölçümü (Meta pikseli)</small></span><span class="seg" role="group" aria-label="Çerez tercihi">${[["need","Zorunlu"],["all","Hepsi"]].map(([v,l])=>`<button data-ck="${v}" aria-pressed="${(S.cookie||"need")===v}">${l}</button>`).join("")}</span></div>`:""}
 <div class="sw"><span class="sl">Verilerimi sil<small>İlerleme, ayarlar, bildirim aboneliği${signedIn()?" ve hesabın":""} silinir; geri alınamaz.</small></span><button class="pill" id="del" style="background:var(--warn-soft);color:var(--warn)">Sil</button></div></div>
+${isAdmin()?`<details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Yönetim</summary>
+<p class="small" style="margin:8px 0">Netlify'daki ACCESS_ADMIN_KEY ile çalışır (anahtar yalnız bu cihazda saklanır).</p>
+<input class="inp" id="ak" type="password" placeholder="Yönetici anahtarı" value="${esc(adminKey())}" style="font-size:16px">
+<input class="inp" id="ae" type="email" placeholder="Müşteri e-postası" style="font-size:16px;margin-top:8px">
+<div class="chips" style="margin-top:8px"><button class="chip" data-adm="grant">Erişim ver</button><button class="chip" data-adm="revoke">Erişimi kapat</button><button class="chip" data-adm="reset">Cihazları sıfırla</button><button class="chip" id="ast">Son 7 gün istatistik</button></div>
+<div id="aout" class="small" style="margin-top:8px;white-space:pre-wrap"></div></details>`:""}
 ${isAdmin()?`<details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
 <div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
 <div class="sw"><span>Saat kilidini kaldır</span><button class="tog" id="lk" aria-pressed="${S.lockOff}"></button></div>
@@ -73,7 +79,10 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   app.querySelectorAll("[data-nall]").forEach(b=>b.addEventListener("click",()=>{S.notif.all=b.dataset.nall==="all";save();render()}));
   $("nq").addEventListener("click",()=>{S.notif.quiet=S.notif.quiet===false;save();render()});
   $("nb").addEventListener("change",e=>{S.notif.before=+e.target.value;save()});
-  $("bdb").addEventListener("click",()=>{S.buddy=$("bd").value.trim();save();const link=`https://sebat.app/destek/${encodeURIComponent((S.buddy||"davet").toLowerCase())}`;(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("Davet linki kopyalandı."),()=>toast("Link: "+link))});
+  $("bdb").addEventListener("click",async()=>{S.buddy=$("bd").value.trim();save();const url=location.origin+"/?davet=1";
+    const text=`${S.buddy?S.buddy+", ":""}66 günde namazı alışkanlık hâline getirmek için Sebat’la bir yola başladım. Bana dua eder misin, arada da “nasıl gidiyor?” diye sorar mısın?`;
+    if(navigator.share){try{await navigator.share({title:"Sebat",text,url});return}catch(e){if(e?.name==="AbortError")return}}
+    (navigator.clipboard?navigator.clipboard.writeText(text+" "+url):Promise.reject()).then(()=>toast("Davet mesajı kopyalandı; istediğin yerden gönder."),()=>toast(url))});
   // Konum değişikliği onaylatılır: yeni yerin vakitleri ve kıblesi gösterilir.
   const confirmCity=c=>openSheet(`<div class="hd"><div><b>Konumun doğru mu?</b><span class="small">Vakitler ve kıble buna göre değişecek.</span></div></div>${cityCard(c)}<button class="btn" id="cy">Evet, bu konumu kullan</button><button class="link" id="cn">Vazgeç</button>`,bg=>{
     bg.querySelector("#cy").addEventListener("click",()=>{S.city=c;save();closeSheet();toast(`Konum: ${c.name}. Vakitler güncellendi.`);render()});
@@ -89,6 +98,13 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("dj")?.addEventListener("change",e=>{const ns=addDays(today(),-(+e.target.value-1));S.habits.forEach(h=>h.from=ns);S.start=ns;S.startMin=null;S.lastCheck=ns;S.pauses=[];S.pauseFrom=null;save();toast(`Gün ${e.target.value}`);render()});
   $("lk")?.addEventListener("click",()=>{S.lockOff=!S.lockOff;save();render()});
   $("ck")?.addEventListener("click",()=>{S.lastCheck=addDays(today(),-7);S.tab="bugun";save();render()});
+  const out=t=>{$("aout").textContent=t};
+  app.querySelectorAll("[data-adm]").forEach(b=>b.addEventListener("click",async()=>{const key=$("ak").value.trim(),email=$("ae").value.trim();setAdminKey(key);
+    try{const r=await fetch(`/.netlify/functions/access?a=${b.dataset.adm}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key,email})});const j=await r.json();
+      out(r.status===401?"Anahtar yanlış ya da Netlify'da ACCESS_ADMIN_KEY tanımlı değil.":j.ok?`Tamam: ${email} · ${b.textContent}`:`Olmadı: ${j.error||"kayıt yok"}`)}catch(e){out("Sunucuya ulaşılamadı.")}}));
+  $("ast")?.addEventListener("click",async()=>{const key=$("ak").value.trim();setAdminKey(key);
+    try{const r=await fetch(`/.netlify/functions/stats?key=${encodeURIComponent(key)}`);if(!r.ok)return out("Anahtar yanlış.");const j=await r.json();
+      out(j.days.slice(0,7).map(d=>`${d.day}: `+j.events.filter(e=>d[e]).map(e=>`${e} ${d[e]}`).join(", ")||"-").join("\n"))}catch(e){out("Sunucuya ulaşılamadı.")}});
   $("ul")?.addEventListener("click",()=>{delete S.lessonDay[today()];S.tab="bugun";save();render()});
   $("fl")?.addEventListener("click",()=>{LEARN.forEach((_,i)=>S.lessons[i]=true);save();readyScreen()});
   app.querySelectorAll("[data-ck]").forEach(b=>b.addEventListener("click",()=>{setCookie(b.dataset.ck);render()}));
@@ -97,6 +113,9 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   let taps=0;$("ver").addEventListener("click",()=>{if(++taps<7)return;taps=0;S.admin=!S.admin;save();toast(S.admin?"Yönetici modu açık.":"Yönetici modu kapalı.");render()});
 }
 
+const AK="sebat-admin-key";
+const adminKey=()=>{try{return localStorage.getItem(AK)||""}catch(e){return""}};
+const setAdminKey=k=>{try{localStorage.setItem(AK,k)}catch(e){/* yok */}};
 const isAdmin=()=>import.meta.env.DEV||!!S.admin||(signedIn()&&CONFIG.ADMINS.includes((session.owner.email||"").toLowerCase()));
 
 /** Verilerimi sil: bildirim aboneliği sunucudan, hesap (varsa) Firebase'den, ilerleme cihazdan silinir. */
