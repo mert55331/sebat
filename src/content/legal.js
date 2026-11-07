@@ -6,10 +6,64 @@ const f=(v,label)=>v?v:`<mark>[${label} doldurulacak]</mark>`;
 const seller=()=>`<p><b>${f(SELLER.name,"Satıcı adı / unvanı")}</b><br>Adres: ${f(SELLER.address,"Adres")}<br>E-posta: ${f(SELLER.email,"E-posta")}${SELLER.phone?`<br>Telefon: ${SELLER.phone}`:""}${SELLER.taxId?`<br>Vergi no: ${SELLER.taxId}`:""}${SELLER.mersis?`<br>MERSİS: ${SELLER.mersis}`:""}${SELLER.kep?`<br>KEP: ${SELLER.kep}`:""}</p>`;
 const mail=()=>SELLER.email?`<a href="mailto:${SELLER.email}">${SELLER.email}</a>`:f("","E-posta");
 
-export const LEGAL_UPDATED="5 Kasım 2026";
+export const LEGAL_UPDATED="7 Kasım 2026";
 
 /** slug → [başlık, gövde HTML] */
 export const LEGAL={
+  hakkimizda:["Hakkımızda",()=>`
+<p><b>Sebat</b>, namazı öğrenmek ya da düzenli kılmak isteyenler için hazırlanmış 66 günlük kişisel bir namaz koçu uygulamasıdır. Telefonda ve bilgisayarda tarayıcıdan çalışır, ana ekrana eklenince uygulama gibi açılır.</p>
+<h2>Ne sunuyoruz?</h2>
+<ul><li>Birkaç soruyla kişiye özel 66 günlük plan: namazı bilmeyene önce dersler, bilene tek vakitle başlayıp adım adım beş vakit.</li>
+<li>14 kısa ders, hareket animasyonları ve hafız sesiyle okunuşlar.</li>
+<li>Bulunduğun yere göre namaz vakitleri ve vakit bildirimleri.</li>
+<li>Kıble pusulası, zikirmatik, kaza takibi, dualar ve Kur’an-ı Kerim dinleme.</li>
+<li>Haftalık değerlendirme ve kişisel koçluk önerileri.</li></ul>
+<h2>Satıcı</h2>${seller()}
+<p>Sebat bağımsız bir uygulamadır; herhangi bir dernek, vakıf ya da resmî kurumla bağlantısı yoktur. Dini konulardaki temel kaynak Diyanet İşleri Başkanlığı’dır.</p>`],
+
+  iletisim:["İletişim",()=>`
+<p>Soru, öneri, iade ve KVKK başvuruların için bize yazabilirsin. Genellikle 1 iş günü içinde cevap veririz.</p>${seller()}
+<p>E-posta: ${mail()}${SELLER.phone?`<br>Telefon: ${SELLER.phone}`:""}</p>`],
+
+  urun:["Ürün ve Fiyat",()=>`
+<h2>Sebat · 66 Günlük Namaz Koçu</h2>
+<p><b>Ürün türü:</b> Dijital içerik / yazılım kullanım hakkı (fiziksel ürün değildir).</p>
+<p><b>Fiyat:</b> ${CONFIG.PRICE} (KDV dahil), tek seferlik ödeme. Abonelik ve otomatik yenileme yoktur.</p>
+<p><b>Kapsam:</b> Kişiye özel 66 günlük plan ve haftalık koçluk; 14 ders, hareket animasyonları, hafız sesi; vakit bildirimleri; kıble, zikirmatik, kaza takibi, dualar, Kur’an-ı Kerim dinleme; sonraki güncellemeler.</p>
+<p><b>Kullanım:</b> Tek kişi, en fazla 2 cihaz. Telefonda ve bilgisayarda tarayıcıdan çalışır.</p>
+<p><b>Teslimat:</b> Ödeme onaylanınca erişim, ödemede kullanılan e-posta ile hemen açılır. Bkz. <a href="/yasal/teslimat" data-legal="teslimat">Teslimat ve İade Koşulları</a>.</p>
+<p><b>Ödeme:</b> PayTR güvenli ödeme altyapısı ile kredi/banka kartı.</p>`],
+
+  teslimat:["Teslimat ve İade Koşulları",()=>`
+<h2>Teslimat</h2>
+<p>Sebat dijital bir üründür; kargo ile gönderim yapılmaz. Ödemen onaylandığı anda erişimin, ödemede kullandığın e-posta adresine bağlanarak <b>hemen</b> açılır ve uygulamayı kullanmaya başlarsın. Erişim açılmazsa “Satın aldım” bölümüne e-postanı yazarak ya da ${mail()} adresine yazarak destek alabilirsin.</p>
+<h2>İade</h2>
+<p>Dijital içerik anında teslim edildiği için yasal cayma hakkı kapsamında değildir (Mesafeli Sözleşmeler Yönetmeliği m.15/1-ğ). Buna rağmen satın alma tarihinden itibaren <b>${CONFIG.REFUND_DAYS} gün içinde</b> gerekçe göstermeden iade isteyebilirsin. Ayrıntılar: <a href="/yasal/iade" data-legal="iade">İade Politikası</a>.</p>`],
+
+  onbilgi:["Ön Bilgilendirme Formu",()=>`
+<p>6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, sözleşme kurulmadan önce aşağıdaki bilgileri sunarız.</p>
+<h2>1. Satıcı</h2>${seller()}<p>E-posta: ${mail()}</p>
+<h2>2. Ürün</h2>
+<p>Sebat · 66 Günlük Namaz Koçu, dijital içerik / yazılım kullanım hakkı. Tek kişi, en fazla 2 cihaz, süresiz.</p>
+<h2>3. Fiyat ve ödeme</h2>
+<p>${CONFIG.PRICE}, tüm vergiler dahil, tek seferlik. Ödeme PayTR aracılığıyla kredi/banka kartı ile alınır. Ek ücret, kargo ya da abonelik yoktur.</p>
+<h2>4. Teslimat</h2>
+<p>Ödeme onaylanınca erişim hemen, elektronik ortamda açılır.</p>
+<h2>5. Cayma hakkı</h2>
+<p>Elektronik ortamda anında ifa edilen ve anında teslim edilen gayri maddi mallarda cayma hakkı bulunmaz (Yönetmelik m.15/1-ğ). Satıcı gönüllü olarak ${CONFIG.REFUND_DAYS} günlük iade imkânı tanır: <a href="/yasal/iade" data-legal="iade">İade Politikası</a>.</p>
+<h2>6. Şikâyet ve başvuru</h2>
+<p>Şikâyetlerini ${mail()} adresine iletebilirsin. Uyuşmazlıklarda Ticaret Bakanlığı’nın ilan ettiği parasal sınırlar içinde Tüketici Hakem Heyetleri, aşan durumlarda Tüketici Mahkemeleri yetkilidir.</p>
+<p>Sözleşmenin tamamı: <a href="/yasal/satis" data-legal="satis">Mesafeli Satış Sözleşmesi</a>.</p>`],
+
+  gizlilik:["Gizlilik Politikası",()=>`
+<p>Gizliliğin bizim için önemli. Kısaca:</p>
+<ul><li>Namaz takibin, planın ve ayarların <b>telefonunda</b> saklanır.</li>
+<li>Satın alma için e-postanın geri çevrilemez özeti ve cihaz kimliği (en fazla 2), bildirimleri açarsan şehir koordinatın ve vakit tercihlerin sunucumuzda tutulur.</li>
+<li>Kart bilgilerini yalnız PayTR işler; bize ulaşmaz.</li>
+<li>İbadet verilerin reklam ya da pazarlama amacıyla <b>kullanılmaz</b>, satılmaz.</li>
+<li>Verilerini istediğin an Profil › Yasal ve gizlilik › “Verilerimi sil” ile silebilirsin.</li></ul>
+<p>Ayrıntılar: <a href="/yasal/kvkk" data-legal="kvkk">KVKK Aydınlatma Metni</a>, <a href="/yasal/cerez" data-legal="cerez">Çerez Politikası</a>.</p>`],
+
   kvkk:["KVKK Aydınlatma Metni",()=>`
 <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) 10. maddesi uyarınca, Sebat uygulamasını kullanırken kişisel verilerinin nasıl işlendiğini aşağıda açıklıyoruz.</p>
 <h2>1. Veri sorumlusu</h2>${seller()}
@@ -105,4 +159,4 @@ export const LEGAL={
 <p>Uygulamaya ulaşamıyorsan ${mail()} adresine hesabının e-postasından "Hesap silme" konusuyla yaz. En geç 30 gün içinde silinir ve sana bildirilir.</p>
 <p>Satın alma ve fatura kayıtları vergi mevzuatı gereği saklanmak zorundadır; bunlar ibadet verisi içermez.</p>`]
 };
-export const LEGAL_LIST=[["kvkk","KVKK aydınlatma metni"],["riza","Açık rıza metni"],["satis","Mesafeli satış sözleşmesi"],["iade","İade politikası"],["cerez","Çerez politikası"],["hesap-silme","Hesap ve veri silme"]];
+export const LEGAL_LIST=[["hakkimizda","Hakkımızda"],["iletisim","İletişim"],["urun","Ürün ve fiyat"],["onbilgi","Ön bilgilendirme formu"],["satis","Mesafeli satış sözleşmesi"],["teslimat","Teslimat ve iade koşulları"],["iade","İade politikası"],["gizlilik","Gizlilik politikası"],["kvkk","KVKK aydınlatma metni"],["riza","Açık rıza metni"],["cerez","Çerez politikası"],["hesap-silme","Hesap ve veri silme"]];

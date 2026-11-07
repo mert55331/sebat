@@ -627,3 +627,8 @@ iframe.paytr{width:100%;min-height:calc(100vh - 170px);border:0;border-radius:va
 .plandet[open] summary{margin-bottom:6px}
 .perks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .perks div{background:var(--surface2,var(--bg));border:1px solid var(--line);border-radius:14px;padding:10px;font-size:13px;font-weight:800;line-height:1.35}.perks span{display:block;font-size:20px;margin-bottom:4px}
+.l-price .price small{font-size:15px;font-weight:800;opacity:.75}
+.l-footer{text-align:center;margin:34px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+.l-footer .l-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;max-width:520px;margin:12px auto}
+@media (min-width:700px){.l-footer .l-foot{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.l-seller{margin:10px 0 4px;line-height:1.6}.l-seller a{color:var(--pri);font-weight:800}.l-pay{font-weight:800;margin:4px 0 0}
