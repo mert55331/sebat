@@ -32,7 +32,7 @@ function summary(){const c=[];
   if(S.routine)c.push(`🗓️ ${ROUTINES.find(r=>r[0]===S.routine)[1]}`);
   if(S.wake)c.push(`⏰ ${WAKES.find(w=>w[0]===S.wake)[1].split("–")[0]} kalkış`);
   if(S.barriers.length)c.push(`🛡️ ${S.barriers.length} engel için strateji`);
-  return c.length?`<div class="plan-strip" aria-label="Planın şekilleniyor"><span class="ps-l">Planın</span>${c.map(x=>`<span class="ps-c">${x}</span>`).join("")}</div>`:""}
+  return c.length?`<div class="plan-strip" aria-label="Analizin şekilleniyor"><span class="ps-l">Analizin</span>${c.map(x=>`<span class="ps-c">${x}</span>`).join("")}</div>`:""}
 
 export function renderOnboard(){
   if(S.obk==="hazir")return renderPlanReveal();
@@ -40,7 +40,7 @@ export function renderOnboard(){
   const bar=`<div class="ob-bar"><i style="width:${Math.round((i+1)/(st.length+1)*100)}%"></i></div>`;
   const go=(label="Devam",ok=true)=>`<button class="btn" id="go" ${ok?"":"disabled"}>${label}</button>`;
   let h="";
-  if(k==="ad")h=`<h1>Selam! Seni tanıyalım 🌱</h1><p class="lead">Birkaç kısa soruyla sana özel 66 günlük bir namaz planı hazırlayacağım. Yaklaşık 1 dakika sürer.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name"><label class="consent"><input type="checkbox" id="rz" ${S.consent?"checked":""}><span><a href="/yasal/kvkk" data-legal="kvkk">Aydınlatma metnini</a> okudum; namaz takibim gibi ibadet verilerimin planım için işlenmesine <a href="/yasal/riza" data-legal="riza">açık rıza</a> veriyorum. İbadet verilerin asla reklama kullanılmaz.</span></label><p class="err" id="er"></p>${go("Başlayalım")}${S.paid?"":'<button class="link" id="land">‹ Tanıtıma dön</button>'}`;
+  if(k==="ad")h=`<h1>Selam! Ücretsiz analizine başlayalım 🌱</h1><p class="lead">Birkaç kısa soruyla namazda nerede olduğunu ve seni neyin zorladığını analiz edeceğim; sonucuna göre sana özel 66 günlük plan hazırlanacak. Yaklaşık 1 dakika.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name"><label class="consent"><input type="checkbox" id="rz" ${S.consent?"checked":""}><span><a href="/yasal/kvkk" data-legal="kvkk">Aydınlatma metnini</a> okudum; namaz takibim gibi ibadet verilerimin planım için işlenmesine <a href="/yasal/riza" data-legal="riza">açık rıza</a> veriyorum. İbadet verilerin asla reklama kullanılmaz.</span></label><p class="err" id="er"></p>${go("Başlayalım")}${S.paid?"":'<button class="link" id="land">‹ Tanıtıma dön</button>'}`;
   if(k==="cins")h=`<h1>${esc(S.name)}, kadın mısın, erkek mi?</h1><p class="lead">Kılınışı, figürü ve özel gün modunu sana göre ayarlamak için.</p>${opt("g","k",S.gender==="k","👩",optT("Kadın"))}${opt("g","e",S.gender==="e","👨",optT("Erkek"))}${go("Devam",!!S.gender)}${back}`;
   if(k==="konum")h=pendingCity?`<h1>Konumun doğru mu?</h1><p class="lead">Namaz vakitlerin ve kıble buna göre hesaplanacak.</p>${cityCard(pendingCity)}<button class="btn" id="cy">Evet, doğru</button><button class="btn ghost" id="cn">Değiştir</button>${back}`
     :`<h1>Nerede yaşıyorsun?</h1><p class="lead">Vakitlerini ve kıbleni dakikası dakikasına hesaplayacağım.</p><button class="opt" id="geo">📍<span>${optT("Konumumu kullan","En doğru vakitler ve kıble için")}</span></button><p class="small" style="text-align:center;margin:2px 0">ya da</p><select class="inp" id="ct"><option value="">Şehrini listeden seç</option>${CITIES.map(c=>`<option>${c[0]}</option>`).join("")}</select><p class="err" id="er"></p>${back}`;
@@ -108,7 +108,7 @@ export function renderPlanReveal(){
       [`${bs.length} engelin için stratejiler`,bs.map(b=>BARRIERS.find(x=>x[0]===b)?.[2]||"").join(" ")],
       ["66 günlük yolun",`4 aşama · ${roadmap(S).length} adım`],
       ["Hatırlatma saatlerin","vakit girince + çıkmadan önce"]];
-    app.innerHTML=`<div class="loader prep"><div class="sp"></div><h2>${esc(S.name)}, planın hazırlanıyor…</h2><p class="small prep-type">${prof.name}</p>
+    app.innerHTML=`<div class="loader prep"><div class="sp"></div><h2>${esc(S.name)}, analizin yapılıyor…</h2><p class="small prep-type">${prof.name}</p>
 <div class="prep-bar"><i id="pb"></i></div><ul class="prep-list">${items.map(([t,r],i)=>`<li data-i="${i}"><span class="pk"></span><span class="pt2">${t}<em>${r}</em></span></li>`).join("")}</ul></div>`;
     const lis=[...app.querySelectorAll(".prep-list li")],pb=app.querySelector("#pb");let k=0;
     const step=()=>{if(!app.querySelector(".prep"))return;pb.style.width=Math.round(k/lis.length*100)+"%";
@@ -126,7 +126,12 @@ export function renderPlanReveal(){
   const perks=[["📚","14 ders, hareket animasyonları, hafız sesi"],["🔔","Vakit girince ve çıkmadan önce bildirim"],["📈","Her hafta değerlendirme ve yeni vakit önerisi"],["🧭","Kıble, zikirmatik, kaza takibi, Kur’an dinle"]];
   const perDay=(parseFloat(String(CONFIG.PRICE).replace(",","."))/66).toFixed(1).replace(".",",");
   app.innerHTML=`<section class="plan" style="padding-top:8px">
-<div class="planhero"><p class="small" style="font-weight:800">${esc(S.name)}, planın hazır</p><span class="ptype">${prof.label?`${prof.label} · `:""}${prof.name}</span><h1>${prof.title}</h1>
+<div class="card analysis"><p class="pt">${esc(S.name)}, analizin tamam <small>ücretsiz</small></p>
+<div class="an-row"><span>Başlangıç noktan</span><b>${learn?(S.know==="hayir"?"Namazı öğrenmeye ihtiyacın var":"Bildiklerini tazelemen gerek"):start.length?`${(S.prays||[]).length} vakit kılıyorsun`:"Henüz düzenli kılmıyorsun"}</b></div>
+<div class="an-row"><span>Seni en çok zorlayan</span><b>${BARRIERS.find(x=>x[0]===bs[0])?.[1]||"Motivasyon"}</b></div>
+<div class="an-row"><span>Günün</span><b>${ROUTINES.find(r=>r[0]===S.routine)?.[1]||"—"} · ${WAKES.find(w=>w[0]===S.wake)?.[1].split("–")[0]||""} kalkış</b></div>
+<div class="an-row"><span>Sana uygun yol</span><b>${prof.name}</b></div></div>
+<div class="planhero" style="margin-top:12px"><p class="small" style="font-weight:800">Sana özel planın hazır</p><span class="ptype">${prof.label?`${prof.label} · `:""}${prof.name}</span><h1>${prof.title}</h1>
 <p style="margin-top:6px">${learn?"İki hafta günde 5 dakikalık derslerle namazı öğreneceksin, sonra akşamla başlayıp vakitleri sırayla ekleyeceğiz.":`${start.map(x=>VN[x].n).join(", ")} ile başlıyorsun; hazır oldukça sıradaki vakti birlikte ekleyeceğiz.`}</p>
 <div class="fchips">${prof.focus.map(f=>`<span>${f[0]} ${f[1]}</span>`).join("")}</div></div>
 ${first}

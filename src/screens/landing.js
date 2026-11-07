@@ -34,7 +34,7 @@ export function renderLanding(){
     ["ses","Hafız sesiyle","Fatiha, sureler ve namaz duaları hafız sesiyle. Kur’an-ı Kerim’in 114 suresini 5 hafızdan dinle."],
     ["kible","Kıble ve zikirmatik","Pusulalı kıble bulucu, namaz sonrası tesbihat için zikirmatik, kaza takibi."]
   ];
-  const steps=[["Seni tanıyalım","Birkaç soru: namazı biliyor musun, hangi vakitleri kılıyorsun, seni ne zorluyor."],["Kişisel planın","Cevaplarına göre 66 günlük yol: önce öğrenme ya da tek bir vakit, hazır oldukça yenisi."],["Her gün küçük bir adım","Vakit girince hatırlatma, kaçırınca çözüm önerisi, haftada bir değerlendirme."]];
+  const steps=[["Ücretsiz analiz","1 dakikalık sorular: namazı biliyor musun, hangi vakitleri kılıyorsun, seni ne zorluyor, günün nasıl geçiyor."],["Analiz sonucun ve planın","Nereden başlayacağını, ilk adımını ve 66 günlük yolunu görürsün. Planın tamamını tek seferlik ödemeyle açarsın."],["Her gün küçük bir adım","Vakit girince hatırlatma, kaçırınca çözüm önerisi, haftada bir değerlendirme."]];
   const faq=[["İnternet olmadan çalışır mı?","Evet. Ana ekrana ekledikten sonra vakitler, dersler ve takip internetsiz çalışır. Kur’an dinlemek için bir kez internet gerekir."],
     ["Telefonumu değiştirirsem ne olur?","Erişimin satın aldığın e-postaya bağlı: yeni telefonda “Satın aldım”a dokunup e-postanı yazman yeterli (en fazla 2 cihaz). İlerleme kayıtların telefonunda tutulur."],
     ["Nasıl teslim edilir, iade var mı?","Dijital bir üründür; ödeme onaylanınca erişimin hemen açılır. ${CONFIG.REFUND_DAYS} gün içinde gerekçe göstermeden iade isteyebilirsin."],
@@ -44,10 +44,10 @@ export function renderLanding(){
 <header class="l-top"><p class="brand"><img src="${ICON}" alt="">Sebat</p>${cloudEnabled?'<button class="link l-login" id="lgn">Giriş yap</button>':""}</header>
 <section class="l-hero">
   <div class="l-copy">
-    <p class="l-eyebrow">66 günlük namaz koçu</p>
-    <h1>Namazı hayatının bir parçası yap.</h1>
-    <p class="lead">Bilmiyorsan öğrenerek, biliyorsan alışkanlık kurarak. Sana göre ilerleyen, seni yargılamayan bir yol.</p>
-    <div class="l-cta"><button class="btn" id="buy">Ücretsiz planımı oluştur</button><p class="small l-sub">1 dakikalık sorular · plan hazır olunca ${CONFIG.PRICE}, tek seferlik</p><button class="link" id="has">${launched?"Satın aldım, uygulamayı aç":"Satın aldım / erişim kodum var"}</button></div>
+    <p class="l-eyebrow">Kişisel namaz koçu · 66 gün</p>
+    <h1>Namazı hayatının kalıcı bir parçası yap.</h1>
+    <p class="lead">1 dakikalık <b>ücretsiz analizle</b> nerede olduğunu gör: namaz bilgin, kıldığın vakitler, seni zorlayanlar. Sonra sana özel 66 günlük planla adım adım ilerle.</p>
+    <div class="l-cta"><button class="btn" id="buy">Ücretsiz analizi başlat</button><p class="small l-sub">1 dakika · kayıt gerekmez · kişisel plan ${CONFIG.PRICE}, tek seferlik</p><div class="l-trust"><span>✓ Sana göre 66 günlük yol</span><span>✓ Şehrine göre vakitler</span><span>✓ ${CONFIG.REFUND_DAYS} gün iade</span></div><button class="link" id="has">${launched?"Satın aldım, uygulamayı aç":"Satın aldım / erişim kodum var"}</button></div>
     <div id="box" hidden><p class="small" style="margin:0 0 6px">Ödemede kullandığın e-posta adresini yaz; bu cihazda uygulaman açılsın (en fazla 2 cihaz).</p><input class="inp" id="pe" type="email" placeholder="E-posta adresin" autocomplete="email" inputmode="email"><p class="err" id="per"></p><button class="btn" id="claim">Erişimimi aç</button>
 ${launched?"":`<p class="small" style="margin:14px 0 6px">Satış başlamadan önce: ön erişim kodu</p><input class="inp" id="cd" placeholder="Erişim kodu" autocomplete="one-time-code"><p class="err" id="er"></p><button class="btn ghost" id="use">Kodla aç</button>`}</div>
   </div>
@@ -58,7 +58,7 @@ ${launched?"":`<p class="small" style="margin:14px 0 6px">Satış başlamadan ö
 <section class="l-sec"><h2>66 günlük yol</h2><p class="lead" style="margin-top:-6px">Araştırmalar bir alışkanlığın çoğu insanda iki ay civarında oturduğunu gösteriyor. Yol dört aşamada ilerler:</p>
   <div class="l-path">${PHASE4.map((p,i)=>`<div class="l-ph" style="--w:${p.t-p.f+1}"><span class="l-bar"></span><b>${p.n}</b><small>Gün ${p.f}–${p.t}</small><p>${p.d}</p></div>`).join("")}</div></section>
 <section class="l-sec l-price" id="fiyat"><p class="l-eyebrow">Ürün · dijital içerik</p><h2 style="margin:4px 0 0">Sebat · 66 Günlük Namaz Koçu</h2><p class="price">${CONFIG.PRICE}<small> KDV dahil · tek seferlik</small></p><ul class="feat"><li>Kişiye özel 66 günlük plan ve haftalık koçluk</li><li>14 ders, hareket animasyonları, hafız sesi</li><li>Vakit bildirimleri, kıble, zikirmatik, kaza takibi, Kur’an dinle</li><li>Abonelik yok · tek kişi, 2 cihaz · güncellemeler dahil</li><li>Teslimat: ödeme onaylanınca erişim hemen açılır</li><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li></ul>
-<button class="btn" id="buy2">Ücretsiz planımı oluştur</button><button class="btn ghost" id="buynow" style="margin-top:8px">Hemen satın al · ${CONFIG.PRICE}</button>
+<button class="btn" id="buy2">Ücretsiz analizi başlat</button><button class="btn ghost" id="buynow" style="margin-top:8px">Hemen satın al · ${CONFIG.PRICE}</button>
 <p class="small" style="margin-top:8px">🔒 PayTR güvencesiyle kredi/banka kartı · <a href="/yasal/onbilgi" data-legal="onbilgi">Ön bilgilendirme</a> · <a href="/yasal/satis" data-legal="satis">Mesafeli satış sözleşmesi</a></p></section>
 <section class="l-sec"><h2>Sık sorulanlar</h2>${faq.map(([q,a])=>`<details class="l-faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
 <footer class="l-footer"><p class="brand" style="justify-content:center"><img src="${ICON}" alt="">Sebat</p><p class="small">Namazı alışkanlık hâline getir</p>

@@ -42,7 +42,7 @@ function render(){
   if(cloudEnabled&&(!signedIn()||session.loading)){tabs.hidden=true;
     // Giriş yapılmamış: satış sayfası; erişim kodu girilmiş, "Giriş yap" seçilmiş ya da linkle gelinmişse giriş ekranı.
     return S.paid||session.wantLogin||session.stage!=="email"||session.loading?renderLogin():renderLanding()}
-  // Reklamdan /plan adresine gelen ya da "Planımı oluştur" diyen: önce ücretsiz kurulum ve plan, ödeme plan ekranında.
+  // Reklamdan /plan adresine gelen ya da "Ücretsiz analizi başlat" diyen: önce ücretsiz analiz (sorular), plan ekranında ödeme.
   if(!S.paid){tabs.hidden=true;return S.funnel&&!S.started?renderOnboard():renderLanding()}
   if(!S.started){tabs.hidden=true;return renderOnboard()}
   tabs.hidden=false;tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
