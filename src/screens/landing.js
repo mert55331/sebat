@@ -1,14 +1,15 @@
 // İlk ekran (tanıtım ve satış): uygulamanın ekranından bir görünüm, özellikler, nasıl çalıştığı, 66 günlük yol, fiyat, SSS.
+import {openCheckout} from "../ui/checkout.js";
 import {claim} from "../ui/access.js";
 import {legalLinks} from "./legal.js";
 import {track} from "../lib/track.js";
-import {CONFIG} from "../config.js";
+import {CONFIG,SELLER} from "../config.js";
 import ICON from "../assets/logo.svg";
 import {cloudEnabled} from "../cloud/config.js";
 import {session} from "../cloud/session.js";
 import {PHASE4} from "../content/coach.js";
 import {S,save} from "../state/store.js";
-import {app,render} from "../ui/dom.js";
+import {app,render,esc} from "../ui/dom.js";
 import {vIcon,ico} from "../ui/icons.js";
 
 /** Telefon çerçevesinde uygulamanın Bugün ekranından bir kesit (görsel; gerçek veri değil). */
@@ -35,7 +36,8 @@ export function renderLanding(){
   ];
   const steps=[["Seni tanıyalım","Birkaç soru: namazı biliyor musun, hangi vakitleri kılıyorsun, seni ne zorluyor."],["Kişisel planın","Cevaplarına göre 66 günlük yol: önce öğrenme ya da tek bir vakit, hazır oldukça yenisi."],["Her gün küçük bir adım","Vakit girince hatırlatma, kaçırınca çözüm önerisi, haftada bir değerlendirme."]];
   const faq=[["İnternet olmadan çalışır mı?","Evet. Ana ekrana ekledikten sonra vakitler, dersler ve takip internetsiz çalışır. Kur’an dinlemek için bir kez internet gerekir."],
-    ["Telefonumu değiştirirsem ilerlemem kaybolur mu?","Hayır. Hesabınla giriş yaptığında ilerlemen yeni telefonda kaldığı yerden devam eder."],
+    ["Telefonumu değiştirirsem ne olur?","Erişimin satın aldığın e-postaya bağlı: yeni telefonda “Satın aldım”a dokunup e-postanı yazman yeterli (en fazla 2 cihaz). İlerleme kayıtların telefonunda tutulur."],
+    ["Nasıl teslim edilir, iade var mı?","Dijital bir üründür; ödeme onaylanınca erişimin hemen açılır. ${CONFIG.REFUND_DAYS} gün içinde gerekçe göstermeden iade isteyebilirsin."],
     ["Kadınlar için özel gün modu var mı?","Var. Açıkken namaz beklenmez, kaza sayılmaz; bittiğinde kaldığın yerden devam edersin."],
     ["Abonelik mi?","Hayır, tek seferlik ödeme. Bütün özellikler ve sonraki güncellemeler dahil."]];
   app.innerHTML=`<div class="land">
@@ -55,14 +57,21 @@ ${launched?"":`<p class="small" style="margin:14px 0 6px">Satış başlamadan ö
 <section class="l-sec"><h2>Nasıl çalışır?</h2><ol class="l-steps">${steps.map(([t,d],i)=>`<li><span class="l-n">${i+1}</span><span><b>${t}</b><p>${d}</p></span></li>`).join("")}</ol></section>
 <section class="l-sec"><h2>66 günlük yol</h2><p class="lead" style="margin-top:-6px">Araştırmalar bir alışkanlığın çoğu insanda iki ay civarında oturduğunu gösteriyor. Yol dört aşamada ilerler:</p>
   <div class="l-path">${PHASE4.map((p,i)=>`<div class="l-ph" style="--w:${p.t-p.f+1}"><span class="l-bar"></span><b>${p.n}</b><small>Gün ${p.f}–${p.t}</small><p>${p.d}</p></div>`).join("")}</div></section>
-<section class="l-sec l-price"><p class="l-eyebrow">Tek seferlik</p><p class="price">${CONFIG.PRICE}</p><ul class="feat"><li>66 günlük kişisel plan ve koçluk</li><li>14 ders, hareket animasyonları, hafız sesi</li><li>Vakit bildirimleri, kıble, zikirmatik, kaza takibi</li><li>Abonelik yok; güncellemeler dahil</li></ul><button class="btn" id="buy2">Ücretsiz planımı oluştur</button></section>
+<section class="l-sec l-price" id="fiyat"><p class="l-eyebrow">Ürün · dijital içerik</p><h2 style="margin:4px 0 0">Sebat · 66 Günlük Namaz Koçu</h2><p class="price">${CONFIG.PRICE}<small> KDV dahil · tek seferlik</small></p><ul class="feat"><li>Kişiye özel 66 günlük plan ve haftalık koçluk</li><li>14 ders, hareket animasyonları, hafız sesi</li><li>Vakit bildirimleri, kıble, zikirmatik, kaza takibi, Kur’an dinle</li><li>Abonelik yok · tek kişi, 2 cihaz · güncellemeler dahil</li><li>Teslimat: ödeme onaylanınca erişim hemen açılır</li><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li></ul>
+<button class="btn" id="buy2">Ücretsiz planımı oluştur</button><button class="btn ghost" id="buynow" style="margin-top:8px">Hemen satın al · ${CONFIG.PRICE}</button>
+<p class="small" style="margin-top:8px">🔒 PayTR güvencesiyle kredi/banka kartı · <a href="/yasal/onbilgi" data-legal="onbilgi">Ön bilgilendirme</a> · <a href="/yasal/satis" data-legal="satis">Mesafeli satış sözleşmesi</a></p></section>
 <section class="l-sec"><h2>Sık sorulanlar</h2>${faq.map(([q,a])=>`<details class="l-faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
-<p class="small" style="text-align:center;margin:28px 0 8px">Sebat · namazı alışkanlık hâline getir</p><nav class="l-foot">${legalLinks()}</nav>
+<footer class="l-footer"><p class="brand" style="justify-content:center"><img src="${ICON}" alt="">Sebat</p><p class="small">Namazı alışkanlık hâline getir</p>
+<nav class="l-foot">${legalLinks()}</nav>
+<p class="small l-seller">${esc(SELLER.name)}${SELLER.address?` · ${esc(SELLER.address)}`:""}<br>${SELLER.email?`<a href="mailto:${SELLER.email}">${SELLER.email}</a>`:""}${SELLER.phone?` · ${esc(SELLER.phone)}`:""}</p>
+<p class="small l-pay">Güvenli ödeme: PayTR · Visa · Mastercard · Troy</p></footer>
 </div>`;
   const show=()=>{const b=document.getElementById("box");b.hidden=false;b.scrollIntoView({block:"center",behavior:"smooth"});document.getElementById("pe").focus({preventScroll:true})};
   const buy=()=>{track("buy_click");S.funnel=true;if(!S.obk)S.obk="ad";save();render();scrollTo(0,0)};
   document.getElementById("buy").addEventListener("click",buy);document.getElementById("buy2").addEventListener("click",buy);
   document.getElementById("has").addEventListener("click",show);
+  // Doğrudan satın alma: ödeme sonrası kişisel plan soruları açılır.
+  document.getElementById("buynow").addEventListener("click",()=>{track("buy_click");openCheckout({summary:`<p class="co-plan">Sebat · 66 Günlük Namaz Koçu</p><p class="co-pn" style="margin:0 0 8px">Ödemeden sonra birkaç soruyla planın hazırlanır.</p>`,onPaid:()=>{S.funnel=true;if(!S.obk||S.obk==="hazir")S.obk="ad";save();render();scrollTo(0,0)}})});
   document.getElementById("lgn")?.addEventListener("click",()=>{session.wantLogin=true;render();scrollTo(0,0)});
   document.getElementById("claim").addEventListener("click",async e=>{const b=e.currentTarget,em=document.getElementById("pe").value.trim(),er=document.getElementById("per");
     if(!em){er.textContent="E-postanı yaz.";return}b.disabled=true;b.textContent="Kontrol ediliyor…";er.textContent="";
