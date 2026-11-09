@@ -52,6 +52,6 @@ d2("kişisel bildirim metni",()=>{
   i2("plan varsa bildirim planı söyler; plan metni temizlenir",()=>{
     const p=cp2({lat:41,lng:29,tz:3,vakits:["aksam"],plans:{aksam:"Eve girince<script>",sabah:"x",bilinmeyen:"y"}});
     e2(p.plans).toEqual({aksam:"Eve girincescript",sabah:"x"});
-    const c=dc2({...p,plans:{aksam:"Eve girince"}},2026,11,20).find(x=>x.kind==="start");e2(c.body).toMatch(/^Planın: eve girince kılmak\./);
-    e2(dc2({...p,plans:{}},2026,11,20).find(x=>x.kind==="start").body).toMatch(/Akşam vakti/);});
+    const c=dc2({...p,plans:{aksam:"Eve girince"}},2026,11,20).find(x=>x.kind==="start");e2(c.body).toMatch(/^Kalk, abdest al: planın eve girince kılmak\./);
+    e2(dc2({...p,plans:{}},2026,11,20).find(x=>x.kind==="start").body).toMatch(/Kalkıp abdest almak/);});
 });

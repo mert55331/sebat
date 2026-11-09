@@ -1,8 +1,9 @@
+import {periodAt,PERIOD_NAMES} from "../lib/atmosphere.js";
 import {engineCardsHTML} from "./engine-cards.js";
 import {ANCHORS,LEARN,MISS,MISSFIX,TIPS} from "../content/coach.js";
 import {EZBER} from "../content/texts.js";
 import {PRAY,VCOL,VN} from "../content/vakit.js";
-import {addDays,diff,hm,parseYmd} from "../lib/time.js";
+import {addDays,diff,hm,parseYmd,fmtCount} from "../lib/time.js";
 import {openLesson} from "./lesson.js";
 import {openKaza,openQibla,openZikr} from "./tools.js";
 import {markTap,watch} from "./vakit.js";
@@ -32,6 +33,12 @@ function startTicker(from,to){clearInterval(ticker);
     const m=now().min,left=(to-m)*60;if(left<=0){clearInterval(ticker);render();return}
     cd.innerHTML=clock(left);const pr=document.getElementById("ringp");if(pr)pr.style.strokeDashoffset=String(RING*(1-Math.min(1,Math.max(0,(m-from)/(to-from)))))};
   upd();ticker=setInterval(upd,1000)}
+
+/** Dönem satırı: şimdiki dönem ve sıradaki vakte kalan süre (gerçek vakitlerden). */
+function atmoLine(t,W,m){const p={...periodAt(W.T,m)};const pv=document.documentElement.dataset.period;if(pv)p.k=pv;const icon={kusluk:"sabah"}[p.k]||p.k;
+  const next=[["sabah",W.T.imsak],["ogle",W.T.ogle],["ikindi",W.T.ikindi],["aksam",W.T.aksam],["yatsi",W.T.yatsi]].find(([,x])=>x>m);
+  const DAT={sabah:"Sabah’a",ogle:"Öğle’ye",ikindi:"İkindi’ye",aksam:"Akşam’a",yatsi:"Yatsı’ya"};const rest=next?`${DAT[next[0]]} ${fmtCount(next[1]-m)}`:`imsaka ${fmtCount(1440+timesFor(addDays(t,1)).imsak-m)}`;
+  return `<p class="atmo-line">${vIcon(icon,"currentColor")}${PERIOD_NAMES[p.k]}<span>· ${rest}</span></p>`}
 
 export function renderToday(){
   const t=today(),W=win(),m=now().min,dn=dayNo(),p=paused(t),hk=habitKeys(t);
@@ -68,7 +75,7 @@ export function renderToday(){
   const kzN=learning()?0:kazaList().length,nl2=!learning()?nextLesson():null,dark=effectiveTheme()==="dark";
   app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>Selam ${esc(S.name)}</b><span>${mil}${hij?" · "+hij:""} · ${esc(S.city.name)}</span></span><span class="daycount">Gün ${Math.min(dn,66)}</span><button class="iconbtn" id="thm" aria-label="${dark?"Gündüz temasına geç":"Gece temasına geç"}">${ico(dark?"gunes":"ay")}</button></div>
 <div class="today-grid"><div>
-${ec.html}${lessonCard}${nextCard}
+${atmoLine(t,W,m)}${ec.html}${lessonCard}${nextCard}
 ${missY&&S.why?`<div class="tip"><span class="e">${ico("kalp")}</span><span><b>Hatırla</b>Dün olmadı ama başlarken şöyle demiştin: “${esc(S.why)}”</span></div>`:""}
 ${coach}
 <div class="tip"><span class="e">${ico("ampul")}</span><span><b>Günün hatırlatması</b>${TIPS[(dn-1)%TIPS.length]}</span></div>

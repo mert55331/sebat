@@ -14,7 +14,8 @@ export const LEGAL={
 <p>Sebat, alışkanlık ve davranış değişikliği üzerine yayımlanmış araştırmalardan yararlanır. Bu çalışmalar alışkanlık oluşumunu <b>genel olarak</b> inceler; namaz alışkanlığına özel değildir. Aşağıda her bulgunun Sebat’ta hangi özelliğe dönüştüğünü ve bunun <b>bizim ürün yorumumuz</b> olduğunu ayrı ayrı belirtiyoruz. Hiçbir kurum Sebat’ı onaylamamıştır; kesin sonuç vaat etmiyoruz.</p>
 <h2>1. Aynı bağlamda tekrar → otomatikleşme</h2>
 <p><b>Araştırma:</b> Gönüllüler her gün aynı bağlamda yeni bir davranış tekrarladığında davranış giderek otomatikleşti; otomatikleşme ortalama (medyan) 66 günde plato yaptı, ama kişiden kişiye 18 ile 254 gün arasında değişti. Tek bir günü kaçırmak süreci belirgin şekilde bozmadı.<br><small>Lally, van Jaarsveld, Potts ve Wardle (2010), European Journal of Social Psychology 40(6):998–1009. doi:10.1002/ejsp.674</small></p>
-<p><b>Sebat’ta:</b> 66 günlük yol; her vakit için aynı “an” (plan); <b>seri sayacı yok</b>, kaçırılan gün ilerlemeyi silmez; birkaç gün aradan sonra “kaldığın yerden devam” akışı.</p>
+<p>Sağlık alışkanlıkları üzerine 2024 tarihli sistematik bir derleme de ortanca süreyi 59–66 gün, kişisel süreleri 4 ile 335 gün arasında buldu.<br><small>Singh ve ark. (2024), Healthcare (sistematik derleme)</small></p>
+<p><b>Sebat’ta:</b> 66 günlük yol; her vakit için aynı “an” (plan); kaçırılan gün ilerlemeyi silmez; birkaç gün aradan sonra “kaldığın yerden devam” akışı. Namaz abdest, ezber ve beş ayrı zaman içerdiği için basit bir davranıştan karmaşıktır; bu yüzden “şu kadar günde kesin alışkanlık” vaat etmiyoruz.</p>
 <h2>2. Küçük ve tutarlı başlangıç, sabit ipucu</h2>
 <p><b>Araştırma:</b> Alışkanlık önerileri basit, belirli bir bağlama (zaman/yer/önceki eylem) bağlı ve tekrarlanabilir olduğunda daha uygulanabilir.<br><small>Gardner, Lally ve Wardle (2012), British Journal of General Practice 62(605):664–666. doi:10.3399/bjgp12X659466 · Wood ve Neal (2007), Psychological Review 114(4):843–863. doi:10.1037/0033-295X.114.4.843</small></p>
 <p><b>Sebat’ta:</b> Beş vakti birden değil, bir vakitle başlama; yeni vakit ancak öncekiler düzenli olunca öneriliyor (son 14 günün en az %80’i — <i>bu eşik bizim ürün kararımızdır</i>).</p>
@@ -27,10 +28,22 @@ export const LEGAL={
 <h2>5. Engellere karşı plan</h2>
 <p><b>Araştırma:</b> Davranış değişikliği tekniklerinin ortak sınıflandırmasında “problem çözme / engel planlama”, “eylem planlama”, “öz-izleme” ve “hatırlatıcı ipuçları” ayrı teknikler olarak tanımlanır.<br><small>Michie ve ark. (2013), Annals of Behavioral Medicine 46(1):81–95. doi:10.1007/s12160-013-9486-6</small></p>
 <p><b>Sebat’ta:</b> Kaçan vakitte sebebi sorup ona göre öneri; aynı sebep tekrarlarsa özel strateji; geç kılma eğiliminde hatırlatmayı öne alma önerisi.</p>
+<h2>6. Seri sayacı yerine toplam ilerleme</h2>
+<p><b>Araştırma:</b> Yedi çalışmada, kayıtlarında kopmuş bir seri görenlerin davranışa devam etme ihtimali düştü; seri kişinin kontrolü dışında kopsa bile. Kopan seriyi onarabilmek bu olumsuz etkiyi azalttı.<br><small>Silverman ve Barasch (2023), Journal of Consumer Research</small></p>
+<p><b>Sebat’ta:</b> “Art arda gün” sayacı yok; gösterge 66 günün kaçında kıldığın ve haftalık oran. Kaçan vakit kaza olarak kılınınca işaretlenir.</p>
+<h2>7. Taze başlangıç anları</h2>
+<p><b>Araştırma:</b> Hafta, ay başı gibi zaman dönüm noktalarından sonra insanlar hedeflerine yönelik davranışlara daha çok başlıyor; ama bir dönüm noktasını beklemek bugünkü çabayı da erteletebiliyor.<br><small>Dai, Milkman ve Riis (2014), Management Science</small></p>
+<p><b>Sebat’ta:</b> Ara verdiysen Cuma ve hicrî ay başında “yeni bir başlangıç” mesajı; mesaj hep bugünkü ilk vakti gösterir, “pazartesi başlarım”a itmez.</p>
+<h2>8. Puan ve rozet yerine anlam</h2>
+<p><b>Araştırma:</b> 128 çalışmalık bir meta-analizde somut ödüller içsel motivasyonu zayıflattı; sözlü olumlu geri bildirim artırdı (kontrol edici dil olmadıkça). Dini değerleri benimseyerek yapılan ibadetin sürekliliği daha güçlü bulundu.<br><small>Deci, Koestner ve Ryan (1999), Psychological Bulletin · Hardy ve ark. (2022)</small></p>
+<p><b>Sebat’ta:</b> Sıralama ve puan yok; sıcak, yargılamayan dil; kurulumda yazdığın “neden” zor günlerde sana gösterilir; derslerde okunanların anlamı.</p>
+<h2>9. Karmaşıklığı azaltmak</h2>
+<p><b>Araştırma:</b> Davranış karmaşık algılandıkça otomatiklik düşüyor; sıklık ve sabit ortam artırıyor.<br><small>McCloskey ve Johnson (2019), Frontiers in Psychology</small></p>
+<p><b>Sebat’ta:</b> Bildirim “namaz kıl” yerine başlatıcı adımı söyler: “Kalk, abdest al.” Kısa dersler, adım adım izleme ve hafız sesi.</p>
 <h2>Önemli</h2>
 <ul><li>Uygulamadaki öneriler kural tabanlıdır ve her zaman senin onayınla uygulanır; nedenini kartta görürsün, istersen reddedersin.</li>
 <li>Takip odağını daraltmak ya da küçük başlamak, namazın dini hükmünü değiştirmez; yalnızca düzen kurmanı kolaylaştıran bir yöntemdir.</li>
-<li>Bu yöntemlerin Sebat kullanıcılarındaki etkisini anonim ve toplu sayılarla ölçüyoruz; sonuçlar kişiden kişiye değişir.</li></ul>`],
+<li>Kanıtların çoğu sağlık ve egzersiz alışkanlıklarından geliyor; namaza özgü nicel araştırma az. Bu yöntemlerin Sebat kullanıcılarındaki etkisini anonim ve toplu sayılarla ölçüyoruz; sonuçlar kişiden kişiye değişir.</li></ul>`],
 
   hakkimizda:["Hakkımızda",()=>`
 <p><b>Sebat</b>, namazı öğrenmek ya da düzenli kılmak isteyenler için hazırlanmış 66 günlük kişisel bir namaz koçu uygulamasıdır. Telefonda ve bilgisayarda tarayıcıdan çalışır, ana ekrana eklenince uygulama gibi açılır.</p>

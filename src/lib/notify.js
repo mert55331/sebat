@@ -25,7 +25,7 @@ export function dayCandidates(prefs,y,m,d){
   for(const v of VAKITLER){if(!(prefs.vakits||[]).includes(v.k))continue;
     const s=T[v.start],e=v.end?T[v.end]:1440+Tn.imsak;
     const plan=prefs.plans?.[v.k],pl=plan?plan.charAt(0).toLowerCase()+plan.slice(1):"";
-    if(prefs.start!==false)out.push({at:base+s*60e3,local:s,kind:"start",k:v.k,date,title:`${v.n} vakti girdi`,body:pl?`Planın: ${pl} kılmak. Vakit ${hm(e)}’e kadar.`:`${v.n} vakti ${hm(s)}’de girdi. Vakit ${hm(e)}’e kadar.`});
+    if(prefs.start!==false)out.push({at:base+s*60e3,local:s,kind:"start",k:v.k,date,title:`${v.n} vakti girdi`,body:pl?`Kalk, abdest al: planın ${pl} kılmak. Vakit ${hm(e)}’e kadar.`:`Kalkıp abdest almak ilk adım. Vakit ${hm(e)}’e kadar.`});
     if(prefs.before>0&&e-prefs.before>s)out.push({at:base+(e-prefs.before)*60e3,local:(e-prefs.before)%1440,kind:"before",k:v.k,date,title:`${v.n} vaktinin çıkmasına ${prefs.before} dk`,body:`${v.n} vakti ${hm(e)}’de çıkıyor. Henüz kılmadıysan şimdi iyi bir an; kıldıysan uygulamada işaretle.`});
   }
   return out;

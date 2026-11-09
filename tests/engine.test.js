@@ -87,3 +87,23 @@ describe("haftalık odak (uzun vadeli rehber)",()=>{
   it("ilerleme yalnız kullanıcının işaretlerinden sayılır",()=>{const s=user({days:20});const f=ensureFocus(s,T);
     const before=focusProgress(s,T,f).value;s.log[T]={aksam:"v"};expect(focusProgress(s,T,f).value).toBe(before+1);});
 });
+
+import {dayContext} from "../src/engine/habit-engine.js";
+describe("günün bağlamı (vakte göre)",()=>{
+  const s=()=>{const x=user({days:5,habits:["aksam","yatsi"],plans:{aksam:"Eve girince"}});delete x.log[T];return x};
+  it("sabah: başlangıç adımı ve plan",()=>{const c=dayContext(s(),T,"sabah");expect(c.title).toBe("Günaydın");expect(c.text).toContain("Akşam (planın: eve girince)");});
+  it("akşam: ilerleme ve kalanlar yalnız gerçek işaretlerden",()=>{const x=s();x.log[T]={aksam:"v"};const c=dayContext(x,T,"aksam");expect(c.title).toBe("Bugün 1/2 vakit");expect(c.text).toContain("Kalan: Yatsı");
+    expect(dayContext(s(),T,"aksam").title).toBe("Bugün 0/2 vakit");});
+  it("yatsı: günün özeti, haftalık hedef ve yarın",()=>{const x=s();x.log[T]={aksam:"k"};const c=dayContext(x,T,"yatsi",{focus:{value:3,target:5},firstTomorrow:"aksam"});
+    expect(c.text).toContain("1/2 vakit (0 vaktinde)");expect(c.text).toContain("Haftalık hedef: 3/5");expect(c.text).toContain("Yatsı vakti hâlâ açık");expect(c.text).toContain("Yarın ilk adım: Akşam");});
+  it("öğrenen ve özel gün modundaki kullanıcıya farklı mesaj",()=>{expect(dayContext({...s(),mode:"learn",lessonDay:{}},T,"sabah").text).toContain("dersi hazır");
+    expect(dayContext({...s(),pauseFrom:T},T,"aksam").kind).toBe("rest");});
+});
+
+import {freshStart} from "../src/engine/habit-engine.js";
+describe("araştırma belgesinden",()=>{
+  it("taze başlangıç: Cuma ve hicrî ay başı, mesaj bugünü işaret eder",()=>{expect(freshStart("2026-11-20")).toContain("Cuma");expect(freshStart("2026-11-19")).toBeNull();expect(freshStart("2026-11-19",1)).toContain("hicrî");
+    const s=user({days:14,f:(i)=>i<9?"v":null});expect(recovery(s,"2026-11-20",undefined,{fresh:freshStart("2026-11-20")}).text).toMatch(/^Bugün Cuma.*Bugün yalnızca Akşam/);});
+  it("çok düzensiz geçen haftada yeni şey eklemeden aynı plan tekrarlanır",()=>{const s=user({days:14,habits:["aksam","yatsi"],plans:{aksam:"a",yatsi:"b"},f:(i)=>i%3===0?"v":null});
+    const f=chooseFocus(s,T);expect(f.kind).toBe("repeat");expect(proposals(s,T).some(p=>p.kind==="add")).toBe(false);});
+});
