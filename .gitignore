@@ -12,3 +12,4 @@ graphify-out/.graphify_*
 graphify-out/cache/
 .dev.vars
 .wrangler
+dist-e2e

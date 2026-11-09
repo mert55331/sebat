@@ -661,3 +661,12 @@ iframe.paytr{width:100%;min-height:calc(100vh - 170px);border:0;border-radius:va
 .phist .ph-i b{display:block;font-size:14px}.phist .ph-i span{font-size:13px;color:var(--muted);line-height:1.45}
 .prog8 a{color:var(--pri);font-weight:800}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.rcode{font:900 22px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-align:center;background:var(--pri-soft);color:var(--pri);border-radius:14px;padding:14px;margin:12px 0 8px;user-select:all;word-break:break-all}
+/* ===== Etkinleştirme ===== */
+.act{padding-top:4px}.act-lead{font-size:16px;line-height:1.55;color:var(--ink);margin:0 0 14px}.act-h{margin:6px 0 8px}
+.act-opt{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:16px;margin-bottom:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);min-height:64px}
+.act-opt b{display:block;font-size:16px}.act-opt small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.4}.act-opt>span:nth-child(2){flex:1}
+.ao-i{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--pri-soft);font-size:21px;flex:none}.ao-c{font-size:24px;color:var(--muted)}
+.act-note{margin:12px 2px 0;line-height:1.5}.act-back{display:inline-block;width:auto;padding:6px 0;text-align:left}
+.inp.otp{font:800 26px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;letter-spacing:.3em}
+.co-code{display:block;margin:8px auto 0;font-size:14px}

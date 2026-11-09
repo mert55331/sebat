@@ -10,8 +10,8 @@ const {chromium,devices}=createRequire(import.meta.url)("playwright");
 const PROJECT="demo-sebat",AUTH="http://127.0.0.1:9099",FS="http://127.0.0.1:8080",EMAIL="ayse@ornek.com";
 const log=(...a)=>console.log("•",...a);
 
-await build({mode:"e2e",logLevel:"warn"});
-const server=await preview({preview:{port:4174,strictPort:true},logLevel:"warn"});
+await build({mode:"e2e",logLevel:"warn",build:{outDir:"dist-e2e",emptyOutDir:true}}); // canlı dist/ bozulmasın
+const server=await preview({preview:{port:4174,strictPort:true},build:{outDir:"dist-e2e"},logLevel:"warn"});
 const URL="http://localhost:4174/";
 const b=await chromium.launch();
 
@@ -33,8 +33,11 @@ const click=(p,s)=>p.locator(s).first().click();
 try{
   // 1) Telefon A: erişim kodu → giriş ekranı → link → kurulum
   const A=await phone();
-  await click(A,"#has");await A.fill("#cd","x");await click(A,"#use");
-  await A.waitForSelector("#em");log("erişim kodundan sonra giriş ekranı açıldı");
+  // Satın alma artık sunucuda doğrulanıyor; bu test hesabı (Firebase) akışını sınadığı için aktivasyon cevabı taklit edilir.
+  await A.route("**/api/access?a=claim",r=>r.fulfill({contentType:"application/json",body:JSON.stringify({ok:true,token:"test.lic"})}));
+  await A.route("**/api/sync?a=get",r=>r.fulfill({contentType:"application/json",body:JSON.stringify({ok:true,json:null})}));
+  await click(A,"#has");await click(A,"#ac");await A.fill("#acd","TEST-TEST-TEST");await click(A,"#acg");
+  await A.waitForSelector("#em");log("aktivasyon kodundan sonra giriş ekranı açıldı");
   await A.fill("#em","yanlis@");await click(A,"#go");assert.match(await A.textContent("#er"),/Geçerli/);
   await A.fill("#em",EMAIL);await click(A,"#go");await A.waitForSelector("text=E-postanı kontrol et");log("link gönderildi ekranı");
   await A.goto(await lastLink(EMAIL));

@@ -4,7 +4,8 @@
 import {CONFIG} from "../config.js";
 import {S,save} from "../state/store.js";
 import {openOv,closeOv,esc,toast} from "./dom.js";
-import {claim} from "./access.js";
+import {claim,deviceId} from "./access.js";
+import {openActivate} from "./activate.js";
 import {track} from "../lib/track.js";
 import {pixel} from "./pixel.js";
 
@@ -25,27 +26,39 @@ export function openCheckout({summary="",onPaid}){onPaidCb=onPaid;track("checkou
 <label class="consent"><input type="checkbox" id="cc"><span><a href="/yasal/satis" data-legal="satis">Mesafeli satış sözleşmesini</a> ve ön bilgilendirmeyi okudum, onaylıyorum. Dijital içerik hemen teslim edildiği için yasal cayma hakkım olmadığını; ${CONFIG.REFUND_DAYS} gün içinde <a href="/yasal/iade" data-legal="iade">iade</a> isteyebileceğimi biliyorum.</span></label>
 <p class="err" id="cer"></p>
 <p class="small co-safe">🔒 Ödeme lisanslı bir ödeme kuruluşu üzerinden alınır; kart bilgin bize ulaşmaz.</p>
-<details class="co-code"><summary>Erişim kodum var</summary><input class="inp" id="ccd" placeholder="Erişim kodu" autocomplete="one-time-code"><button class="btn ghost" id="ccu" style="margin-top:8px">Kodla aç</button></details>
+<button class="link co-code" id="ccu">Zaten satın aldım / aktivasyon kodum var</button>
 </div>`,`<button class="btn" id="cgo">Ödemeye geç · ${CONFIG.PRICE}</button>`,o=>{
     o.querySelectorAll("[data-legal]").forEach(a=>a.addEventListener("click",()=>{S.pay={...S.pay,name:val(o,"#cn2"),email:val(o,"#ce"),phone:val(o,"#cp")};save();closeOv()}));
-    o.querySelector("#ccu").addEventListener("click",()=>{if(!val(o,"#ccd"))return;S.paid=true;save();track("code_used");done()});
+    o.querySelector("#ccu").addEventListener("click",()=>{const cb=onPaidCb;closeOv();openActivate({onDone:()=>{if(S.paid&&cb)cb()}})});
     o.querySelector("#cgo").addEventListener("click",()=>pay(o));
   });
 }
 const val=(o,s)=>o.querySelector(s).value.trim();
 
 async function pay(o){const er=o.querySelector("#cer"),b=o.querySelector("#cgo");er.textContent="";
-  const body={name:val(o,"#cn2"),email:val(o,"#ce"),phone:val(o,"#cp"),consent:o.querySelector("#cc").checked};
+  const body={name:val(o,"#cn2"),email:val(o,"#ce"),phone:val(o,"#cp"),consent:o.querySelector("#cc").checked,device:deviceId()};
   if(!body.consent){er.textContent=ERR.consent;return}
   b.disabled=true;b.textContent="Ödeme sayfası hazırlanıyor…";
   let r,j;try{r=await fetch(`${API}?a=start`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});j=await r.json().catch(()=>({}))}
   catch(e){er.textContent="İnternet bağlantısı yok. Bağlanınca tekrar dene.";b.disabled=false;b.textContent=`Ödemeye geç · ${CONFIG.PRICE}`;return}
-  if(r.status===503){er.textContent="Online ödeme henüz açılmadı. Erişim kodun varsa aşağıdan kullanabilirsin.";o.querySelector(".co-code").open=true;b.disabled=false;b.textContent=`Ödemeye geç · ${CONFIG.PRICE}`;return}
+  if(r.status===503){paymentClosed(o,body.email);return}
   if(!j.ok){er.textContent=ERR[j.error]||ERR.paytr;b.disabled=false;b.textContent=`Ödemeye geç · ${CONFIG.PRICE}`;return}
   S.pay={name:body.name,email:body.email.toLowerCase(),phone:body.phone,oid:j.oid,at:Date.now()};save();track("pay_start");
   o.querySelector(".ov-b").innerHTML=`<iframe class="paytr" src="https://www.paytr.com/odeme/guvenli/${encodeURIComponent(j.token)}" title="PayTR güvenli ödeme" allow="payment"></iframe>`;
   o.querySelector(".ov-f").innerHTML=`<p class="small" style="text-align:center">Ödeme ekranı ödeme kuruluşuna aittir. Ödemen bitince plan kendiliğinden açılır.</p>`;
 }
+
+/** Ödeme altyapısı henüz açık değil: bunu açıkça söyle, erişim verme; isteyen ön kayıt bıraksın. */
+function paymentClosed(o,email){
+  o.querySelector(".ov-b").innerHTML=`<div class="co-wait"><p class="co-big">🛠️</p><h2>Online ödeme henüz açık değil</h2>
+<p>Ödeme altyapımızın kurulumu sürüyor; şu an kartla satın alma yapılamıyor ve ödeme alınmadan planın tam sürümü açılmıyor. Analizin ve plan önizlemen bu cihazda kayıtlı kalır.</p>
+<label class="consent" style="justify-content:center"><input type="checkbox" id="wl"><span>Satış açılınca <b>${esc(email||"e-postama")}</b> haber verilsin. (E-postan yalnız bu duyuru için saklanır, sonra silinir.)</span></label>
+<p class="err" id="wer"></p></div>`;
+  o.querySelector(".ov-f").innerHTML=`<button class="btn" id="wgo">Haber ver</button><button class="link" id="wno">Kapat</button>`;
+  o.querySelector("#wno").addEventListener("click",closeOv);
+  o.querySelector("#wgo").addEventListener("click",async e=>{if(!o.querySelector("#wl").checked){o.querySelector("#wer").textContent="Onay kutusunu işaretle.";return}
+    e.currentTarget.disabled=true;try{const r=await fetch("/api/waitlist",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,consent:true})});
+      if(!r.ok)throw 0;track("waitlist");toast("Tamam, satış açılınca haber vereceğiz.");closeOv()}catch(err){o.querySelector("#wer").textContent="Kaydedilemedi; biraz sonra tekrar dene.";e.currentTarget.disabled=false}})}
 
 /** PayTR sonuç sayfasından (iframe içinden) gelen mesaj. */
 addEventListener("message",e=>{if(e.origin!==location.origin||!e.data?.sebatPay)return;e.data.sebatPay==="ok"?waitForAccess():failed()});
@@ -61,7 +74,7 @@ export async function waitForAccess(){const email=S.pay?.email;if(!email)return;
   const f=o.querySelector(".ov-f");if(f)f.innerHTML="";
   const my=++polling;let why="";
   for(let i=0;i<40&&my===polling;i++){
-    try{await claim(email);S.pay={...S.pay,done:true};save();track("purchase");pixel("Purchase",{value:parseFloat(CONFIG.PRICE)||299,currency:"TRY"});return done()}
+    try{await claim({order:S.pay.oid},email);S.pay={...S.pay,done:true};save();track("purchase");pixel("Purchase",{value:parseFloat(CONFIG.PRICE)||299,currency:"TRY"});return done()}
     catch(e){if(/cihazda|iade/.test(e.message)){why=e.message;break}}
     await new Promise(r=>setTimeout(r,i<10?2500:5000));
   }

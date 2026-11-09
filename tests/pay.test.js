@@ -1,6 +1,8 @@
 import {describe,it,expect} from "vitest";
 import {makePayApi,callbackHash,tokenHash,hmac64} from "../netlify/lib/pay-core.mjs";
 import {makeAccessApi} from "../netlify/lib/access-core.mjs";
+import {sign as _sign,emailHash as _eh} from "../netlify/lib/access-core.mjs";
+const AUTH=(store,e)=>_sign(store,{kind:"auth",h:_eh(e),exp:9e15});
 
 const mem=()=>{const m=new Map();return{m,get:async(k,o)=>{const v=m.get(k);return v==null?null:o?.type==="json"?JSON.parse(v):v},set:async(k,v)=>{m.set(k,v)},setJSON:async(k,v)=>{m.set(k,JSON.stringify(v))}}};
 const env={PAYTR_MERCHANT_ID:"123456",PAYTR_MERCHANT_KEY:"KEY",PAYTR_MERCHANT_SALT:"SALT",PAYTR_PRICE_TL:"299"};
@@ -23,7 +25,7 @@ describe("PayTR",()=>{
     expect((await start(makePayApi({store:mem(),env:{}}),buyer)).status).toBe(503);});
   it("imzalı başarılı bildirim erişimi açar; sahte bildirim reddedilir; tekrar gelirse sorun olmaz",async()=>{const store=mem();
     const api=makePayApi({store,env,fetcher:async()=>new Response(JSON.stringify({status:"success",token:"T"}))});const {oid}=await (await start(api,buyer)).json();
-    const acc=makeAccessApi({store,env:{}}),claim=()=>acc(new Request("https://x/?a=claim",{method:"POST",body:JSON.stringify({email:"ayse@x.co",device:"device-0001"})}));
+    const acc=makeAccessApi({store,env:{}}),claim=async()=>acc(new Request("https://x/?a=claim",{method:"POST",body:JSON.stringify({auth:await AUTH(store,"ayse@x.co"),device:"device-0001"})}));
     expect((await claim()).status).toBe(404);
     expect((await cb(api,{merchant_oid:oid,status:"success",total_amount:"29900",hash:"sahte"})).status).toBe(400);expect((await claim()).status).toBe(404);
     const f={merchant_oid:oid,status:"success",total_amount:"29900"};f.hash=callbackHash(env,f);

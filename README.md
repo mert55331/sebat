@@ -91,7 +91,17 @@ Netlify > Site configuration > Environment variables. Değiştirince yeniden yay
 `src/lib/track.js` → `netlify/functions/stats.mjs`: yalnız olay adı ve gün (landing, buy_click, code_used, onboard_start, plan_start, lesson_done, push_on, delete). Kimlik, IP ya da ibadet verisi saklanmaz.
 
 ## Erişim ve ödeme (Firebase gerekmez)
-`netlify/functions/access.mjs` (+ `netlify/lib/access-core.mjs`, testli). Ödeme gelen e-posta yetkilenir (e-postanın SHA-256 özeti saklanır); kullanıcı satış sayfasında "Satın aldım" → e-postasını yazar → cihaz etkinleşir. Bir satın alma en fazla 2 cihaz. Uygulama günde bir kez kontrol eder; iade/iptal olursa erişim kapanır.
+Kimlik ve satın alma ayrıdır. **Yalnız e-posta adresi hiçbir şeyi açmaz.** Bir cihazın erişimi şu üç kanıttan biriyle açılır (`netlify/lib/access-core.mjs` claim):
+1. E-posta doğrulama kodu (`/api/auth`, `netlify/lib/auth-core.mjs`): 6 hane, 10 dk, 5 yanlışta kilit, 15 dk'da en fazla 3 kod, kod yalnız özetiyle saklanır. Gönderim için Cloudflare secret'ları: `RESEND_API_KEY`, `MAIL_FROM` (ör. `Sebat <destek@alanadin>`; Resend'de alan adı doğrulaması gerekir). Tanımlı değilse e-posta yolu kapalıdır (503) ve kullanıcı aktivasyon koduna yönlendirilir.
+2. Satıcının aktivasyon kodu: Profil › Yönetim › "Erişim ver" ya da "Yeni aktivasyon kodu" (12 karakter, tek kullanımlık, 30 gün).
+3. Ödemeyi bu cihaz başlattıysa sipariş no + aynı cihaz kimliği.
+Ardından sunucu ödeme kaydını (paid, iade değil, en fazla 2 cihaz) ayrıca kontrol eder. Testler: `tests/security.test.js`.
+
+**Bulut yedek uçtan uca şifreli:** cihazda kurtarma kodundan (20 karakter) PBKDF2-SHA256 210.000 tur → AES-GCM 256. Sunucu yalnız şifreli zarfı kabul eder (düz metin 422). Yeni cihazda geri yükleme = doğrulama + kurtarma kodu.
+
+**Ödemesiz erişim yok:** önceki "herhangi bir ön erişim kodu" yolu kaldırıldı. Ödeme altyapısı kapalıyken ödeme ekranı bunu açıkça söyler ve isteğe bağlı ön kayıt (`/api/waitlist`, açık onayla) alır.
+
+Yerel geliştirme: `.dev.vars` içine `OTP_DEV_ECHO=1` yazılırsa ve istek localhost'tan gelirse kod cevapta döner (canlıda asla).
 - `ACCESS_ADMIN_KEY` (Netlify ortam değişkeni, uzun rastgele bir metin): Profil > Yönetim panelinden elle erişim ver / kapat / cihazları sıfırla ve son 7 günün istatistiği. Panel yönetici modunda görünür (sürüm satırına 7 dokunuş).
 - `VITE_SHOP_URL` boşken "ön erişim kodu" kutusu da görünür (satış öncesi deneme). Satış linki girilince kod kutusu kalkar, yalnız satın alınan e-postayla açılır.
 
