@@ -17,6 +17,7 @@ import {renderPath} from "./screens/path.js";
 import {renderLearn} from "./screens/learn.js";
 import {renderProfile} from "./screens/profile.js";
 import {legalSlug,renderLegal} from "./screens/legal.js";
+import {renderAdmin} from "./screens/admin.js";
 import {cookieBar} from "./ui/pixel.js";
 import {recheck} from "./ui/access.js";
 import {track} from "./lib/track.js";
@@ -32,6 +33,7 @@ function render(){
   document.documentElement.style.setProperty("--z",S.z||1);
   if(ovOpen())return;
   const ls=legalSlug();if(ls)return renderLegal(ls);
+  if(location.pathname.replace(/\/$/,"")==="/yonetim")return renderAdmin();
   document.title="Sebat – namazı alışkanlık hâline getir";
   setAtmosphere();
   if(cloudEnabled&&(!signedIn()||session.loading)){tabs.hidden=true;

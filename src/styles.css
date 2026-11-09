@@ -827,3 +827,5 @@ body.atmo .g-week{background:transparent}
 :root[data-theme="dark"] .stage3d{background:radial-gradient(90% 70% at 50% 35%,#2A2F45,#151826 70%)}
 .stage3d canvas.v3d{display:block;width:100%!important;height:100%!important}
 .v3d-replay{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);font-size:20px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.adm{max-width:520px;margin:0 auto;padding-bottom:40px}.adm h1{margin:8px 0 6px}.adm-acts{display:grid;gap:8px;margin-top:14px}
+.adm-out{margin-top:14px}.adm-pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
