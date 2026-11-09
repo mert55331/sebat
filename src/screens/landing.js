@@ -54,16 +54,16 @@ ${launched?"":`<p class="small" style="margin:14px 0 6px">Satış başlamadan ö
 </section>
 <section class="l-sec"><h2>Neler var?</h2><div class="l-feats">${feats.map(([i,t,d])=>`<div class="l-feat"><span class="tic">${ico(i)}</span><b>${t}</b><p>${d}</p></div>`).join("")}</div></section>
 <section class="l-sec"><h2>Nasıl çalışır?</h2><ol class="l-steps">${steps.map(([t,d],i)=>`<li><span class="l-n">${i+1}</span><span><b>${t}</b><p>${d}</p></span></li>`).join("")}</ol></section>
-<section class="l-sec"><h2>66 günlük yol</h2><p class="lead" style="margin-top:-6px">Araştırmalar bir alışkanlığın çoğu insanda iki ay civarında oturduğunu gösteriyor. Yol dört aşamada ilerler:</p>
+<section class="l-sec"><h2>66 günlük yol</h2><p class="lead" style="margin-top:-6px">Bir araştırmada yeni bir davranışın otomatikleşmesi ortalama 66 gün sürdü (kişiden kişiye 18–254 gün). <a href="/yasal/yaklasim" data-legal="yaklasim">Yaklaşımımız</a>. Yol dört aşamada ilerler:</p>
   <div class="l-path">${PHASE4.map((p,i)=>`<div class="l-ph" style="--w:${p.t-p.f+1}"><span class="l-bar"></span><b>${p.n}</b><small>Gün ${p.f}–${p.t}</small><p>${p.d}</p></div>`).join("")}</div></section>
 <section class="l-sec l-price" id="fiyat"><p class="l-eyebrow">Kişisel planında neler var?</p><h2 style="margin:4px 0 0">Sebat · 66 Günlük Namaz Koçu</h2><p class="lead" style="margin:6px 0 0">Analizinin sonunda sana özel planını ve fiyatını görürsün. Tek seferlik ödeme, abonelik yok.</p><ul class="feat"><li>Kişiye özel 66 günlük plan ve haftalık koçluk</li><li>14 ders, hareket animasyonları, hafız sesi</li><li>Vakit bildirimleri, kıble, zikirmatik, kaza takibi, Kur’an dinle</li><li>Abonelik yok · tek kişi, 2 cihaz · güncellemeler dahil</li><li>Teslimat: ödeme onaylanınca erişim hemen açılır</li><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li></ul>
 <button class="btn" id="buy2">Ücretsiz analizi başlat</button>
-<p class="small" style="margin-top:8px">🔒 PayTR güvencesiyle kredi/banka kartı · <a href="/yasal/urun" data-legal="urun">Ürün ve satış bilgileri</a></p></section>
+<p class="small" style="margin-top:8px">🔒 Kredi/banka kartıyla güvenli ödeme · <a href="/yasal/urun" data-legal="urun">Ürün ve satış bilgileri</a></p></section>
 <section class="l-sec"><h2>Sık sorulanlar</h2>${faq.map(([q,a])=>`<details class="l-faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
 <footer class="l-footer"><p class="brand" style="justify-content:center"><img src="${ICON}" alt="">Sebat</p><p class="small">Namazı alışkanlık hâline getir</p>
 <nav class="l-foot">${legalLinks()}</nav>
 <p class="small l-seller">${esc(SELLER.name)}${SELLER.address?` · ${esc(SELLER.address)}`:""}<br>${SELLER.email?`<a href="mailto:${SELLER.email}">${SELLER.email}</a>`:""}${SELLER.phone?` · ${esc(SELLER.phone)}`:""}</p>
-<p class="small l-pay">Güvenli ödeme: PayTR · Visa · Mastercard · Troy</p></footer>
+<p class="small l-pay">Kredi/banka kartıyla güvenli ödeme · Visa · Mastercard · Troy</p></footer>
 </div>`;
   const show=()=>{const b=document.getElementById("box");b.hidden=false;b.scrollIntoView({block:"center",behavior:"smooth"});document.getElementById("pe").focus({preventScroll:true})};
   const buy=()=>{track("buy_click");S.funnel=true;if(!S.obk)S.obk="ad";save();render();scrollTo(0,0)};

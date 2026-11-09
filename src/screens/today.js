@@ -1,3 +1,4 @@
+import {engineCardsHTML} from "./engine-cards.js";
 import {ANCHORS,LEARN,MISS,MISSFIX,TIPS} from "../content/coach.js";
 import {EZBER} from "../content/texts.js";
 import {PRAY,VCOL,VN} from "../content/vakit.js";
@@ -63,10 +64,11 @@ export function renderToday(){
     if(diff(S.lastCheck||S.start,t)>=7&&S.habits.length){const k=S.habits[S.habits.length-1].k;coach+=`<div class="chk"><h3>Haftalık değerlendirme</h3><p>${VN[k].n} kılmak artık kendiliğinden geliyor mu?</p><div class="faces">${[["😣","Hiç"],["😕","Biraz"],["🙂","Orta"],["😊","Çoğu"],["😍","Tamamen"]].map((x,i)=>`<button data-sc="${i+1}"><span>${x[0]}</span>${x[1]}</button>`).join("")}</div></div>`}
   }
   const yest=addDays(t,-1);const missY=!learning()&&dn>1&&!paused(yest)&&habitKeys(yest).some(k=>!lg(yest)[k]);
+  const ec=engineCardsHTML(t,Object.fromEntries(PRAY.map(v=>[v.k,stat(v.k,W,m)])));
   const kzN=learning()?0:kazaList().length,nl2=!learning()?nextLesson():null,dark=effectiveTheme()==="dark";
   app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>Selam ${esc(S.name)}</b><span>${mil}${hij?" · "+hij:""} · ${esc(S.city.name)}</span></span><span class="daycount">Gün ${Math.min(dn,66)}</span><button class="iconbtn" id="thm" aria-label="${dark?"Gündüz temasına geç":"Gece temasına geç"}">${ico(dark?"gunes":"ay")}</button></div>
 <div class="today-grid"><div>
-${lessonCard}${nextCard}
+${ec.html}${lessonCard}${nextCard}
 ${missY&&S.why?`<div class="tip"><span class="e">${ico("kalp")}</span><span><b>Hatırla</b>Dün olmadı ama başlarken şöyle demiştin: “${esc(S.why)}”</span></div>`:""}
 ${coach}
 <div class="tip"><span class="e">${ico("ampul")}</span><span><b>Günün hatırlatması</b>${TIPS[(dn-1)%TIPS.length]}</span></div>
@@ -78,6 +80,7 @@ ${showPushCard()?`<button class="step" id="pon"><span class="e" style="backgroun
 ${showInstallCard()?`<button class="step" id="ins"><span class="e">${ico("telefon")}</span><span><b>Sebat’ı ana ekrana ekle</b><span>${pushState()==="install"?"Vakit bildirimleri ana ekrandaki uygulamaya gelir":"Tek dokunuşla aç, internetsiz de çalışsın"}</span></span></button><button class="link" id="insx" style="padding-top:4px">Şimdi değil</button>`:""}
 ${fem()&&!p?'<button class="link" id="pz">Özel gün modunu aç</button>':""}
 </div></div>`;
+  ec.bind(app);
   if(!p)startTicker(N.from,N.to);
   const lm=lastMark();if(lm&&lm.d===t)document.querySelector(`[data-mk="${lm.k}"]`)?.classList.add("pop");
   if(lm&&N.mark===lm.d&&N.k===lm.k)document.getElementById("nk")?.classList.add("pop");

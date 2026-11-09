@@ -9,7 +9,7 @@ import {track} from "../lib/track.js";
 import {pixel} from "./pixel.js";
 
 const API="/api/pay";
-const ERR={email:"E-posta adresi geçerli görünmüyor.",name:"Adını ve soyadını yaz.",phone:"Telefon numaranı yaz (fatura için PayTR istiyor).",consent:"Devam etmek için sözleşme onayını işaretle.",
+const ERR={email:"E-posta adresi geçerli görünmüyor.",name:"Adını ve soyadını yaz.",phone:"Telefon numaranı yaz (ödeme kuruluşu fatura için istiyor).",consent:"Devam etmek için sözleşme onayını işaretle.",
   paytr:"Ödeme sayfası açılamadı. Biraz sonra tekrar dene.",paytr_unreachable:"Ödeme sağlayıcısına ulaşılamadı. Biraz sonra tekrar dene."};
 let onPaidCb=null,polling=0;
 
@@ -24,7 +24,7 @@ export function openCheckout({summary="",onPaid}){onPaidCb=onPaid;track("checkou
 <label class="lbl2">Telefon<input class="inp" id="cp" type="tel" inputmode="tel" autocomplete="tel" value="${esc(p.phone||"")}" placeholder="05xx xxx xx xx"></label>
 <label class="consent"><input type="checkbox" id="cc"><span><a href="/yasal/satis" data-legal="satis">Mesafeli satış sözleşmesini</a> ve ön bilgilendirmeyi okudum, onaylıyorum. Dijital içerik hemen teslim edildiği için yasal cayma hakkım olmadığını; ${CONFIG.REFUND_DAYS} gün içinde <a href="/yasal/iade" data-legal="iade">iade</a> isteyebileceğimi biliyorum.</span></label>
 <p class="err" id="cer"></p>
-<p class="small co-safe">🔒 Ödeme PayTR güvencesiyle alınır; kart bilgin bize ulaşmaz.</p>
+<p class="small co-safe">🔒 Ödeme lisanslı bir ödeme kuruluşu üzerinden alınır; kart bilgin bize ulaşmaz.</p>
 <details class="co-code"><summary>Erişim kodum var</summary><input class="inp" id="ccd" placeholder="Erişim kodu" autocomplete="one-time-code"><button class="btn ghost" id="ccu" style="margin-top:8px">Kodla aç</button></details>
 </div>`,`<button class="btn" id="cgo">Ödemeye geç · ${CONFIG.PRICE}</button>`,o=>{
     o.querySelectorAll("[data-legal]").forEach(a=>a.addEventListener("click",()=>{S.pay={...S.pay,name:val(o,"#cn2"),email:val(o,"#ce"),phone:val(o,"#cp")};save();closeOv()}));
@@ -44,7 +44,7 @@ async function pay(o){const er=o.querySelector("#cer"),b=o.querySelector("#cgo")
   if(!j.ok){er.textContent=ERR[j.error]||ERR.paytr;b.disabled=false;b.textContent=`Ödemeye geç · ${CONFIG.PRICE}`;return}
   S.pay={name:body.name,email:body.email.toLowerCase(),phone:body.phone,oid:j.oid,at:Date.now()};save();track("pay_start");
   o.querySelector(".ov-b").innerHTML=`<iframe class="paytr" src="https://www.paytr.com/odeme/guvenli/${encodeURIComponent(j.token)}" title="PayTR güvenli ödeme" allow="payment"></iframe>`;
-  o.querySelector(".ov-f").innerHTML=`<p class="small" style="text-align:center">Ödeme ekranı PayTR’ye aittir. Ödemen bitince plan kendiliğinden açılır.</p>`;
+  o.querySelector(".ov-f").innerHTML=`<p class="small" style="text-align:center">Ödeme ekranı ödeme kuruluşuna aittir. Ödemen bitince plan kendiliğinden açılır.</p>`;
 }
 
 /** PayTR sonuç sayfasından (iframe içinden) gelen mesaj. */

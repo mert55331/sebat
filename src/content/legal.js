@@ -10,6 +10,28 @@ export const LEGAL_UPDATED="7 Kasım 2026";
 
 /** slug → [başlık, gövde HTML] */
 export const LEGAL={
+  yaklasim:["Yaklaşımımız",()=>`
+<p>Sebat, alışkanlık ve davranış değişikliği üzerine yayımlanmış araştırmalardan yararlanır. Bu çalışmalar alışkanlık oluşumunu <b>genel olarak</b> inceler; namaz alışkanlığına özel değildir. Aşağıda her bulgunun Sebat’ta hangi özelliğe dönüştüğünü ve bunun <b>bizim ürün yorumumuz</b> olduğunu ayrı ayrı belirtiyoruz. Hiçbir kurum Sebat’ı onaylamamıştır; kesin sonuç vaat etmiyoruz.</p>
+<h2>1. Aynı bağlamda tekrar → otomatikleşme</h2>
+<p><b>Araştırma:</b> Gönüllüler her gün aynı bağlamda yeni bir davranış tekrarladığında davranış giderek otomatikleşti; otomatikleşme ortalama (medyan) 66 günde plato yaptı, ama kişiden kişiye 18 ile 254 gün arasında değişti. Tek bir günü kaçırmak süreci belirgin şekilde bozmadı.<br><small>Lally, van Jaarsveld, Potts ve Wardle (2010), European Journal of Social Psychology 40(6):998–1009. doi:10.1002/ejsp.674</small></p>
+<p><b>Sebat’ta:</b> 66 günlük yol; her vakit için aynı “an” (plan); <b>seri sayacı yok</b>, kaçırılan gün ilerlemeyi silmez; birkaç gün aradan sonra “kaldığın yerden devam” akışı.</p>
+<h2>2. Küçük ve tutarlı başlangıç, sabit ipucu</h2>
+<p><b>Araştırma:</b> Alışkanlık önerileri basit, belirli bir bağlama (zaman/yer/önceki eylem) bağlı ve tekrarlanabilir olduğunda daha uygulanabilir.<br><small>Gardner, Lally ve Wardle (2012), British Journal of General Practice 62(605):664–666. doi:10.3399/bjgp12X659466 · Wood ve Neal (2007), Psychological Review 114(4):843–863. doi:10.1037/0033-295X.114.4.843</small></p>
+<p><b>Sebat’ta:</b> Beş vakti birden değil, bir vakitle başlama; yeni vakit ancak öncekiler düzenli olunca öneriliyor (son 14 günün en az %80’i — <i>bu eşik bizim ürün kararımızdır</i>).</p>
+<h2>3. Eğer–o zaman planı</h2>
+<p><b>Araştırma:</b> “X olunca Y’yi yapacağım” biçiminde önceden kurulan planların (uygulama niyeti) hedefe ulaşmayı anlamlı ölçüde artırdığı 94 çalışmalık bir meta-analizde gösterildi (orta-yüksek etki büyüklüğü).<br><small>Gollwitzer ve Sheeran (2006), Advances in Experimental Social Psychology 38:69–119. doi:10.1016/S0065-2601(06)38002-1</small></p>
+<p><b>Sebat’ta:</b> Her vakit için “eve girince”, “yemekten önce” gibi plan; plana rağmen kaçan vakit için planı değiştirme önerisi.</p>
+<h2>4. İlerlemeyi izleme ve geri bildirim</h2>
+<p><b>Araştırma:</b> Hedefe yönelik ilerlemeyi izlemek hedefe ulaşmayı destekliyor; özellikle izleme kaydedildiğinde ve düzenli bakıldığında etki daha büyük.<br><small>Harkin ve ark. (2016), Psychological Bulletin 142(2):198–229. doi:10.1037/bul0000025</small></p>
+<p><b>Sebat’ta:</b> Kıldığın vakti senin işaretlemen (uygulama hiçbir vakti kendiliğinden kılınmış saymaz); haftalık oran, önceki haftayla karşılaştırma, 8 haftalık grafik, haftalık değerlendirme sorusu.</p>
+<h2>5. Engellere karşı plan</h2>
+<p><b>Araştırma:</b> Davranış değişikliği tekniklerinin ortak sınıflandırmasında “problem çözme / engel planlama”, “eylem planlama”, “öz-izleme” ve “hatırlatıcı ipuçları” ayrı teknikler olarak tanımlanır.<br><small>Michie ve ark. (2013), Annals of Behavioral Medicine 46(1):81–95. doi:10.1007/s12160-013-9486-6</small></p>
+<p><b>Sebat’ta:</b> Kaçan vakitte sebebi sorup ona göre öneri; aynı sebep tekrarlarsa özel strateji; geç kılma eğiliminde hatırlatmayı öne alma önerisi.</p>
+<h2>Önemli</h2>
+<ul><li>Uygulamadaki öneriler kural tabanlıdır ve her zaman senin onayınla uygulanır; nedenini kartta görürsün, istersen reddedersin.</li>
+<li>Takip odağını daraltmak ya da küçük başlamak, namazın dini hükmünü değiştirmez; yalnızca düzen kurmanı kolaylaştıran bir yöntemdir.</li>
+<li>Bu yöntemlerin Sebat kullanıcılarındaki etkisini anonim ve toplu sayılarla ölçüyoruz; sonuçlar kişiden kişiye değişir.</li></ul>`],
+
   hakkimizda:["Hakkımızda",()=>`
 <p><b>Sebat</b>, namazı öğrenmek ya da düzenli kılmak isteyenler için hazırlanmış 66 günlük kişisel bir namaz koçu uygulamasıdır. Telefonda ve bilgisayarda tarayıcıdan çalışır, ana ekrana eklenince uygulama gibi açılır.</p>
 <h2>Ne sunuyoruz?</h2>
@@ -32,7 +54,7 @@ export const LEGAL={
 <p><b>Kapsam:</b> Kişiye özel 66 günlük plan ve haftalık koçluk; 14 ders, hareket animasyonları, hafız sesi; vakit bildirimleri; kıble, zikirmatik, kaza takibi, dualar, Kur’an-ı Kerim dinleme; sonraki güncellemeler.</p>
 <p><b>Kullanım:</b> Tek kişi, en fazla 2 cihaz. Telefonda ve bilgisayarda tarayıcıdan çalışır.</p>
 <p><b>Teslimat:</b> Ödeme onaylanınca erişim, ödemede kullanılan e-posta ile hemen açılır. Bkz. <a href="/yasal/teslimat" data-legal="teslimat">Teslimat ve İade Koşulları</a>.</p>
-<p><b>Ödeme:</b> PayTR güvenli ödeme altyapısı ile kredi/banka kartı.</p>`],
+<p><b>Ödeme:</b> Lisanslı ödeme kuruluşu üzerinden kredi/banka kartı.</p>`],
 
   teslimat:["Teslimat ve İade Koşulları",()=>`
 <h2>Teslimat</h2>
@@ -46,7 +68,7 @@ export const LEGAL={
 <h2>2. Ürün</h2>
 <p>Sebat · 66 Günlük Namaz Koçu, dijital içerik / yazılım kullanım hakkı. Tek kişi, en fazla 2 cihaz, süresiz.</p>
 <h2>3. Fiyat ve ödeme</h2>
-<p>${CONFIG.PRICE}, tüm vergiler dahil, tek seferlik. Ödeme PayTR aracılığıyla kredi/banka kartı ile alınır. Ek ücret, kargo ya da abonelik yoktur.</p>
+<p>${CONFIG.PRICE}, tüm vergiler dahil, tek seferlik. Ödeme lisanslı bir ödeme kuruluşu aracılığıyla kredi/banka kartı ile alınır. Ek ücret, kargo ya da abonelik yoktur.</p>
 <h2>4. Teslimat</h2>
 <p>Ödeme onaylanınca erişim hemen, elektronik ortamda açılır.</p>
 <h2>5. Cayma hakkı</h2>
@@ -59,7 +81,8 @@ export const LEGAL={
 <p>Gizliliğin bizim için önemli. Kısaca:</p>
 <ul><li>Namaz takibin, planın ve ayarların <b>telefonunda</b> saklanır.</li>
 <li>Satın alma için e-postanın geri çevrilemez özeti ve cihaz kimliği (en fazla 2), bildirimleri açarsan şehir koordinatın ve vakit tercihlerin sunucumuzda tutulur.</li>
-<li>Kart bilgilerini yalnız PayTR işler; bize ulaşmaz.</li>
+<li>Bulut yedeğini sen açarsan ilerlemen sunucumuzda saklanır; kapatınca silinir. Verilerini istediğin an JSON dosyası olarak indirebilirsin.</li>
+<li>Kart bilgilerini yalnız ödeme kuruluşu işler; bize ulaşmaz.</li>
 <li>İbadet verilerin reklam ya da pazarlama amacıyla <b>kullanılmaz</b>, satılmaz.</li>
 <li>Verilerini istediğin an Profil › Yasal ve gizlilik › “Verilerimi sil” ile silebilirsin.</li></ul>
 <p>Ayrıntılar: <a href="/yasal/kvkk" data-legal="kvkk">KVKK Aydınlatma Metni</a>, <a href="/yasal/cerez" data-legal="cerez">Çerez Politikası</a>.</p>`],
@@ -87,11 +110,11 @@ export const LEGAL={
 <li>Pazarlama ölçümü (Meta pikseli, yalnız kayıt ve satın alma olayı): açık rızan (çerez tercihi). İbadet verilerin reklam sistemlerine <b>asla</b> gönderilmez.</li>
 </ul>
 <h2>4. Nerede saklanır, kime aktarılır?</h2>
-<p>Hesap açmadıysan verilerin <b>yalnız kendi telefonunda</b> durur. Hesap açarsan, telefon değişince kaybolmasın diye hesabına yedeklenir. Hizmet aldığımız ve verilerin işlendiği altyapı sağlayıcıları:</p>
+<p>Verilerin varsayılan olarak <b>yalnız kendi telefonunda</b> durur. Profil › Verilerim’den <b>bulut yedeği</b> açarsan, ilerlemen satın alma e-postanın özetine bağlı olarak Cloudflare sunucularında saklanır; yedeği kapattığında buluttaki kopya silinir. Hesap açarsan, telefon değişince kaybolmasın diye hesabına yedeklenir. Hizmet aldığımız ve verilerin işlendiği altyapı sağlayıcıları:</p>
 <ul>
 <li>Barındırma, erişim ve bildirim sunucusu: Cloudflare, Inc. (ABD; küresel sunucular)</li>
 <li>Hesap ve yedekleme (hesap açılırsa): Google Firebase (Google LLC, ABD/AB sunucuları)</li>
-<li>Ödeme: PayTR Ödeme ve Elektronik Para Kuruluşu A.Ş. (Türkiye). Ödeme için ad soyad, e-posta ve telefon PayTR’ye iletilir; kart bilgilerini yalnız PayTR işler.</li>
+<li>Ödeme: satın alma sırasında adı belirtilen lisanslı ödeme kuruluşu (Türkiye). Ödeme için ad soyad, e-posta ve telefon bu kuruluşa iletilir; kart bilgilerini yalnız o işler.</li>
 <li>Pazarlama ölçümü (yalnız çerez onayı verirsen): Meta Platforms Ireland Ltd.</li>
 </ul>
 <p>Bu sağlayıcıların sunucuları yurt dışında olabilir. Yurt dışına aktarım KVKK m.9 uyarınca açık rızana ya da Kurul'un öngördüğü standart sözleşmelere dayanır. Veriler kamu kurumlarına ancak kanunen zorunlu olduğunda verilir.</p>
@@ -119,7 +142,7 @@ export const LEGAL={
 <h2>3. Ürün ve fiyat</h2>
 <ul><li>Ürün: Sebat uygulaması, süresiz kişisel kullanım hakkı (tek kullanıcı, en fazla 2 cihaz).</li>
 <li>Fiyat: ${CONFIG.PRICE} (KDV dahil), tek seferlik. Abonelik ve otomatik yenileme yoktur.</li>
-<li>Ödeme: PayTR güvenli ödeme altyapısı ile kredi/banka kartı. Kart bilgileri Satıcı’ya iletilmez.</li></ul>
+<li>Ödeme: lisanslı ödeme kuruluşu üzerinden kredi/banka kartı. Kart bilgileri Satıcı’ya iletilmez.</li></ul>
 <h2>4. Teslimat</h2>
 <p>Ürün dijitaldir; fiziksel teslimat yoktur. Ödeme onaylanınca erişim, satın almada kullanılan e-posta adresiyle hemen açılır. Teslim, erişimin açıldığı andır.</p>
 <h2>5. Cayma hakkı</h2>
@@ -159,4 +182,4 @@ export const LEGAL={
 <p>Uygulamaya ulaşamıyorsan ${mail()} adresine hesabının e-postasından "Hesap silme" konusuyla yaz. En geç 30 gün içinde silinir ve sana bildirilir.</p>
 <p>Satın alma ve fatura kayıtları vergi mevzuatı gereği saklanmak zorundadır; bunlar ibadet verisi içermez.</p>`]
 };
-export const LEGAL_LIST=[["hakkimizda","Hakkımızda"],["iletisim","İletişim"],["urun","Ürün ve fiyat"],["onbilgi","Ön bilgilendirme formu"],["satis","Mesafeli satış sözleşmesi"],["teslimat","Teslimat ve iade koşulları"],["iade","İade politikası"],["gizlilik","Gizlilik politikası"],["kvkk","KVKK aydınlatma metni"],["riza","Açık rıza metni"],["cerez","Çerez politikası"],["hesap-silme","Hesap ve veri silme"]];
+export const LEGAL_LIST=[["yaklasim","Yaklaşımımız"],["hakkimizda","Hakkımızda"],["iletisim","İletişim"],["urun","Ürün ve fiyat"],["onbilgi","Ön bilgilendirme formu"],["satis","Mesafeli satış sözleşmesi"],["teslimat","Teslimat ve iade koşulları"],["iade","İade politikası"],["gizlilik","Gizlilik politikası"],["kvkk","KVKK aydınlatma metni"],["riza","Açık rıza metni"],["cerez","Çerez politikası"],["hesap-silme","Hesap ve veri silme"]];

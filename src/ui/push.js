@@ -25,7 +25,7 @@ function prefs(){const n=S.notif||{},t=today();
   const mine=S.habits.map(h=>h.k),vakits=n.all||!mine.length?PRAY.map(v=>v.k):mine;
   const done={};for(const d of [addDays(t,-1),t])done[d]=Object.keys(S.log[d]||{});
   return{lat:S.city.lat,lng:S.city.lng,tz:S.city.tz,vakits,start:true,before:+(n.before??30),
-    quiet:n.quiet===false?null:{from:n.qFrom||"23:00",to:n.qTo||"06:00"},done,pausedFrom:S.pauseFrom||null}}
+    quiet:n.quiet===false?null:{from:n.qFrom||"23:00",to:n.qTo||"06:00"},done,pausedFrom:S.pauseFrom||null,plans:Object.fromEntries(vakits.filter(k=>S.plans?.[k]).map(k=>[k,S.plans[k]]))}}
 
 const b64=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 let lastSent="";

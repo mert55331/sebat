@@ -140,11 +140,11 @@ ${inside.map(([e,t,d])=>`<div class="pitem${S.paid?"":" locked"}"><span class="e
 <div class="perks">${perks.map(([e,t])=>`<div><span>${e}</span>${t}</div>`).join("")}</div></div>
 <div class="card" style="margin-top:12px"><p class="pt">Yolun <small>66 gün</small></p><ol class="road">${road}</ol></div>
 <div class="card why2" style="margin-top:12px"><p class="pt">Neden işe yarar?</p>
-<p><b>66 gün.</b> Araştırmalar yeni bir davranışın otomatikleşmesinin ortalama 66 gün sürdüğünü gösteriyor; yolun bu yüzden 66 gün.</p>
+<p><b>66 gün.</b> Bir araştırmada yeni bir davranışın otomatikleşmesi ortalama 66 gün sürdü (kişiden kişiye çok değişiyor); yolun bu yüzden 66 gün ve bir günü kaçırmak ilerlemeni silmez.</p>
 <p><b>Küçük başlangıç.</b> Beş vakti birden değil, birer birer: her yeni vakit, öncekiler oturunca gelir.</p>
-<p><b>Önceden kurulan plan.</b> “Eve girince kılarım” gibi net bir plan niyeti davranışa çevirmeyi kolaylaştırır; her vakit için birlikte kuracağız.</p></div>
+<p><b>Önceden kurulan plan.</b> “Eve girince kılarım” gibi net bir plan niyeti davranışa çevirmeyi kolaylaştırır; her vakit için birlikte kuracağız.</p><p class="small"><a href="/yasal/yaklasim" data-legal="yaklasim">Kaynaklar ve yaklaşımımız ›</a></p></div>
 <div class="card" style="margin-top:12px;text-align:center"><p class="small" style="margin:0">Bu yolu</p><p style="font-size:20px;font-weight:900;margin:2px 0 0">“${esc(S.why)}”</p><p class="small" style="margin:2px 0 0">için başlatıyorsun.</p></div>
-${S.paid?"":`<div class="pricebox"><p class="pb-p">${CONFIG.PRICE}<small>tek seferlik</small></p><p class="pb-d">günde yaklaşık ${perDay} TL · abonelik yok</p><ul><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li><li>Telefon değişse de erişimin sürer (2 cihaz)</li><li>Güvenli ödeme: PayTR</li></ul></div>`}
+${S.paid?"":`<div class="pricebox"><p class="pb-p">${CONFIG.PRICE}<small>tek seferlik</small></p><p class="pb-d">günde yaklaşık ${perDay} TL · abonelik yok</p><ul><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li><li>Telefon değişse de erişimin sürer (2 cihaz)</li><li>Kart bilgin bize ulaşmaz, güvenli ödeme</li></ul></div>`}
 <button class="btn" id="go" style="margin:14px 0 8px">${ico("tik")}Planımı başlat${S.paid?"":` · ${CONFIG.PRICE}`}</button><button class="link" id="bk" style="margin-bottom:24px">‹ Cevaplarımı düzenle</button></section>`;
   const $=id=>document.getElementById(id);
   $("bk").addEventListener("click",()=>{delete S._rev;S.obk=steps().at(-1);save();render();scrollTo(0,0)});

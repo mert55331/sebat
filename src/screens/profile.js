@@ -17,6 +17,7 @@ import {planProfile} from "../lib/plan.js";
 import {legalLinks} from "./legal.js";
 import {setCookie} from "../ui/pixel.js";
 import {track} from "../lib/track.js";
+import {canBackup,backupOn,enableBackup,disableBackup,exportJSON,importJSON} from "../ui/backup.js";
 import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
 
 export function renderProfile(){
@@ -48,6 +49,10 @@ ${env().standalone?"":`<div class="sw"><span class="si">${ico("telefon")}</span>
 ${signedIn()?`<p class="sec">Hesap</p>
 <div class="card"><div class="sw"><span class="si">${ico("kisi")}</span><span class="sl">E-posta<small>${esc(session.owner.email||"")}</small></span><button class="pill" id="lo">Çıkış yap</button></div>
 <p class="small" style="padding:8px 0 0">İlerlemen hesabına kaydediliyor; başka bir telefonda aynı e-postayla giriş yaparsan kaldığın yerden devam edersin.</p></div>`:""}
+<p class="sec">Verilerim</p>
+<div class="card">${canBackup()?`<div class="sw"><span class="si">${ico("kalkan")}</span><span class="sl">Buluta yedekle<small>${backupOn()?(S.backup.at?`Son yedek: ${new Date(S.backup.at).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:"Açık"):"Telefon değişince ilerlemen geri gelir. Satın alma e-postana bağlı, şifreli bağlantıyla saklanır."}</small></span><button class="tog" id="bk1" aria-pressed="${backupOn()}"></button></div>`:""}
+<div class="sw"><span class="si">${ico("kitap")}</span><span class="sl">Verilerimi indir<small>Tüm kayıtların, JSON dosyası olarak</small></span><button class="pill" id="exp">İndir</button></div>
+<div class="sw"><span class="si">${ico("takvim")}</span><span class="sl">Dosyadan geri yükle<small>Daha önce indirdiğin Sebat dosyası</small></span><button class="pill" id="impb">Seç</button><input type="file" id="imp" accept="application/json,.json" hidden></div></div>
 <p class="sec">Yasal ve gizlilik</p>
 <div class="card"><div class="legal-links">${legalLinks()}</div>
 ${CONFIG.META_PIXEL?`<div class="sw"><span class="sl">Çerez tercihi<small>Pazarlama ölçümü (Meta pikseli)</small></span><span class="seg" role="group" aria-label="Çerez tercihi">${[["need","Zorunlu"],["all","Hepsi"]].map(([v,l])=>`<button data-ck="${v}" aria-pressed="${(S.cookie||"need")===v}">${l}</button>`).join("")}</span></div>`:""}
@@ -110,6 +115,11 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("fl")?.addEventListener("click",()=>{LEARN.forEach((_,i)=>S.lessons[i]=true);save();readyScreen()});
   app.querySelectorAll("[data-ck]").forEach(b=>b.addEventListener("click",()=>{setCookie(b.dataset.ck);render()}));
   $("del").addEventListener("click",deleteAll);
+  $("bk1")?.addEventListener("click",async e=>{e.currentTarget.disabled=true;try{if(backupOn()){await disableBackup(true);toast("Yedek kapandı ve buluttaki kopya silindi.")}else{await enableBackup();track("backup_on");toast("Yedek açık.")}}catch(err){toast("Yedek şu an güncellenemedi; internetini kontrol et.")}render()});
+  $("exp").addEventListener("click",()=>{exportJSON();track("export")});
+  $("impb").addEventListener("click",()=>$("imp").click());
+  $("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(!confirm("Bu cihazdaki ilerleme, dosyadakiyle değiştirilsin mi?"))return;
+    try{await importJSON(f);toast("Veriler geri yüklendi.");render()}catch(err){toast(err.message||"Dosya okunamadı.")}});
   // Yönetici modu: sürüm satırına 7 kez dokun (yalnız bu cihazda demo araçlarını açar/kapatır).
   let taps=0;$("ver").addEventListener("click",()=>{if(++taps<7)return;taps=0;S.admin=!S.admin;save();toast(S.admin?"Yönetici modu açık.":"Yönetici modu kapalı.");render()});
 }
@@ -124,6 +134,7 @@ async function deleteAll(){
   if(!confirm("Tüm ilerlemen, ayarların"+(signedIn()?", hesabın":"")+" ve bildirim aboneliğin silinsin mi? Bu işlem geri alınamaz."))return;
   track("delete");
   if(pushOn())await disablePush().catch(()=>{});
+  await disableBackup(true).catch(()=>{});
   if(signedIn()){try{await (await import("../cloud/account.js")).deleteAccount();return}catch(e){toast(String(e?.message||"Hesap silinemedi. Çıkış yapıp tekrar giriş yaptıktan sonra dene."));return}}
   replaceState();try{localStorage.clear()}catch(e){/* yok */}
   location.replace("/");

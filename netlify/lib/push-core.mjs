@@ -24,7 +24,9 @@ export function cleanPrefs(p){
   const quiet=p.quiet&&isHHMM(p.quiet.from)&&isHHMM(p.quiet.to)?{from:p.quiet.from,to:p.quiet.to}:null;
   const done={};if(p.done&&typeof p.done==="object")for(const[d,ks]of Object.entries(p.done).slice(-3))if(/^\d{4}-\d\d-\d\d$/.test(d)&&Array.isArray(ks))done[d]=ks.filter(k=>KEYS.includes(k));
   const pausedFrom=typeof p.pausedFrom==="string"&&/^\d{4}-\d\d-\d\d$/.test(p.pausedFrom)?p.pausedFrom:null;
-  return{lat,lng,tz,vakits,start:p.start!==false,before,quiet,done,pausedFrom};
+  // Kişisel plan metinleri (ör. "Eve girince"): bildirimde gösterilir; kısa, düz metin.
+  const plans={};if(p.plans&&typeof p.plans==="object")for(const k of KEYS){const v=p.plans[k];if(typeof v==="string"&&v.trim())plans[k]=v.replace(/[<>]/g,"").trim().slice(0,40)}
+  return{lat,lng,tz,vakits,start:p.start!==false,before,quiet,done,pausedFrom,plans};
 }
 
 /** HTTP uç noktası: ?a=key | subscribe | unsubscribe | done | test */
