@@ -1,5 +1,43 @@
 # Namaz eğitimi görselleri — durum ve ihtiyaç şartnamesi
 
+## DURUM: Görüntüleyici HAZIR, premium illüstrasyon seti EKSİK
+Uygulama, aşağıdaki dosyalar konduğu anda ek kod gerekmeden illüstrasyonlu eğitime geçer (`src/ui/illus.js`).
+Öncelik: illüstrasyon seti > lisanslı 3D model > basit figür (yalnız ikisi de yoksa).
+
+### Dosya listesi (her karakter için 11 duruş × 2 çözünürlük = 22 dosya; toplam 44)
+`public/egitim/erkek/` ve `public/egitim/kadin/` altına:
+| Dosya | Duruş |
+|---|---|
+| niyet.webp | Ayakta duruş (eller yanda) |
+| tekbir.webp | İftitah tekbiri |
+| kiyam.webp | Kıyam (eller bağlı) |
+| ruku.webp | Rükû |
+| kavme.webp | Rükûdan doğrulma |
+| diz.webp | Secdeye iniş (dizler yerde) |
+| secde.webp | Secde |
+| celse.webp | İki secde arası oturuş |
+| oturus.webp | Tahiyyat oturuşu (kade) |
+| selamR.webp | Selam — sağa |
+| selamL.webp | Selam — sola |
+Her biri için ayrıca `@2x` (ör. `kiyam@2x.webp`).
+
+**Format:** WebP, 1x = 800×1000 px, 2x = 1600×2000 px (4:5), kalite ~82, şeffaf zemin (alfa) tercih; tek dosya ≤ 120 KB (2x). Karakter tüm karelerde aynı ölçek ve aynı zemin çizgisinde; aynı kamera açısı (önerilen: 3/4 ön-yan, kıble sağ). Uygulama arka planı açık/koyu temada yumuşak gradyan, gölge dosyada hafif (zemin teması) olmalı.
+
+**Uygulamada doğrulandı (geçici test kareleriyle, yayında değil):** 11 duruş × 2 karakter yüklendi; duruşlar arası yumuşak geçiş (crossfade, gerçek iki çizim arasında, sahte ara hareket yok), "tekrar incele", hareket azaltmada geçişsiz; hareketin adı üstte, görsel ~40vh, açıklama ve kontroller altta.
+
+### Temin yolları (önerilen sırayla)
+1. **Isması illüstratör** (en kaliteli, lisansı net): bu şartnameyi ve dosya listesini ver; önce 1 karakter × 3 duruş (kıyam, rükû, secde) deneme çizimi iste, onaylanınca tamamı.
+2. **Hazır lisanslı set**: araştırmada erkek+kadın, tüm adımları kapsayan, tek dilde ve lisansı açık bir set bulunamadı; IconScout / Envato Elements / Freepik Premium'da "salah / namaz positions" aranabilir — tutarlılık ve kıyafet uygunluğu tek tek kontrol edilmeli, lisansın "uygulama içinde ticari kullanım"ı kapsadığı yazılı olmalı.
+3. **AI görsel aracıyla (sahibin hesabıyla)**: aynı karakter referansıyla tutarlı üretim mümkün ama eller, parmaklar ve secde duruşu sık bozulur; her kare aşağıdaki kontrol listesinden geçmeden kullanılmamalı. Aracın ticari kullanım şartları kontrol edilmeli.
+
+### Kalite kontrol listesi (her kare)
+- El sayısı/parmaklar doğru, eklemler doğal; ayaklar yere basıyor, zemine batma yok.
+- Erkek: tekbirde baş parmaklar kulak memesine yakın; kıyamda eller göbek altı, sağ el sol bileğin üstünde; rükûda sırt ve baş düz, eller dizleri kavrar; secdede alın+burun yerde, dirsekler yerden ve yanlardan ayrık, ayak parmakları kıbleye; kadede sol ayak üstüne oturma, sağ ayak dik.
+- Kadın: tekbirde eller omuz hizası; kıyamda eller göğüs üzerinde; rükûda hafif eğilme; secdede kollar yana yakın, karın uyluklara yakın; kadede teverrük (ayaklar sağ yana).
+- Kıyafet: erkek diz altı örtülü, bol; kadın yüz ve eller dışında örtülü, başörtüsü düzgün (secdede de).
+- 11 karede aynı yüz, aynı kıyafet, aynı ışık, aynı ölçek.
+- Bir din görevlisinin onayı.
+
 ## Şu anki çözüm (geçici, yayında)
 - Figür `src/lib/figure.js` içinde eklem açılarıyla (gövde, kol, ön kol, uyluk, baldır, ayak, baş) hesaplanan bir iskelettir; duruşlar arası geçiş bu açıların yumuşak ara değerleriyle yapılır (`src/ui/player.js`).
 - Önceki görünüm (ten rengi, takke, göz noktası, turuncu seccade) amatör duruyordu. Hareket motoruna dokunmadan görünüm **tek renkli piktograma** çevrildi (`styles.css` › "Namaz eğitimi: piktogram figür"): yüz ve kıyafet ayrıntısı yok, tabela piktogramı dili; kadın figürde başörtüsü silüeti ve daha hafif rükû eğimi korunur.

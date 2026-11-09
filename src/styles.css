@@ -829,3 +829,20 @@ body.atmo .g-week{background:transparent}
 .v3d-replay{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);font-size:20px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .adm{max-width:520px;margin:0 auto;padding-bottom:40px}.adm h1{margin:8px 0 6px}.adm-acts{display:grid;gap:8px;margin-top:14px}
 .adm-out{margin-top:14px}.adm-pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+/* ===== 2D illüstrasyon eğitim alanı ===== */
+.stage2d{position:relative;width:100%;aspect-ratio:4/5;max-height:440px;border-radius:22px;overflow:hidden;
+  background:radial-gradient(90% 70% at 50% 30%,#FFFFFF,#ECEEF6 75%);box-shadow:inset 0 0 0 1px var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stage2d{background:radial-gradient(90% 70% at 50% 30%,#262B40,#141724 75%)}}
+:root[data-theme="dark"] .stage2d{background:radial-gradient(90% 70% at 50% 30%,#262B40,#141724 75%)}
+.stage2d .il{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.985);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.stage2d .il.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.stage2d .il{transition:none;transform:none}}
+.stage2d,.stage3d{max-height:min(46vh,440px);aspect-ratio:auto;height:min(46vh,440px)}
+.v3d-replay{top:10px;bottom:auto}
+.player .pn{margin-top:4px}
+/* Eğitim ekranı düzeni: rekât + hareketin adı üstte (hep görünür), sonra görsel, ilerleme, açıklama, kontroller, okunacaklar */
+.player{display:flex;flex-direction:column}
+.player .prk{order:1;margin:0}.player .pn{order:2;margin:0 0 10px;font-size:26px;letter-spacing:-.02em}
+.player>.stage,.player>.stage2d,.player>.stage3d{order:3}
+.player .pbar{order:4}.player .ps{order:5}.player .pctl{order:6}.player>*:not(.prk):not(.pn):not(.stage):not(.stage2d):not(.stage3d):not(.pbar):not(.ps):not(.pctl){order:7}
+.stage2d,.stage3d{height:min(40vh,420px)}
