@@ -42,7 +42,8 @@ export function makePayApi({store,env={},fetcher=fetch,now=()=>Date.now()}){
         user_basket:Buffer.from(JSON.stringify([[PRODUCT,price,1]])).toString("base64"),no_installment:"1",max_installment:"0",currency:"TL",test_mode:env.PAYTR_TEST_MODE==="1"?"1":"0"};
       const body=new URLSearchParams({...f,paytr_token:tokenHash(env,f),debug_on:env.PAYTR_TEST_MODE==="1"?"1":"0",timeout_limit:"30",lang:"tr",
         user_name:name,user_address:"Dijital ürün - adres gerekmez",user_phone:phone,merchant_ok_url:origin+"/odeme-sonuc?d=ok",merchant_fail_url:origin+"/odeme-sonuc?d=hata"});
-      await store.setJSON("pend/"+oid,{h:emailHash(email),at:now()});
+      const device=/^[a-z0-9-]{8,64}$/i.test(String(b.device||""))?String(b.device):null;
+      await store.setJSON("pend/"+oid,{h:emailHash(email),at:now(),device});  // erişimi yalnız ödemeyi başlatan cihaz sipariş noyla açabilir
       let r;try{r=await fetcher("https://www.paytr.com/odeme/api/get-token",{method:"POST",body,headers:{"content-type":"application/x-www-form-urlencoded"}})}catch(e){return json({error:"paytr_unreachable"},502)}
       const j=await r.json().catch(()=>({}));
       if(j.status!=="success")return json({error:"paytr",reason:String(j.reason||r.status).slice(0,200)},502);

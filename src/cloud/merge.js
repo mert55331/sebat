@@ -1,7 +1,7 @@
 // Cihaz durumu ile hesaptaki durumu birleştirme kuralları. Saf fonksiyonlar; Firebase'e bağımlı değil.
 
 /** Yalnız bu cihaza ait alanlar: hesaba yazılmaz, hesaptan gelen durum bunları ezmez. */
-export const LOCAL_ONLY=["tab","_rev","installHide","z","theme","voice","sound","zikrVoice","push","pushHide","lic","admin","cookie"];
+export const LOCAL_ONLY=["tab","_rev","installHide","z","theme","voice","sound","zikrVoice","push","pushHide","lic","admin","cookie","backup","pay"];
 
 export function toCloud(S){const o={};for(const k of Object.keys(S))if(!LOCAL_ONLY.includes(k))o[k]=S[k];return JSON.stringify(o)}
 export function fromCloud(json,S){const o=JSON.parse(json);for(const k of LOCAL_ONLY)if(k in S)o[k]=S[k];else delete o[k];return o}

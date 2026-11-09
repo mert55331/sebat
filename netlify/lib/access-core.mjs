@@ -25,6 +25,12 @@ export async function revoke(store,{email,order}){
   const h=email?emailHash(email):order!=null?await store.get("order/"+order):null;if(!h)return false;
   const k="paid/"+h,rec=await store.get(k,{type:"json"});if(!rec)return false;rec.revoked=true;await store.setJSON(k,rec);return true}
 
+/** Aktivasyon kodu: 12 karakter (karışabilen harfler yok), tek kullanımlık, 30 gün geçerli; yalnız özeti saklanır. */
+const ALPH="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+export async function newActivationCode(store,h,now=Date.now()){let c="";while(c.length<12)for(const x of randomBytes(16))if(x<248&&c.length<12)c+=ALPH[x%31]; // 248=8·31: eşit dağılım
+  await store.setJSON("act/"+emailHash(c),{h,exp:now+30*864e5,used:false});return c.match(/.{4}/g).join("-")}
+
 /** Shopify webhook imzası: gövdenin HMAC-SHA256'sı (base64), X-Shopify-Hmac-Sha256 başlığında. */
 export const shopifyOk=(raw,header,secretKey)=>!!secretKey&&!!header&&same(createHmac("sha256",secretKey).update(raw,"utf8").digest("base64"),header);
 
@@ -48,22 +54,33 @@ export function makeAccessApi({store,env={},now=()=>Date.now()}){
     if(a==="grant"||a==="revoke"||a==="reset"){
       if(!env.ACCESS_ADMIN_KEY||!same(b.key||"",env.ACCESS_ADMIN_KEY))return json({error:"auth"},401);
       const email=normEmail(b.email);if(!isEmail(email))return json({error:"email"},400);
-      if(a==="grant"){await grant(store,email,{src:"manual",now:now()});return json({ok:true})}
+      if(a==="grant"){await grant(store,email,{src:"manual",now:now()});return json({ok:true,code:await newActivationCode(store,emailHash(email),now())})}
+      if(a==="code"){if(!await store.get("paid/"+emailHash(email),{type:"json"}))return json({error:"not_found"},404);return json({ok:true,code:await newActivationCode(store,emailHash(email),now())})}
       if(a==="revoke")return json({ok:await revoke(store,{email})});
       const k="paid/"+emailHash(email),rec=await store.get(k,{type:"json"});if(!rec)return json({ok:false});rec.devices=[];await store.setJSON(k,rec);return json({ok:true});
     }
-    // Uygulama: satın alınan e-postayla bu cihazı etkinleştir
+    // Uygulama: bu cihazı etkinleştir. Yalnız e-posta YETMEZ; üç kanıttan biri gerekir:
+    //  1) e-posta doğrulama jetonu (auth-core: tek kullanımlık kod) — kimlik kanıtı,
+    //  2) satıcının verdiği tek kullanımlık aktivasyon kodu,
+    //  3) ödemeyi bu cihazın başlattığı sipariş (sipariş no + aynı cihaz kimliği).
+    // Satın alma (paid kaydı) ayrıca ve her durumda kontrol edilir.
     if(a==="claim"){
-      const email=normEmail(b.email),device=String(b.device||"");
-      if(!isEmail(email))return json({error:"email"},400);if(!/^[a-z0-9-]{8,64}$/i.test(device))return json({error:"device"},400);
-      const k="paid/"+emailHash(email),rec=await store.get(k,{type:"json"});
+      const device=String(b.device||"");if(!/^[a-z0-9-]{8,64}$/i.test(device))return json({error:"device"},400);
+      let h=null,codeKey=null;
+      if(b.auth){const t=await verify(store,b.auth);if(!t||t.kind!=="auth"||!(t.exp>now()))return json({error:"auth"},401);h=t.h}
+      else if(b.code){const c=normCode(b.code);if(c.length<8)return json({error:"code"},400);codeKey="act/"+emailHash(c);const r=await store.get(codeKey,{type:"json"});
+        if(!r||r.used||r.exp<now())return json({error:"code"},401);h=r.h}
+      else if(b.order){const p=await store.get("pend/"+String(b.order),{type:"json"});if(!p||!p.done||p.device!==device)return json({error:"order"},401);h=p.h}
+      else return json({error:"proof"},401);
+      const k="paid/"+h,rec=await store.get(k,{type:"json"});
       if(!rec)return json({error:"not_found"},404);if(rec.revoked)return json({error:"revoked"},403);
       if(!rec.devices.includes(device)){if(rec.devices.length>=MAX_DEVICES)return json({error:"devices",max:MAX_DEVICES},409);rec.devices.push(device);await store.setJSON(k,rec)}
-      return json({ok:true,token:await sign(store,{h:emailHash(email),d:device})});
+      if(codeKey){const r=await store.get(codeKey,{type:"json"});r.used=now();await store.setJSON(codeKey,r)}
+      return json({ok:true,token:await sign(store,{kind:"lic",h,d:device})});
     }
     // Uygulama: erişim hâlâ geçerli mi (iade kontrolü)
     if(a==="check"){
-      const t=await verify(store,b.token);if(!t)return json({ok:false,error:"token"},401);
+      const t=await verify(store,b.token);if(!t||(t.kind&&t.kind!=="lic"))return json({ok:false,error:"token"},401);
       const rec=await store.get("paid/"+t.h,{type:"json"});
       if(!rec||rec.revoked)return json({ok:false,revoked:true});
       return json({ok:rec.devices.includes(t.d),revoked:false});

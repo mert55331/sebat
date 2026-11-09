@@ -1,5 +1,5 @@
 // İlk ekran (tanıtım ve satış): uygulamanın ekranından bir görünüm, özellikler, nasıl çalıştığı, 66 günlük yol, fiyat, SSS.
-import {claim} from "../ui/access.js";
+import {openActivate} from "../ui/activate.js";
 import {legalLinks} from "./legal.js";
 import {track} from "../lib/track.js";
 import {CONFIG,SELLER} from "../config.js";
@@ -26,7 +26,6 @@ function phone(){
 <div class="badge b1">${ico("tik")} İkindi kılındı</div><div class="badge b2">${ico("kible")} Kıble 152°</div>`}
 
 export function renderLanding(){
-  const launched=CONFIG.SHOP_URL!=="#";
   const feats=[
     ["filiz","Bilmiyorsan öğrenerek başla","Günde 5 dakikalık 14 dersle abdestten son oturuşa kadar. Her hareketi figürle adım adım izle."],
     ["takvim","Vakit takibi ve hatırlatma","Şehrine göre vakitler, vakit girince bildirim. Kaçırırsan kaza olarak kaydedilir; seri baskısı yok."],
@@ -46,9 +45,7 @@ export function renderLanding(){
     <p class="l-eyebrow">Kişisel namaz koçu · 66 gün</p>
     <h1>Namazı hayatının kalıcı bir parçası yap.</h1>
     <p class="lead">1 dakikalık <b>ücretsiz analizle</b> nerede olduğunu gör: namaz bilgin, kıldığın vakitler, seni zorlayanlar. Sonra sana özel 66 günlük planla adım adım ilerle.</p>
-    <div class="l-cta"><button class="btn" id="buy">Ücretsiz analizi başlat</button><p class="small l-sub">1 dakika · kayıt gerekmez · ücretsiz</p><div class="l-trust"><span>✓ Sana göre 66 günlük yol</span><span>✓ Şehrine göre vakitler</span><span>✓ ${CONFIG.REFUND_DAYS} gün iade</span></div><button class="link" id="has">${launched?"Satın aldım, uygulamayı aç":"Satın aldım / erişim kodum var"}</button></div>
-    <div id="box" hidden><p class="small" style="margin:0 0 6px">Ödemede kullandığın e-posta adresini yaz; bu cihazda uygulaman açılsın (en fazla 2 cihaz).</p><input class="inp" id="pe" type="email" placeholder="E-posta adresin" autocomplete="email" inputmode="email"><p class="err" id="per"></p><button class="btn" id="claim">Erişimimi aç</button>
-${launched?"":`<p class="small" style="margin:14px 0 6px">Satış başlamadan önce: ön erişim kodu</p><input class="inp" id="cd" placeholder="Erişim kodu" autocomplete="one-time-code"><p class="err" id="er"></p><button class="btn ghost" id="use">Kodla aç</button>`}</div>
+    <div class="l-cta"><button class="btn" id="buy">Ücretsiz analizi başlat</button><p class="small l-sub">1 dakika · kayıt gerekmez · ücretsiz</p><div class="l-trust"><span>✓ Sana göre 66 günlük yol</span><span>✓ Şehrine göre vakitler</span><span>✓ ${CONFIG.REFUND_DAYS} gün iade</span></div><button class="link" id="has">Satın aldım, uygulamayı aç</button></div>
   </div>
   <div class="l-visual">${phone()}</div>
 </section>
@@ -65,14 +62,9 @@ ${launched?"":`<p class="small" style="margin:14px 0 6px">Satış başlamadan ö
 <p class="small l-seller">${esc(SELLER.name)}${SELLER.address?` · ${esc(SELLER.address)}`:""}<br>${SELLER.email?`<a href="mailto:${SELLER.email}">${SELLER.email}</a>`:""}${SELLER.phone?` · ${esc(SELLER.phone)}`:""}</p>
 <p class="small l-pay">Kredi/banka kartıyla güvenli ödeme · Visa · Mastercard · Troy</p></footer>
 </div>`;
-  const show=()=>{const b=document.getElementById("box");b.hidden=false;b.scrollIntoView({block:"center",behavior:"smooth"});document.getElementById("pe").focus({preventScroll:true})};
   const buy=()=>{track("buy_click");S.funnel=true;if(!S.obk)S.obk="ad";save();render();scrollTo(0,0)};
   document.getElementById("buy").addEventListener("click",buy);document.getElementById("buy2").addEventListener("click",buy);
-  document.getElementById("has").addEventListener("click",show);
+  document.getElementById("has").addEventListener("click",()=>openActivate());
   document.getElementById("lgn")?.addEventListener("click",()=>{session.wantLogin=true;render();scrollTo(0,0)});
-  document.getElementById("claim").addEventListener("click",async e=>{const b=e.currentTarget,em=document.getElementById("pe").value.trim(),er=document.getElementById("per");
-    if(!em){er.textContent="E-postanı yaz.";return}b.disabled=true;b.textContent="Kontrol ediliyor…";er.textContent="";
-    try{await claim(em);track("code_used");render();scrollTo(0,0)}catch(err){er.textContent=err.message;b.disabled=false;b.textContent="Erişimimi aç"}});
-  document.getElementById("use")?.addEventListener("click",()=>{if(!document.getElementById("cd").value.trim()){document.getElementById("er").textContent="Kodu yaz.";return}S.paid=true;save();track("code_used");render();scrollTo(0,0)});
   track("landing");
 }

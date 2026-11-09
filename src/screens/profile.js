@@ -50,7 +50,7 @@ ${signedIn()?`<p class="sec">Hesap</p>
 <div class="card"><div class="sw"><span class="si">${ico("kisi")}</span><span class="sl">E-posta<small>${esc(session.owner.email||"")}</small></span><button class="pill" id="lo">Çıkış yap</button></div>
 <p class="small" style="padding:8px 0 0">İlerlemen hesabına kaydediliyor; başka bir telefonda aynı e-postayla giriş yaparsan kaldığın yerden devam edersin.</p></div>`:""}
 <p class="sec">Verilerim</p>
-<div class="card">${canBackup()?`<div class="sw"><span class="si">${ico("kalkan")}</span><span class="sl">Buluta yedekle<small>${backupOn()?(S.backup.at?`Son yedek: ${new Date(S.backup.at).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:"Açık"):"Telefon değişince ilerlemen geri gelir. Satın alma e-postana bağlı, şifreli bağlantıyla saklanır."}</small></span><button class="tog" id="bk1" aria-pressed="${backupOn()}"></button></div>`:""}
+<div class="card">${canBackup()?`<div class="sw"><span class="si">${ico("kalkan")}</span><span class="sl">Buluta yedekle<small>${backupOn()?(S.backup.at?`Uçtan uca şifreli · son yedek: ${new Date(S.backup.at).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:"Açık"):"Telefon değişince ilerlemen geri gelir. Cihazında, yalnız senin bildiğin kurtarma koduyla şifrelenir; biz bile okuyamayız."}</small></span><button class="tog" id="bk1" aria-pressed="${backupOn()}"></button></div>`:""}
 <div class="sw"><span class="si">${ico("kitap")}</span><span class="sl">Verilerimi indir<small>Tüm kayıtların, JSON dosyası olarak</small></span><button class="pill" id="exp">İndir</button></div>
 <div class="sw"><span class="si">${ico("takvim")}</span><span class="sl">Dosyadan geri yükle<small>Daha önce indirdiğin Sebat dosyası</small></span><button class="pill" id="impb">Seç</button><input type="file" id="imp" accept="application/json,.json" hidden></div></div>
 <p class="sec">Yasal ve gizlilik</p>
@@ -61,7 +61,7 @@ ${isAdmin()?`<details class="card" style="margin-top:12px"><summary style="font-
 <p class="small" style="margin:8px 0">Netlify'daki ACCESS_ADMIN_KEY ile çalışır (anahtar yalnız bu cihazda saklanır).</p>
 <input class="inp" id="ak" type="password" placeholder="Yönetici anahtarı" value="${esc(adminKey())}" style="font-size:16px">
 <input class="inp" id="ae" type="email" placeholder="Müşteri e-postası" style="font-size:16px;margin-top:8px">
-<div class="chips" style="margin-top:8px"><button class="chip" data-adm="grant">Erişim ver</button><button class="chip" data-adm="revoke">Erişimi kapat</button><button class="chip" data-adm="reset">Cihazları sıfırla</button><button class="chip" id="ast">Son 7 gün istatistik</button></div>
+<div class="chips" style="margin-top:8px"><button class="chip" data-adm="grant">Erişim ver</button><button class="chip" data-adm="revoke">Erişimi kapat</button><button class="chip" data-adm="code">Yeni aktivasyon kodu</button><button class="chip" data-adm="reset">Cihazları sıfırla</button><button class="chip" id="ast">Son 7 gün istatistik</button></div>
 <div id="aout" class="small" style="margin-top:8px;white-space:pre-wrap"></div></details>`:""}
 ${isAdmin()?`<details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Demo araçları</summary>
 <div class="sw"><span>Yolun kaçıncı günü?</span>${sel("dj",Array.from({length:66},(_,i)=>[String(i+1),String(i+1)]),String(Math.min(dayNo(),66)))}</div>
@@ -107,7 +107,7 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   const out=t=>{$("aout").textContent=t};
   app.querySelectorAll("[data-adm]").forEach(b=>b.addEventListener("click",async()=>{const key=$("ak").value.trim(),email=$("ae").value.trim();setAdminKey(key);
     try{const r=await fetch(`/api/access?a=${b.dataset.adm}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key,email})});const j=await r.json();
-      out(r.status===401?"Anahtar yanlış ya da Netlify'da ACCESS_ADMIN_KEY tanımlı değil.":j.ok?`Tamam: ${email} · ${b.textContent}`:`Olmadı: ${j.error||"kayıt yok"}`)}catch(e){out("Sunucuya ulaşılamadı.")}}));
+      out(r.status===401?"Anahtar yanlış ya da Cloudflare'de ACCESS_ADMIN_KEY tanımlı değil.":j.ok?`Tamam: ${email} · ${b.textContent}${j.code?`\nAktivasyon kodu (alıcıya gönder, tek kullanımlık, 30 gün): ${j.code}`:""}`:`Olmadı: ${j.error||"kayıt yok"}`)}catch(e){out("Sunucuya ulaşılamadı.")}}));
   $("ast")?.addEventListener("click",async()=>{const key=$("ak").value.trim();setAdminKey(key);
     try{const r=await fetch(`/api/stats?key=${encodeURIComponent(key)}`);if(!r.ok)return out("Anahtar yanlış.");const j=await r.json();
       out(j.days.slice(0,7).map(d=>`${d.day}: `+j.events.filter(e=>d[e]).map(e=>`${e} ${d[e]}`).join(", ")||"-").join("\n"))}catch(e){out("Sunucuya ulaşılamadı.")}});
@@ -115,7 +115,7 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("fl")?.addEventListener("click",()=>{LEARN.forEach((_,i)=>S.lessons[i]=true);save();readyScreen()});
   app.querySelectorAll("[data-ck]").forEach(b=>b.addEventListener("click",()=>{setCookie(b.dataset.ck);render()}));
   $("del").addEventListener("click",deleteAll);
-  $("bk1")?.addEventListener("click",async e=>{e.currentTarget.disabled=true;try{if(backupOn()){await disableBackup(true);toast("Yedek kapandı ve buluttaki kopya silindi.")}else{await enableBackup();track("backup_on");toast("Yedek açık.")}}catch(err){toast("Yedek şu an güncellenemedi; internetini kontrol et.")}render()});
+  $("bk1")?.addEventListener("click",async e=>{e.currentTarget.disabled=true;try{if(backupOn()){await disableBackup(true);toast("Yedek kapandı ve buluttaki kopya silindi.")}else{const code=await enableBackup();track("backup_on");showRecovery(code);return}}catch(err){toast("Yedek şu an güncellenemedi; internetini kontrol et.")}render()});
   $("exp").addEventListener("click",()=>{exportJSON();track("export")});
   $("impb").addEventListener("click",()=>$("imp").click());
   $("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(!confirm("Bu cihazdaki ilerleme, dosyadakiyle değiştirilsin mi?"))return;
@@ -127,6 +127,16 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
 const AK="sebat-admin-key";
 const adminKey=()=>{try{return localStorage.getItem(AK)||""}catch(e){return""}};
 const setAdminKey=k=>{try{localStorage.setItem(AK,k)}catch(e){/* yok */}};
+/** Kurtarma kodu bir kez gösterilir; kaydettiği onaylanmadan kapanmaz. */
+function showRecovery(code){openSheet(`<div class="hd"><div><b>Kurtarma kodun</b><span class="small">Bunu bir yere kaydet</span></div></div>
+<p>Yedeğin bu kodla şifrelendi. Telefon değiştirdiğinde yedeği açmak için gerekecek. <b>Kodu kaybedersen yedek açılamaz</b>; biz de göremeyiz.</p>
+<p class="rcode" id="rc">${code}</p><button class="btn ghost" id="rcp">Kopyala</button>
+<label class="consent"><input type="checkbox" id="rok"><span>Kodu güvenli bir yere kaydettim.</span></label><button class="btn" id="rdone" disabled>Tamam</button>`,bg=>{
+  bg.querySelector("#rcp").addEventListener("click",()=>navigator.clipboard?.writeText(code).then(()=>toast("Kopyalandı."),()=>{}));
+  bg.querySelector("#rok").addEventListener("change",e=>{bg.querySelector("#rdone").disabled=!e.target.checked});
+  bg.querySelector("#rdone").addEventListener("click",()=>{closeSheet();toast("Yedek açık.");render()});
+  bg.addEventListener("click",e=>{if(e.target===bg)e.stopImmediatePropagation()},true)})}
+
 const isAdmin=()=>import.meta.env.DEV||!!S.admin||(signedIn()&&CONFIG.ADMINS.includes((session.owner.email||"").toLowerCase()));
 
 /** Verilerimi sil: bildirim aboneliği sunucudan, hesap (varsa) Firebase'den, ilerleme cihazdan silinir. */

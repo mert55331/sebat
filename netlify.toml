@@ -24,6 +24,10 @@
   to = "/.netlify/functions/pay"
   status = 200
 [[redirects]]
+  from = "/api/auth"
+  to = "/.netlify/functions/auth"
+  status = 200
+[[redirects]]
   from = "/api/sync"
   to = "/.netlify/functions/sync"
   status = 200

@@ -98,6 +98,7 @@ export const LEGAL={
 <li><b>İbadet verileri (özel nitelikli):</b> hangi vakitleri kıldığın, ders ilerlemen, engellerin, planların, ezber durumun, kaza sayıların. Bu veriler dini inancını gösterebileceği için KVKK 6. maddesi kapsamında <b>özel nitelikli kişisel veridir</b>.</li>
 <li><b>Özel gün modu (özel nitelikli):</b> kadın kullanıcı bu modu açarsa, açık olduğu tarihler. Sağlık verisi sayılabileceği için özel nitelikli kabul edilir.</li>
 <li><b>Bildirim aboneliği:</b> bildirimleri açarsan tarayıcının bildirim adresi, şehir koordinatı, takip ettiğin vakitler ve sessiz saat tercihin.</li>
+<li><b>Ön kayıt (isteğe bağlı):</b> satış açılınca haber verilmesini onaylarsan e-posta adresin; duyurudan sonra silinir.</li>
 <li><b>Kullanım istatistiği:</b> kişiyle eşleştirilemeyen, günlük toplam sayılar (ör. "bugün kaç kişi kurulumu bitirdi"). IP adresi ya da cihaz kimliği saklanmaz.</li>
 </ul>
 <p>Kart bilgilerin bize hiç ulaşmaz; ödemeyi ödeme sağlayıcısı alır.</p>
