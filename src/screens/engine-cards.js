@@ -1,6 +1,6 @@
 // Bugün ekranının başındaki kişisel kartlar: toparlanma, bugünün adımı ve (varsa) bir plan önerisi.
 // Kararlar src/engine/habit-engine.js'ten gelir; burada yalnız gösterim ve kullanıcı onayı var.
-import {evaluate,proposals,applyProposal,dismissProposal,recovery,nextStep} from "../engine/habit-engine.js";
+import {evaluate,proposals,applyProposal,dismissProposal,recovery,nextStep,ensureFocus,focusProgress} from "../engine/habit-engine.js";
 import {ANCHORS,MISSFIX,MISS} from "../content/coach.js";
 import {VN} from "../content/vakit.js";
 import {S,save} from "../state/store.js";
@@ -19,7 +19,12 @@ export function engineCardsHTML(t,st){
   let h="";
   if(rec&&eng.recSeen!==t){track("recovery_shown");
     h+=`<div class="ecard rec"><p class="e-l">${rec.title}</p><p class="e-t">${esc(rec.text)}</p><button class="btn" id="e-rec">Bugün başlıyorum</button></div>`}
-  else if(!learning())h+=`<div class="ecard step k-${step.kind}"><span class="e-i">${ICON[step.kind]||"•"}</span><span><p class="e-l">Bugünün adımı</p><p class="e-h">${esc(step.title)}</p><p class="e-t">${esc(step.text)}</p></span>${step.kind==="lesson"?'<button class="e-go" id="e-les" aria-label="Derse başla">›</button>':step.kind==="plan"?`<button class="e-go" data-eplan="${step.k}" aria-label="Plan seç">›</button>`:""}</div>`;
+  else{const f=ensureFocus(S,t);save();const pr=focusProgress(S,t,f);
+    const dots=pr?Array.from({length:pr.target},(_,i)=>`<i class="${i<pr.value?"on":""}"></i>`).join(""):"";
+    const showStep=!learning();
+    h+=`<div class="guide">${f?`<div class="g-week"><p class="e-l">Bu hafta</p><p class="g-title">${esc(f.title)}</p><div class="g-prog"><span class="g-dots">${dots}</span><span class="g-num">${pr.value}/${pr.target}</span></div><p class="g-goal">${esc(f.goal)}</p></div>`:""}
+${showStep?`<div class="g-step k-${step.kind}"><span class="e-i">${ICON[step.kind]||"•"}</span><span><p class="e-l">Bugünün adımı</p><p class="e-h">${esc(step.title)}</p><p class="e-t">${esc(step.text)}</p></span>${step.kind==="lesson"?'<button class="e-go" id="e-les" aria-label="Derse başla">›</button>':step.kind==="plan"?`<button class="e-go" data-eplan="${step.k}" aria-label="Plan seç">›</button>`:""}</div>`:""}
+${f?`<details class="g-why"><summary>Neden bu hedef?</summary><p>${esc(f.why)}</p><a href="/yasal/yaklasim" data-legal="yaklasim">Yaklaşımımız ›</a></details>`:""}</div>`}
   const p=proposals(S,t,ev)[0];
   if(p){track("adjust_shown");h+=`<div class="ecard prop"><p class="e-l">Planın için öneri</p><p class="e-h">${esc(p.title)}</p><p class="e-t">${esc(p.why)}</p><div class="e-acts"><button class="btn" id="e-ok">${esc(p.cta)}</button><button class="link" id="e-no">Şimdi değil</button></div></div>`}
   return{html:h,bind:root=>bind(root,t,p)};

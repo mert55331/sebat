@@ -67,3 +67,23 @@ describe("günlük kayıt",()=>{
   it("haftalık seri: 8 hafta, en eski önce",()=>{const w=weeklySeries(user({days:20}),T,8);expect(w).toHaveLength(8);expect(w[7].rate).toBe(1);expect(w[0].rate).toBeNull();});
   it("başlangıçtan önce takip yok",()=>{const s=user({days:3});expect(trackedOn(s,addDays(T,-10))).toEqual([]);});
 });
+
+import {chooseFocus,ensureFocus,focusProgress,weekStart} from "../src/engine/habit-engine.js";
+describe("haftalık odak (uzun vadeli rehber)",()=>{
+  it("hafta pazartesi başlar",()=>{expect(weekStart("2026-11-20")).toBe("2026-11-16");expect(weekStart("2026-11-16")).toBe("2026-11-16");expect(weekStart("2026-11-22")).toBe("2026-11-16");});
+  it("zorlanan vakit için kademeli hedef ve gün düzenine göre taktik",()=>{
+    const s=user({days:14,habits:["aksam","ogle"],f:(i,k)=>k==="aksam"||i%5===0?"v":null,extra:{routine:"is"}});
+    const f=chooseFocus(s,T);expect(f).toMatchObject({kind:"steady",k:"ogle"});expect(f.target).toBeGreaterThanOrEqual(3);expect(f.target).toBeLessThan(7);
+    expect(f.why).toContain("öğle arasının ilk 10 dakikası");});
+  it("farklı kullanıcılar farklı odak alır",()=>{
+    expect(chooseFocus({...user(),mode:"learn",lessons:{}},T).kind).toBe("learn");
+    expect(chooseFocus(user({days:10,f:()=> "k"}),T).kind).toBe("ontime");
+    expect(chooseFocus(user({days:20}),T)).toMatchObject({kind:"prepare",k:"yatsi"});
+    const all=["sabah","ogle","ikindi","aksam","yatsi"];expect(chooseFocus(user({days:20,habits:all}),T).kind).toBe("keep");
+    const s=user({days:20,habits:["aksam"]});s.habits.push({k:"yatsi",from:addDays(T,-3)});for(let i=1;i<=3;i++)s.log[addDays(T,-i)].yatsi="v";expect(chooseFocus(s,T)).toMatchObject({kind:"new",k:"yatsi"});});
+  it("hafta içinde sabit kalır, yeni haftada kendiliğinden yenilenir ve gerekçesi geçmişe yazılır",()=>{const s=user({days:20});
+    const a=ensureFocus(s,T);expect(ensureFocus(s,addDays(T,1))).toBe(a);expect(s.engine.history.filter(h=>h.kind==="focus")).toHaveLength(1);
+    const b=ensureFocus(s,addDays(T,7));expect(b.week).not.toBe(a.week);expect(s.engine.history.filter(h=>h.kind==="focus")).toHaveLength(2);});
+  it("ilerleme yalnız kullanıcının işaretlerinden sayılır",()=>{const s=user({days:20});const f=ensureFocus(s,T);
+    const before=focusProgress(s,T,f).value;s.log[T]={aksam:"v"};expect(focusProgress(s,T,f).value).toBe(before+1);});
+});

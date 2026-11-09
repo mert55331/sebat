@@ -35,7 +35,7 @@ const st=(k,c)=>`style="${k}:${c}"`;
 return `<svg class="stage" viewBox="-52 -68 132 116" aria-hidden="true" data-f="${f?1:0}">
 <defs><clipPath id="${id}"><circle class="hcc" r="8"/></clipPath></defs>
 <rect x="-38" y="38.5" width="108" height="5" rx="2.5" ${st("fill","var(--fig-mat)")} opacity=".3"/><rect x="-34" y="39.5" width="100" height="3" rx="1.5" ${st("fill","var(--fig-mat)")} opacity=".5"/>
-<text x="78" y="-58" text-anchor="end" font-size="7" ${st("fill","var(--muted)")} font-family="Nunito, sans-serif">kıble →</text>
+<text x="78" y="-58" text-anchor="end" font-size="7" ${st("fill","var(--muted)")} font-family="-apple-system,system-ui,sans-serif" font-weight="600">kıble →</text>
 <g stroke-linecap="round" stroke-linejoin="round" fill="none">
 <path class="ft" ${st("stroke","var(--fig-dark)")} stroke-width="6"/>
 <path class="sh" ${st("stroke",C.low)} stroke-width="${f?12:10}"/>

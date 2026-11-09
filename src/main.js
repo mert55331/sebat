@@ -1,14 +1,4 @@
 // Giriş noktası: ekran seçimi, sekmeler ve dakikalık yenileme.
-import "@fontsource/nunito/latin-400.css";
-import "@fontsource/nunito/latin-ext-400.css";
-import "@fontsource/nunito/latin-600.css";
-import "@fontsource/nunito/latin-ext-600.css";
-import "@fontsource/nunito/latin-700.css";
-import "@fontsource/nunito/latin-ext-700.css";
-import "@fontsource/nunito/latin-800.css";
-import "@fontsource/nunito/latin-ext-800.css";
-import "@fontsource/nunito/latin-900.css";
-import "@fontsource/nunito/latin-ext-900.css";
 import "@fontsource/amiri-quran/arabic-400.css";
 import "./styles.css";
 import {S,save,onSave} from "./state/store.js";

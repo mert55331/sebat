@@ -13,7 +13,7 @@ import {cityCard,cityFromList,cityFromPosition} from "../ui/location.js";
 import {LEGAL_UPDATED} from "../content/legal.js";
 import {track} from "../lib/track.js";
 import {pixel} from "../ui/pixel.js";
-import {openCheckout} from "../ui/checkout.js";
+import {openCheckout,payReady} from "../ui/checkout.js";
 import {CONFIG} from "../config.js";
 
 /** Bu kişiye sorulacak adımlar (sırasıyla). */
@@ -131,7 +131,7 @@ export function renderPlanReveal(){
 <div class="an-row"><span>Seni en çok zorlayan</span><b>${BARRIERS.find(x=>x[0]===bs[0])?.[1]||"Motivasyon"}</b></div>
 <div class="an-row"><span>Günün</span><b>${ROUTINES.find(r=>r[0]===S.routine)?.[1]||"—"} · ${WAKES.find(w=>w[0]===S.wake)?.[1].split("–")[0]||""} kalkış</b></div>
 <div class="an-row"><span>Sana uygun yol</span><b>${prof.name}</b></div></div>
-<div class="planhero" style="margin-top:12px"><p class="small" style="font-weight:800">Sana özel planın hazır</p><span class="ptype">${prof.label?`${prof.label} · `:""}${prof.name}</span><h1>${prof.title}</h1>
+<div class="planhero" style="margin-top:12px"><p class="small" style="font-weight:600">Sana özel planın hazır</p><span class="ptype">${prof.label?`${prof.label} · `:""}${prof.name}</span><h1>${prof.title}</h1>
 <p style="margin-top:6px">${learn?"İki hafta günde 5 dakikalık derslerle namazı öğreneceksin, sonra akşamla başlayıp vakitleri sırayla ekleyeceğiz.":`${start.map(x=>VN[x].n).join(", ")} ile başlıyorsun; hazır oldukça sıradaki vakti birlikte ekleyeceğiz.`}</p>
 <div class="fchips">${prof.focus.map(f=>`<span>${f[0]} ${f[1]}</span>`).join("")}</div></div>
 ${first}
@@ -143,10 +143,11 @@ ${inside.map(([e,t,d])=>`<div class="pitem${S.paid?"":" locked"}"><span class="e
 <p><b>66 gün.</b> Bir araştırmada yeni bir davranışın otomatikleşmesi ortalama 66 gün sürdü (kişiden kişiye çok değişiyor); yolun bu yüzden 66 gün ve bir günü kaçırmak ilerlemeni silmez.</p>
 <p><b>Küçük başlangıç.</b> Beş vakti birden değil, birer birer: her yeni vakit, öncekiler oturunca gelir.</p>
 <p><b>Önceden kurulan plan.</b> “Eve girince kılarım” gibi net bir plan niyeti davranışa çevirmeyi kolaylaştırır; her vakit için birlikte kuracağız.</p><p class="small"><a href="/yasal/yaklasim" data-legal="yaklasim">Kaynaklar ve yaklaşımımız ›</a></p></div>
-<div class="card" style="margin-top:12px;text-align:center"><p class="small" style="margin:0">Bu yolu</p><p style="font-size:20px;font-weight:900;margin:2px 0 0">“${esc(S.why)}”</p><p class="small" style="margin:2px 0 0">için başlatıyorsun.</p></div>
-${S.paid?"":`<div class="pricebox"><p class="pb-p">${CONFIG.PRICE}<small>tek seferlik</small></p><p class="pb-d">günde yaklaşık ${perDay} TL · abonelik yok</p><ul><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li><li>Telefon değişse de erişimin sürer (2 cihaz)</li><li>Kart bilgin bize ulaşmaz, güvenli ödeme</li></ul></div>`}
+<div class="card" style="margin-top:12px;text-align:center"><p class="small" style="margin:0">Bu yolu</p><p style="font-size:20px;font-weight:700;margin:2px 0 0">“${esc(S.why)}”</p><p class="small" style="margin:2px 0 0">için başlatıyorsun.</p></div>
+${S.paid?"":`<div class="pricebox"><p class="pb-p">${CONFIG.PRICE}<small>tek seferlik</small></p><p class="pb-d">günde yaklaşık ${perDay} TL · abonelik yok</p><ul><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li><li>Telefon değişse de erişimin sürer (2 cihaz)</li><li>Kart bilgin bize ulaşmaz, güvenli ödeme</li></ul><p class="pb-note" id="paynote" hidden></p></div>`}
 <button class="btn" id="go" style="margin:14px 0 8px">${ico("tik")}Planımı başlat${S.paid?"":` · ${CONFIG.PRICE}`}</button><button class="link" id="bk" style="margin-bottom:24px">‹ Cevaplarımı düzenle</button></section>`;
   const $=id=>document.getElementById(id);
+  if(!S.paid)payReady().then(ok=>{const n=$("paynote");if(n&&!ok){n.hidden=false;n.textContent="Online ödeme altyapımızın kurulumu sürüyor; satış açılınca haber verebiliriz."}});
   $("bk").addEventListener("click",()=>{delete S._rev;S.obk=steps().at(-1);save();render();scrollTo(0,0)});
   $("go").addEventListener("click",()=>{if(S.paid)return startPlan();
     const sum=`<p class="co-pn">${esc(S.name)} için · ${prof.name}</p>`+(learn?`<p class="co-plan">📚 Önce 14 günlük dersler, sonra ${VN.aksam.n} ile başlangıç</p>`:`<p class="co-plan">${start.map(k=>vIcon(k)).join("")} ${start.map(k=>VN[k].n).join(", ")} ile başlıyorsun</p>`);

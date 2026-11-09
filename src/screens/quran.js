@@ -65,7 +65,7 @@ ${data.besmele&&!data.offline?`<p class="ayah besm ar">بِسْمِ ٱللَّه
       ui()};
     const load=async()=>{body.innerHTML=`<div class="loader" style="min-height:40vh"><div class="sp"></div><p class="small">Sure yükleniyor…</p></div>`;
       try{data=await loadSurah(n,ed())}catch(e){
-        body.innerHTML=`<div class="card" style="text-align:center"><p style="font-weight:800">Sure yüklenemedi</p><p class="small" style="margin:6px 0 12px">İnternet bağlantını kontrol et ya da Mişari Raşid el-Afasi’yi seç (internetsiz yedeği var).</p><button class="btn ghost" id="qre">Tekrar dene</button></div>`;
+        body.innerHTML=`<div class="card" style="text-align:center"><p style="font-weight:600">Sure yüklenemedi</p><p class="small" style="margin:6px 0 12px">İnternet bağlantını kontrol et ya da Mişari Raşid el-Afasi’yi seç (internetsiz yedeği var).</p><button class="btn ghost" id="qre">Tekrar dene</button></div>`;
         body.querySelector("#qre").addEventListener("click",load);return}
       if(!o.isConnected)return;render()};
     pp.addEventListener("click",()=>{if(!data)return;

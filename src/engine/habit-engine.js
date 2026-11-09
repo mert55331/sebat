@@ -131,3 +131,56 @@ export function dailyRun(s,t){const eng=s.engine||(s.engine={});if(eng.lastRun==
 export function weeklySeries(s,t,weeks=8){const out=[];for(let w=weeks-1;w>=0;w--){let e=0,dn=0;
   for(let i=1+w*7;i<=7+w*7;i++){const d=addDays(t,-i);for(const k of trackedOn(s,d)){e++;if(mark(s,d,k))dn++}}
   out.push({from:addDays(t,-(7+w*7)),rate:e?dn/e:null,done:dn,eligible:e})}return out}
+
+/* ---------- haftalık odak: uzun vadeli kişisel rehber ---------- */
+// Her hafta (Pazartesi başlangıçlı) tek bir odak seçilir; hedef kişinin önceki haftasına göre küçük bir adım ileridir
+// (ör. geçen hafta 3/7 → bu hafta 5/7; asla bir anda 7/7 değil). Odak rehberliktir: kendiliğinden güncellenir,
+// gerekçesi kayda geçer; vakit ekleme/çıkarma gibi takip değişiklikleri yine kullanıcı onayıyla olur.
+const ROUTINE_TACTIC={is:{ogle:"öğle arasının ilk 10 dakikası",ikindi:"çıkıştan önceki mola"},okul:{ogle:"ilk teneffüs",ikindi:"son dersten sonra"},
+  ev:{},vardiya:{ogle:"vardiyadaki ilk mola",ikindi:"vardiyadaki ilk mola"}};
+const BARRIER_TACTIC={unut:"bildirim + günün sabit bir anı",erte:"vakit girer girmez, ilk 10 dakika",is:"kısa ve net bir mola planı",sabah:"alarmı vakte göre kur, kalkınca önce sabah",
+  abdest:"abdesti önceden almak",motiv:"nedenini hatırlamak ve küçük hedef",bilgi:"önce kısa bir ders"};
+/** Pazartesi tarihi (hafta kimliği). */
+export function weekStart(t){const dow=(new Date(t+"T12:00:00Z").getUTCDay()+6)%7;return addDays(t,-dow)}
+function weekCount(s,ws,t,k){let e=0,d=0,v=0;for(let x=ws;x<t;x=addDays(x,1)){if(!trackedOn(s,x).includes(k))continue;e++;const m=mark(s,x,k);if(m){d++;if(m==="v")v++}}
+  const today=trackedOn(s,t).includes(k)&&mark(s,t,k);return{done:d+(today?1:0),ontime:v+(today==="v"?1:0),elapsed:e}}
+
+/** Bu haftanın odağını hesaplar (saf). */
+export function chooseFocus(s,t,ev=evaluate(s,t)){
+  const daysLeft=7-((new Date(t+"T12:00:00Z").getUTCDay()+6)%7);
+  if(s.mode==="learn"){const done=Object.values(s.lessons||{}).filter(Boolean).length;
+    return{kind:"learn",title:"Temel dersleri tamamla",goal:`Bu hafta ${Math.min(7,daysLeft)} ders`,target:Math.min(7,daysLeft),metric:"lessons",
+      why:"Önce namazı rahatça öğrenmek, sonra tek vakitle başlamak en sürdürülebilir yol. Günde 5 dakika yeter.",base:done}}
+  const tr=ev.tracked;if(!tr.length)return null;
+  const tac=k=>ROUTINE_TACTIC[s.routine]?.[k]||(s.plans?.[k]?s.plans[k].charAt(0).toLowerCase()+s.plans[k].slice(1):null)||BARRIER_TACTIC[(s.barriers||[])[0]]||"günün sabit bir anı";
+  const step=r=>Math.max(3,Math.min(7,Math.round((r??0.4)*7)+2));
+  // 1) Zorlanılan vakit: kademeli hedef
+  const hard=ev.struggling.slice().sort((a,b)=>(ev.per[a].rate??0)-(ev.per[b].rate??0))[0];
+  if(hard){const p=ev.per[hard],target=step(p.rate);return{kind:"steady",k:hard,title:`${NAMES[hard]}’ı oturtmak`,goal:`7 günün ${target}’inde ${NAMES[hard]}`,target,metric:"done",
+    why:`Geçen 7 günde ${p.done}/${p.eligible}. Bir anda her gün değil; bu hafta ${target} gün hedefi, sonra yukarı. Taktik: ${tac(hard)}.`}}
+  // 2) Geç kılma eğilimi: vaktinde
+  const late=tr.find(k=>ev.per[k].done>=3&&ev.per[k].lateRate>=0.5);
+  if(late){const p=ev.per[late],target=Math.max(3,Math.min(7,p.ontime+2));return{kind:"ontime",k:late,title:`${NAMES[late]}’ı vaktinde kılmak`,goal:`7 günün ${target}’inde vaktinde`,target,metric:"ontime",
+    why:`${NAMES[late]}’ı kılıyorsun ama çoğunlukla vakit çıktıktan sonra (${p.late}/${p.done}). Vaktinde kılmak rutini güçlendirir. Taktik: ${tac(late)}.`}}
+  // 3) Yeni eklenen vakit (son 10 gün): alışma haftası
+  const newest=(s.habits||[]).slice().sort((a,b)=>a.from<b.from?1:-1)[0];
+  if(newest&&diff(newest.from,t)<10&&tr.length>1)return{kind:"new",k:newest.k,title:`Yeni vaktine alış: ${NAMES[newest.k]}`,goal:`7 günün 5’inde ${NAMES[newest.k]}`,target:5,metric:"done",
+    why:`${NAMES[newest.k]} yeni eklendi. Önceki vakitlerini korurken bunu aynı ana bağla: ${tac(newest.k)}.`};
+  // 4) Hepsi düzenli: sıradakine hazırlık ya da kalıcılık
+  const next=ADD_ORDER.find(k=>!tr.includes(k));
+  if(next)return{kind:"prepare",k:next,title:`${NAMES[next]}’a hazırlık`,goal:`Vakitlerini korumak · 7 günün 6’sı`,target:6,metric:"all",
+    why:`Takip ettiğin vakitler oturuyor. Bu hafta onları korurken ${NAMES[next]} için planını düşün (${tac(next)}); hazır olunca birlikte ekleriz.`};
+  return{kind:"keep",title:"Beş vakti korumak",goal:"7 günün 6’sında beş vakit",target:6,metric:"all",why:"Beş vakti kılıyorsun. Amaç artık sürdürmek: aynı anlar, vaktinde ve huzurla. Aksarsa ertesi gün kaldığın yerden."}}
+
+/** Odağın bu haftaki ilerlemesi. */
+export function focusProgress(s,t,f){if(!f)return null;const ws=weekStart(t);
+  if(f.metric==="lessons"){const n=Object.values(s.lessonDay||{}).length?Object.keys(s.lessonDay).filter(d=>d>=ws&&d<=t).length:0;return{value:n,target:f.target}}
+  if(f.metric==="all"){let n=0;for(let x=ws;x<=t;x=addDays(x,1)){const tr=trackedOn(s,x);if(tr.length&&tr.every(k=>mark(s,x,k)))n++}return{value:n,target:f.target}}
+  const c=weekCount(s,ws,t,f.k);return{value:f.metric==="ontime"?c.ontime:c.done,target:f.target}}
+
+/** Haftanın odağı: hafta değişince ya da durum değişince (ör. vakit eklendi) yenilenir ve gerekçesiyle geçmişe yazılır. */
+export function ensureFocus(s,t){const eng=s.engine||(s.engine={}),ws=weekStart(t),cur=eng.focus;
+  if(cur&&cur.week===ws&&(!cur.k||(s.mode==="learn"||(s.habits||[]).some(h=>h.k===cur.k)||cur.kind==="prepare")))return cur;
+  const f=chooseFocus(s,t);if(!f)return null;eng.focus={...f,week:ws,set:t};
+  (eng.history=eng.history||[]).push({d:t,kind:"focus",k:f.k||null,title:`Haftanın odağı: ${f.title}`,why:f.why});if(eng.history.length>100)eng.history=eng.history.slice(-100);
+  return eng.focus}

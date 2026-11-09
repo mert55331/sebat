@@ -16,6 +16,7 @@ Saf, kural tabanlı, testli (`tests/engine.test.js`). Harici yapay zekâ servisi
 | `nextStep(s,t,st)` | Bugün için tek adım: açık vakit → plan seçimi → sıradaki vakit → kaza → tamam (öğrenme yolunda bugünün dersi) |
 | `dailyRun(s,t)` | Gün değişince geçmiş günlerin özetini kalıcı yazar (`engine.days`), kapalı geçen günleri de doldurur, idempotent |
 | `weeklySeries` | 8 haftalık oran (Yolum grafiği) |
+| `chooseFocus` / `ensureFocus` / `focusProgress` | **Haftalık odak** (Pazartesi başlar): öğrenme → "temel dersleri tamamla"; zorlanan vakit → kademeli hedef (geçen hafta 3/7 → bu hafta 5/7, asla bir anda 7/7) + gün düzenine göre taktik (ör. iş: "öğle arasının ilk 10 dakikası"); geç kılma → "vaktinde"; yeni eklenen vakit → alışma haftası; hepsi düzenli → sıradakine hazırlık; beş vakit → kalıcılık. Hafta değişince kendiliğinden yenilenir, gerekçesi geçmişe yazılır. İlerleme yalnız kullanıcının işaretlerinden. |
 
 **Kesin kurallar:** Uygulama hiçbir namazı kendiliğinden kılınmış saymaz. Öneriler kullanıcı onayı olmadan uygulanmaz. "Takibi daraltmak" dini hükmü değiştirmez, kartta bu açıkça yazar.
 
@@ -30,6 +31,12 @@ Saf, kural tabanlı, testli (`tests/engine.test.js`). Harici yapay zekâ servisi
 
 Not: Kullanıcının daha önce paylaştığını belirttiği makaleler bu depoda ve oturum kayıtlarında bulunamadı; yalnız künyesi doğrulanabilen yukarıdaki çalışmalar kullanıldı.
 
+## Güvenlik
+- Kimlik ≠ satın alma. Erişim kanıtı: e-posta OTP (`auth-core.mjs`) | tek kullanımlık aktivasyon kodu | bu cihazın siparişi. Yalnız e-posta hiçbir şey açmaz.
+- Jetonlar türlü ve imzalı (`auth` 30 gün, `lic` cihaz bağlı); çapraz kullanım reddedilir.
+- Bulut yedek uçtan uca şifreli (cihazda PBKDF2-SHA256 210k + AES-GCM 256, kurtarma kodu sunucuya gitmez); sunucu düz metni 422 ile reddeder.
+- Ödemesiz erişim yolu yok. Testler: `tests/security.test.js`, `tests/backup-crypto.test.js`.
+
 ## Veri
 - Cihazda: `localStorage["sebat-v10"]` (durum `S`), `engine.{days,history,applied,dismissed,lastRun,sent}`.
 - Sunucu (Cloudflare D1, `kv` tablosu): `push` (bildirim abonelikleri), `access` (ödenen e-posta özetleri, cihazlar, isteğe bağlı bulut yedek `state/<özet>`), `stats` (anonim günlük sayaçlar).
@@ -42,7 +49,8 @@ Hesaplanabilen oranlar: analiz tamamlama (plan_start/onboard_start), satın alma
 
 ## Bilinen eksikler / ek yapılandırma gerektirenler
 - Ödeme sağlayıcısı (PayTR reddetti; Shopier/iyzico başvurusu ve entegrasyonu).
-- Namaz eğitim figürleri: mevcut 2D SVG figür; profesyonel illüstrasyon ya da lisanslı rigged 3D model dosyası olmadan kalite sıçraması yapılamaz (asset gerekiyor).
+- Namaz eğitim figürleri: tek renkli piktogram (ara çözüm); ısmarlama illüstrasyon şartnamesi: `docs/EGITIM-GORSEL-SARTNAMESI.md`.
+- E-posta OTP için Resend hesabı (`RESEND_API_KEY`, `MAIL_FROM`); yoksa yalnız aktivasyon kodu yolu açık.
 - Ertele ("10 dk sonra") bildirim eylemi: yalnız Android'de destekli; henüz eklenmedi.
 - Diyanet resmî vakit servisi (kayıt gerekiyor); şimdilik Diyanet yöntemiyle astronomik hesap.
 - React tabanlı kütüphaneler (shadcn/ui, Radix, Vaul, Motion) bu sade JS projeye uymadığı için kurulmadı.

@@ -12,7 +12,7 @@ export function watch(k,opts={}){
   const parts=PARTS[k],f=fem();let pi=parts.findIndex(p=>!p.opt);
   const foot=opts.foot||`<button class="btn ghost" id="oc">Kapat</button>`;
   openOv(`${VN[k].n} namazı`,`<div class="chips" style="margin-bottom:10px">${parts.map((p,j)=>`<button class="chip" data-pt="${j}" aria-pressed="${j===pi}">${p.r} rekât ${p.n.toLowerCase()}${p.opt?" · isteğe bağlı":""}</button>`).join("")}</div><div id="pl"></div>
-<details class="card" style="margin-top:14px"><summary style="font-weight:800;cursor:pointer">Abdest nasıl alınır?</summary><ol style="padding-left:20px;margin:10px 0 0">${LESSONS.abdest.s.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join("")}</ol></details>`,foot,o=>{
+<details class="card" style="margin-top:14px"><summary style="font-weight:600;cursor:pointer">Abdest nasıl alınır?</summary><ol style="padding-left:20px;margin:10px 0 0">${LESSONS.abdest.s.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join("")}</ol></details>`,foot,o=>{
     const start=()=>{const p=parts[pi],nt=p.t==="vitir"?"vitir namazını":`bugünkü ${VN[k].n.toLowerCase()} namazının ${p.t==="farz"?"farzını":"sünnetini"}`;
       mountPlayer(o.querySelector("#pl"),[{r:0,p:"kavme",n:"Niyet",s:`Kıbleye dön, içinden niyet et: “Niyet ettim Allah rızası için ${nt} kılmaya.”`,rd:[]},...stepsFor(p)],f)};
     start();

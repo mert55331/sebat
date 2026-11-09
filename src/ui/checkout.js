@@ -12,7 +12,9 @@ import {pixel} from "./pixel.js";
 const API="/api/pay";
 const ERR={email:"E-posta adresi geçerli görünmüyor.",name:"Adını ve soyadını yaz.",phone:"Telefon numaranı yaz (ödeme kuruluşu fatura için istiyor).",consent:"Devam etmek için sözleşme onayını işaretle.",
   paytr:"Ödeme sayfası açılamadı. Biraz sonra tekrar dene.",paytr_unreachable:"Ödeme sağlayıcısına ulaşılamadı. Biraz sonra tekrar dene."};
-let onPaidCb=null,polling=0;
+let onPaidCb=null,polling=0,readyP=null;
+/** Ödeme altyapısı açık mı (sunucu ayarı). Bir kez sorulur; ağ yoksa "bilinmiyor" → true sayılmaz. */
+export function payReady(){return readyP||(readyP=fetch(`${API}?a=config`).then(r=>r.ok?r.json():{}).then(j=>!!j.ready).catch(()=>false))}
 
 /** summary: plan özeti HTML (ör. "Akşam ve Yatsı ile başlıyorsun"). onPaid: erişim açılınca çağrılır. */
 export function openCheckout({summary="",onPaid}){onPaidCb=onPaid;track("checkout_open");
