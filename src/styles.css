@@ -636,3 +636,28 @@ iframe.paytr{width:100%;min-height:calc(100vh - 170px);border:0;border-radius:va
 .analysis .an-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .analysis .an-row:last-child{border-bottom:none}.analysis .an-row span{color:var(--muted);font-weight:700}.analysis .an-row b{text-align:right;font-weight:900}
 .analysis .an-row:last-child b{color:var(--pri)}
+/* ===== Motor kartları (Bugün) ===== */
+.ecard{border-radius:var(--r);padding:14px 16px;margin-bottom:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.ecard.step{display:flex;gap:12px;align-items:center}
+.ecard .e-i{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;font-size:22px;background:var(--pri-soft)}
+.ecard.step>span:nth-child(2){flex:1;min-width:0}
+.e-l{margin:0;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--pri)}
+.e-h{margin:2px 0 0;font-size:17px;font-weight:900;line-height:1.25}
+.e-t{margin:3px 0 0;font-size:14px;color:var(--muted);line-height:1.45}
+.e-go{flex:none;width:44px;height:44px;border-radius:50%;border:none;background:var(--pri);color:var(--on-pri);font-size:24px;font-weight:900;display:grid;place-items:center}
+.ecard.prop{border-color:color-mix(in srgb,var(--gold) 40%,var(--line));background:linear-gradient(160deg,var(--gold-soft),var(--surface) 70%)}
+.ecard.prop .e-l{color:var(--gold)}.ecard.prop .e-t{color:var(--ink);opacity:.85}
+.e-acts{display:flex;gap:10px;align-items:center;margin-top:12px}.e-acts .btn{flex:1;min-height:44px}.e-acts .link{flex:none;padding:10px}
+.ecard.rec{background:var(--hero-g);color:#fff;border:none}.ecard.rec .e-l{color:#fff;opacity:.85;font-size:13px}.ecard.rec .e-t{color:#fff;opacity:.95;font-size:16px;margin:6px 0 12px}
+.ecard.rec .btn{background:#fff;color:var(--pri)}
+.e-acts .btn{flex:1 1 auto;width:auto;white-space:nowrap;padding:12px 18px;margin:0}
+.prog8 .pg-h{margin:0 0 10px;font-size:14px;color:var(--muted)}.prog8 .pg-h b{font-size:26px;color:var(--pri);font-weight:900}
+.bars{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:110px;align-items:end}
+.bar{position:relative;height:100%;display:flex;align-items:flex-end;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;width:100%;background:color-mix(in srgb,var(--pri) 55%,transparent);border-radius:8px;transition:height .6s ease}
+.bar.now i{background:linear-gradient(180deg,var(--pri-2),var(--pri))}
+.bar em{position:absolute;top:4px;left:0;right:0;text-align:center;font-style:normal;font-size:10px;font-weight:900;color:var(--muted)}
+.phist .ph-i{padding:8px 0;border-bottom:1px solid var(--line)}.phist .ph-i:last-child{border-bottom:none}
+.phist .ph-i b{display:block;font-size:14px}.phist .ph-i span{font-size:13px;color:var(--muted);line-height:1.45}
+.prog8 a{color:var(--pri);font-weight:800}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}

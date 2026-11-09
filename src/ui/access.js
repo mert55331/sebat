@@ -16,6 +16,8 @@ export async function claim(email){
   let r;try{r=await post("claim",{email,device:deviceId()})}catch(e){throw new Error("İnternet bağlantısı yok. Bağlanınca tekrar dene.")}
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(ERR[j.error]||"Bir sorun oldu. Biraz sonra tekrar dene.");
   S.paid=true;S.lic={email:email.trim().toLowerCase(),token:j.token,at:Date.now()};save();
+  // Yeni cihaz: bulut yedeği varsa ilerleme geri gelir
+  if(await (await import("./backup.js")).restoreIfEmpty())toast("İlerlemen yedekten geri yüklendi.");
 }
 /** Günde bir kez: iade edildiyse erişimi kapatır. İnternet yoksa ya da sunucu cevap vermezse dokunmaz. */
 export async function recheck(){

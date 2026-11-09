@@ -29,6 +29,9 @@ import {renderProfile} from "./screens/profile.js";
 import {legalSlug,renderLegal} from "./screens/legal.js";
 import {cookieBar} from "./ui/pixel.js";
 import {recheck} from "./ui/access.js";
+import {track} from "./lib/track.js";
+import {dailyRun} from "./engine/habit-engine.js";
+import {dayNo} from "./state/logic.js";
 import {waitForAccess,setOnPaid} from "./ui/checkout.js";
 import {renderOnboard,startPlan} from "./screens/onboard.js";
 import {syncPush} from "./ui/push.js";
@@ -54,7 +57,7 @@ setRender(render);
 function enter(){app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter");clearTimeout(enter.t);enter.t=setTimeout(()=>app.classList.remove("enter"),700)}
 tabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{if(S.tab===b.dataset.tab){scrollTo({top:0,behavior:"smooth"});return}S.tab=b.dataset.tab;save();render();enter();scrollTo(0,0)}));
 /* Dakikalık yenileme; senin vakitlerinden biri girince (uygulama açıksa) zil çalar. */
-let sig="",prev=null;setInterval(()=>{if(!S.started)return;const W=win(),m=now().min,t=today(),st=Object.fromEntries(PRAY.map(v=>[v.k,stat(v.k,W,m)]));
+let sig="",prev=null;setInterval(()=>{if(!S.started)return;daily();const W=win(),m=now().min,t=today(),st=Object.fromEntries(PRAY.map(v=>[v.k,stat(v.k,W,m)]));
   const mine=PRAY.filter(v=>S.habits.some(h=>h.k===v.k)),watch=mine.length?mine:PRAY;
   const entered=prev&&prev.t===t?watch.find(v=>prev.st[v.k]==="wait"&&st[v.k]==="cur"):null;prev={t,st};
   if(entered&&S.notif?.sound!==false&&!paused(t)){sfx.vakit();toast(`${entered.n} vakti girdi.`)}
@@ -63,6 +66,10 @@ let sig="",prev=null;setInterval(()=>{if(!S.started)return;const W=win(),m=now()
 {const q=new URLSearchParams(location.search),od=q.get("odeme");
   if(location.pathname.replace(/\/$/,"")==="/plan"){if(!S.paid&&!S.funnel){S.funnel=true;S.src=q.get("utm_source")||"plan";save()}history.replaceState(null,"","/"+location.search)}
   if(od){history.replaceState(null,"","/");if(od==="ok"&&S.pay?.email&&!S.paid)setTimeout(()=>{setOnPaid(startPlan);waitForAccess()},300);else if(od==="hata")setTimeout(()=>toast("Ödeme tamamlanamadı; kartından para çekilmedi."),300)}}
+/* Alışkanlık motoru: gün değişince geçmiş günlerin özeti kalıcı yazılır (idempotent); anonim geri dönüş sayacı. */
+function daily(){if(!S.started)return;if(dailyRun(S,today()))save();
+  const n=dayNo(),sent=(S.engine=S.engine||{}).sent=S.engine.sent||{};for(const d of [1,7,30])if(n>d&&!sent["d"+d]){sent["d"+d]=1;save();track("active_d"+d)}}
+daily();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")daily()});
 applyTheme();
 if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start())}
 render();enter();

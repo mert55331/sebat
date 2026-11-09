@@ -1,5 +1,7 @@
 // Ortak arayüz parçaları: kök elemanlar, bildirim baloncuğu (toast), tam ekran katman ve alttan açılan kart.
+import {track} from "../lib/track.js";
 import {logVakit,checkMiles} from "../state/logic.js";
+import {S} from "../state/store.js";
 import {stopAudio,sfx} from "./sound.js";
 import {pushDone} from "./push.js";
 
@@ -32,4 +34,4 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.q
 let last=null;
 /** Son işaretlenen vakit (1,5 sn içinde): ekran yeniden çizilince düğmesi canlandırılır. */
 export const lastMark=()=>last&&Date.now()-last.at<1500?last:null;
-export function markVakit(d,k,how){toast(logVakit(d,k,how));pushDone(d,k);last={d,k,at:Date.now()};navigator.vibrate?.(18);sfx.done();checkMiles().forEach(milestoneToast)}
+export function markVakit(d,k,how){const first=!Object.values(S.log||{}).some(L=>Object.keys(L).length);toast(logVakit(d,k,how));if(first)track("first_mark");pushDone(d,k);last={d,k,at:Date.now()};navigator.vibrate?.(18);sfx.done();checkMiles().forEach(milestoneToast)}
