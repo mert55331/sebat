@@ -2,7 +2,7 @@
 import "@fontsource/amiri-quran/arabic-400.css";
 import "./styles.css";
 import {S,save,onSave} from "./state/store.js";
-import {now,today,win,stat,paused} from "./state/logic.js";
+import {now,today,win,stat,paused,timesFor} from "./state/logic.js";
 import {sfx} from "./ui/sound.js";
 import {PRAY} from "./content/vakit.js";
 import {app,tabs,setRender,ovOpen,toast,openSheet,closeSheet} from "./ui/dom.js";
@@ -21,6 +21,7 @@ import {cookieBar} from "./ui/pixel.js";
 import {recheck} from "./ui/access.js";
 import {track} from "./lib/track.js";
 import {dailyRun} from "./engine/habit-engine.js";
+import {periodAt,PERIODS} from "./lib/atmosphere.js";
 import {dayNo} from "./state/logic.js";
 import {waitForAccess,setOnPaid} from "./ui/checkout.js";
 import {renderOnboard,startPlan} from "./screens/onboard.js";
@@ -32,6 +33,7 @@ function render(){
   if(ovOpen())return;
   const ls=legalSlug();if(ls)return renderLegal(ls);
   document.title="Sebat – namazı alışkanlık hâline getir";
+  setAtmosphere();
   if(cloudEnabled&&(!signedIn()||session.loading)){tabs.hidden=true;
     // Giriş yapılmamış: satış sayfası; erişim kodu girilmiş, "Giriş yap" seçilmiş ya da linkle gelinmişse giriş ekranı.
     return S.paid||session.wantLogin||session.stage!=="email"||session.loading?renderLogin():renderLanding()}
@@ -42,6 +44,13 @@ function render(){
   ({bugun:renderToday,yol:renderPath,ogren:renderLearn,profil:renderProfile}[S.tab]||renderToday)();
 }
 setRender(render);
+
+/* Günün atmosferi: kişinin şehrindeki gerçek vakitlerden dönem; yalnız Bugün ekranında gökyüzü katmanı açılır.
+   Önizleme/test için ?atmo=sabah|kusluk|ogle|ikindi|aksam|yatsi. */
+const ATMO_PREVIEW=(()=>{const v=new URLSearchParams(location.search).get("atmo");return PERIODS.includes(v)?v:null})();
+function setAtmosphere(){const root=document.documentElement,on=S.started&&S.paid&&S.tab==="bugun"&&!!S.city;
+  document.body.classList.toggle("atmo",on);if(!on){delete root.dataset.period;return}
+  const k=ATMO_PREVIEW||periodAt(timesFor(today()),now().min).k;if(root.dataset.period!==k)root.dataset.period=k}
 
 /* Sekme değişince içerik sırayla yükselerek gelir (dakikalık yenilemelerde değil). */
 function enter(){app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter");clearTimeout(enter.t);enter.t=setTimeout(()=>app.classList.remove("enter"),700)}

@@ -1,6 +1,8 @@
 // Bugün ekranının başındaki kişisel kartlar: toparlanma, bugünün adımı ve (varsa) bir plan önerisi.
 // Kararlar src/engine/habit-engine.js'ten gelir; burada yalnız gösterim ve kullanıcı onayı var.
-import {evaluate,proposals,applyProposal,dismissProposal,recovery,nextStep,ensureFocus,focusProgress} from "../engine/habit-engine.js";
+import {evaluate,proposals,applyProposal,dismissProposal,recovery,nextStep,ensureFocus,focusProgress,dayContext,trackedOn,freshStart} from "../engine/habit-engine.js";
+/** Hicrî ayın günü (Ümmü'l-Kurâ takvimi; tarayıcı desteklemezse null). */
+const hijriDay=t=>{try{return +new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric"}).format(new Date(t+"T12:00:00Z"))}catch(e){return null}};
 import {ANCHORS,MISSFIX,MISS} from "../content/coach.js";
 import {VN} from "../content/vakit.js";
 import {S,save} from "../state/store.js";
@@ -14,7 +16,7 @@ const ICON={pray:"🕌",upcoming:"⏳",plan:"🧭",kaza:"🤲",done:"🌙",lesso
 
 /** st: {k: "wait"|"cur"|"past"} */
 export function engineCardsHTML(t,st){
-  const ev=evaluate(S,t),rec=recovery(S,t,ev),eng=S.engine||{};
+  const ev=evaluate(S,t),rec=recovery(S,t,ev,{fresh:freshStart(t,hijriDay(t))}),eng=S.engine||{};
   const nl=nextLesson(),step=nextStep(S,t,st,{lessonDue:learning()&&!lessonToday()&&!!nl,nextLessonTitle:nl?nl[0][2]:""});
   let h="";
   if(rec&&eng.recSeen!==t){track("recovery_shown");
@@ -22,7 +24,9 @@ export function engineCardsHTML(t,st){
   else{const f=ensureFocus(S,t);save();const pr=focusProgress(S,t,f);
     const dots=pr?Array.from({length:pr.target},(_,i)=>`<i class="${i<pr.value?"on":""}"></i>`).join(""):"";
     const showStep=!learning();
-    h+=`<div class="guide">${f?`<div class="g-week"><p class="e-l">Bu hafta</p><p class="g-title">${esc(f.title)}</p><div class="g-prog"><span class="g-dots">${dots}</span><span class="g-num">${pr.value}/${pr.target}</span></div><p class="g-goal">${esc(f.goal)}</p></div>`:""}
+    const per=document.documentElement.dataset.period,tr=trackedOn(S,t),first=["sabah","ogle","ikindi","aksam","yatsi"].find(k=>tr.includes(k));
+    const dc=per?dayContext(S,t,per,{focus:pr,firstTomorrow:first}):null;
+    h+=`<div class="guide">${dc?`<div class="g-day"><p class="g-dt">${esc(dc.title)}</p><p class="g-dx">${esc(dc.text)}</p></div>`:""}${f?`<div class="g-week"><p class="e-l">Bu hafta</p><p class="g-title">${esc(f.title)}</p><div class="g-prog"><span class="g-dots">${dots}</span><span class="g-num">${pr.value}/${pr.target}</span></div><p class="g-goal">${esc(f.goal)}</p></div>`:""}
 ${showStep?`<div class="g-step k-${step.kind}"><span class="e-i">${ICON[step.kind]||"•"}</span><span><p class="e-l">Bugünün adımı</p><p class="e-h">${esc(step.title)}</p><p class="e-t">${esc(step.text)}</p></span>${step.kind==="lesson"?'<button class="e-go" id="e-les" aria-label="Derse başla">›</button>':step.kind==="plan"?`<button class="e-go" data-eplan="${step.k}" aria-label="Plan seç">›</button>`:""}</div>`:""}
 ${f?`<details class="g-why"><summary>Neden bu hedef?</summary><p>${esc(f.why)}</p><a href="/yasal/yaklasim" data-legal="yaklasim">Yaklaşımımız ›</a></details>`:""}</div>`}
   const p=proposals(S,t,ev)[0];

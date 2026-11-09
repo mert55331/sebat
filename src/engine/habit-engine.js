@@ -17,6 +17,9 @@ import {addDays,diff} from "../lib/time.js";
 export const KEYS=["sabah","ogle","ikindi","aksam","yatsi"];
 export const ADD_ORDER=["aksam","yatsi","ogle","ikindi","sabah"];
 const NAMES={sabah:"Sabah",ogle:"Öğle",ikindi:"İkindi",aksam:"Akşam",yatsi:"Yatsı"};
+/** Türkçe ekler: -(y)ı (belirtme) ve -(y)a (yönelme). */
+const ACC={sabah:"Sabah’ı",ogle:"Öğle’yi",ikindi:"İkindi’yi",aksam:"Akşam’ı",yatsi:"Yatsı’yı"};
+const DAT={sabah:"Sabah’a",ogle:"Öğle’ye",ikindi:"İkindi’ye",aksam:"Akşam’a",yatsi:"Yatsı’ya"};
 
 /* ---------- yardımcılar ---------- */
 const habitOn=(s,k,d)=>(s.habits||[]).some(h=>h.k===k&&h.from<=d);
@@ -62,18 +65,18 @@ export function proposals(s,t,ev=evaluate(s,t)){
   // 1) Zorlanılan vakit: önce plan (eğer-o-zaman), plan varsa ve yine kaçıyorsa odak daraltma
   for(const k of ev.struggling){const p=ev.per[k];
     if(!s.plans?.[k])push({kind:"plan",k,title:`${NAMES[k]} için bir plan kuralım`,why:`Son 7 günde ${p.done}/${p.eligible} gün kıldın. Vakti günün sabit bir anına bağlamak (ör. “eve girince”) unutmayı azaltır.`,cta:"Plan seç"});
-    else if(tracked.length>1&&k===newest&&diff((s.habits.find(h=>h.k===k)||{}).from||t,t)>=7)push({kind:"focus",k,title:`Odağı daraltalım mı?`,why:`${NAMES[k]} son 7 günde ${p.done}/${p.eligible}. Takibi şimdilik önceki vakitlerine indirip onları sağlamlaştırmak, sonra ${NAMES[k]}’ı yeniden eklemek daha sürdürülebilir olabilir. (Namazın farz oluşu değişmez; bu yalnızca uygulamadaki takip odağı.)`,cta:`${NAMES[k]}’ı takipten çıkar`,apply:{remove:k}});
+    else if(tracked.length>1&&k===newest&&diff((s.habits.find(h=>h.k===k)||{}).from||t,t)>=7)push({kind:"focus",k,title:`Odağı daraltalım mı?`,why:`${NAMES[k]} son 7 günde ${p.done}/${p.eligible}. Takibi şimdilik önceki vakitlerine indirip onları sağlamlaştırmak, sonra ${ACC[k]} yeniden eklemek daha sürdürülebilir olabilir. (Namazın farz oluşu değişmez; bu yalnızca uygulamadaki takip odağı.)`,cta:`${ACC[k]} takipten çıkar`,apply:{remove:k}});
     else push({kind:"replan",k,title:`${NAMES[k]} planını değiştirelim mi?`,why:`Planın “${s.plans[k]}” ama ${NAMES[k]} son 7 günde ${p.done}/${p.eligible}. Günün başka bir anı daha uygun olabilir.`,cta:"Planı değiştir"});}
   // 2) Geç kılma eğilimi: hatırlatmayı öne çek
   for(const k of tracked){const p=ev.per[k];if(p.done>=3&&p.lateRate>=0.5){const cur=+(s.notif?.before??30);
-    if(!s.push?.on)push({kind:"notify",k,title:"Bildirimleri açalım mı?",why:`${NAMES[k]}’ı çoğunlukla vakti çıktıktan sonra kılıyorsun (${p.late}/${p.done}). Vakit girince ve çıkmadan önce haber vermem yardımcı olabilir.`,cta:"Bildirimleri aç"});
-    else if(cur<60)push({kind:"remind",k,title:"Hatırlatmayı öne alalım mı?",why:`${NAMES[k]}’ı çoğunlukla geç kılıyorsun (${p.late}/${p.done}). “Vakit çıkmadan” hatırlatmasını ${cur||"kapalı"}${cur?" dk":""} yerine 60 dk önceye alabilirim.`,cta:"60 dk önceye al",apply:{before:60}});
+    if(!s.push?.on)push({kind:"notify",k,title:"Bildirimleri açalım mı?",why:`${ACC[k]} çoğunlukla vakti çıktıktan sonra kılıyorsun (${p.late}/${p.done}). Vakit girince ve çıkmadan önce haber vermem yardımcı olabilir.`,cta:"Bildirimleri aç"});
+    else if(cur<60)push({kind:"remind",k,title:"Hatırlatmayı öne alalım mı?",why:`${ACC[k]} çoğunlukla geç kılıyorsun (${p.late}/${p.done}). “Vakit çıkmadan” hatırlatmasını ${cur||"kapalı"}${cur?" dk":""} yerine 60 dk önceye alabilirim.`,cta:"60 dk önceye al",apply:{before:60}});
     break}}
   // 3) Tekrarlayan engel
   if(ev.reason&&ev.reason.count>=3)push({kind:"barrier",k:ev.reason.reason,title:"Tekrarlayan bir engel var",why:`Son iki haftada ${ev.reason.count} kez aynı sebebi seçtin. Buna özel bir strateji deneyelim.`,cta:"Stratejiyi gör"});
   if(ev.reason&&ev.reason.reason==="bilgi")push({kind:"lesson",k:"bilgi",title:"Kısa bir ders iyi gelebilir",why:"“Nasıl kılacağımdan emin değildim” dedin. 5 dakikalık bir ders bu kaygıyı azaltır.",cta:"Derse git"});
   // 4) Düzenli giden son vakit → bir sonrakini öner (haftalık değerlendirmeyi beklemeden)
-  if(newest&&ev.steady.includes(newest)&&next&&!ev.struggling.length)push({kind:"add",k:next,title:`${NAMES[newest]} oturuyor gibi`,why:`Son 14 günün ${ev.per[newest].r14.done}’inde kıldın. Hazır hissediyorsan sıradaki vakit ${NAMES[next]}. Hazır değilsen acele yok.`,cta:`${NAMES[next]}’ı ekle`,apply:{add:next}});
+  if(newest&&ev.steady.includes(newest)&&next&&!ev.struggling.length)push({kind:"add",k:next,title:`${NAMES[newest]} oturuyor gibi`,why:`Son 14 günün ${ev.per[newest].r14.done}’inde kıldın. Hazır hissediyorsan sıradaki vakit ${NAMES[next]}. Hazır değilsen acele yok.`,cta:`${ACC[next]} ekle`,apply:{add:next}});
   return out;
 }
 
@@ -92,10 +95,13 @@ export function dismissProposal(s,t,p){const eng=s.engine||(s.engine={});(eng.di
 
 /* ---------- toparlanma ---------- */
 /** Bir süredir işaret yoksa: suçlamadan, kaldığı yerden küçük bir adımla dönüş. */
-export function recovery(s,t,ev=evaluate(s,t)){if(s.mode!=="habit"||isPaused(s,t)||ev.lapse<2)return null;
+export function recovery(s,t,ev=evaluate(s,t),{fresh=null}={}){if(s.mode!=="habit"||isPaused(s,t)||ev.lapse<2)return null;
   const first=ADD_ORDER.find(k=>ev.tracked.includes(k))||ev.tracked[0];
   return{days:ev.lapse,k:first,title:ev.lapse>=7?"Tekrar hoş geldin":"Kaldığın yerden devam",
-    text:`${ev.lapse} gündür işaret yok; olur böyle. Bugün yalnızca ${NAMES[first]} ile başla. Bir aksama, kurduğun alışkanlığı silmez.`}}
+    text:`${fresh?fresh+" ":""}${ev.lapse} gündür işaret yok; olur böyle. Bugün yalnızca ${NAMES[first]} ile başla. Bir aksama, kurduğun alışkanlığı silmez.`}}
+/** Taze başlangıç anı (Dai, Milkman ve Riis 2014): Cuma ya da hicrî ay başı. "Pazartesi başlarım" tuzağına karşı mesaj hep bugünü işaret eder. */
+export function freshStart(t,hijriDay=null){const dow=new Date(t+"T12:00:00Z").getUTCDay();
+  if(hijriDay===1)return"Bugün hicrî ayın ilk günü; yeni bir başlangıç için güzel bir an.";if(dow===5)return"Bugün Cuma; yeni bir başlangıç için güzel bir gün.";return null}
 
 /* ---------- sıradaki adım ---------- */
 /**
@@ -154,21 +160,24 @@ export function chooseFocus(s,t,ev=evaluate(s,t)){
   const tr=ev.tracked;if(!tr.length)return null;
   const tac=k=>ROUTINE_TACTIC[s.routine]?.[k]||(s.plans?.[k]?s.plans[k].charAt(0).toLowerCase()+s.plans[k].slice(1):null)||BARRIER_TACTIC[(s.barriers||[])[0]]||"günün sabit bir anı";
   const step=r=>Math.max(3,Math.min(7,Math.round((r??0.4)*7)+2));
+  // 0) Çok düzensiz geçen hafta (programın yarısından azı): yeni bir şey ekleme, aynı planı bir hafta daha (Lally 2010)
+  if(ev.week!=null&&ev.week<0.5&&tr.length>1){const target=step(ev.week);return{kind:"repeat",title:"Aynı plana bir hafta daha",goal:`7 günün ${target}’inde tüm vakitlerin`,target,metric:"all",
+    why:`Geçen hafta vakitlerinin yarısından azı işaretlendi (%${Math.round(ev.week*100)}). Çok düzensiz tekrar alışkanlığı zorlaştırıyor; yeni vakit eklemeden aynı planı bu hafta biraz daha düzenli yapmayı deneyelim.`}}
   // 1) Zorlanılan vakit: kademeli hedef
   const hard=ev.struggling.slice().sort((a,b)=>(ev.per[a].rate??0)-(ev.per[b].rate??0))[0];
-  if(hard){const p=ev.per[hard],target=step(p.rate);return{kind:"steady",k:hard,title:`${NAMES[hard]}’ı oturtmak`,goal:`7 günün ${target}’inde ${NAMES[hard]}`,target,metric:"done",
+  if(hard){const p=ev.per[hard],target=step(p.rate);return{kind:"steady",k:hard,title:`${ACC[hard]} oturtmak`,goal:`7 günün ${target}’inde ${NAMES[hard]}`,target,metric:"done",
     why:`Geçen 7 günde ${p.done}/${p.eligible}. Bir anda her gün değil; bu hafta ${target} gün hedefi, sonra yukarı. Taktik: ${tac(hard)}.`}}
   // 2) Geç kılma eğilimi: vaktinde
   const late=tr.find(k=>ev.per[k].done>=3&&ev.per[k].lateRate>=0.5);
-  if(late){const p=ev.per[late],target=Math.max(3,Math.min(7,p.ontime+2));return{kind:"ontime",k:late,title:`${NAMES[late]}’ı vaktinde kılmak`,goal:`7 günün ${target}’inde vaktinde`,target,metric:"ontime",
-    why:`${NAMES[late]}’ı kılıyorsun ama çoğunlukla vakit çıktıktan sonra (${p.late}/${p.done}). Vaktinde kılmak rutini güçlendirir. Taktik: ${tac(late)}.`}}
+  if(late){const p=ev.per[late],target=Math.max(3,Math.min(7,p.ontime+2));return{kind:"ontime",k:late,title:`${ACC[late]} vaktinde kılmak`,goal:`7 günün ${target}’inde vaktinde`,target,metric:"ontime",
+    why:`${ACC[late]} kılıyorsun ama çoğunlukla vakit çıktıktan sonra (${p.late}/${p.done}). Vaktinde kılmak rutini güçlendirir. Taktik: ${tac(late)}.`}}
   // 3) Yeni eklenen vakit (son 10 gün): alışma haftası
   const newest=(s.habits||[]).slice().sort((a,b)=>a.from<b.from?1:-1)[0];
   if(newest&&diff(newest.from,t)<10&&tr.length>1)return{kind:"new",k:newest.k,title:`Yeni vaktine alış: ${NAMES[newest.k]}`,goal:`7 günün 5’inde ${NAMES[newest.k]}`,target:5,metric:"done",
     why:`${NAMES[newest.k]} yeni eklendi. Önceki vakitlerini korurken bunu aynı ana bağla: ${tac(newest.k)}.`};
   // 4) Hepsi düzenli: sıradakine hazırlık ya da kalıcılık
   const next=ADD_ORDER.find(k=>!tr.includes(k));
-  if(next)return{kind:"prepare",k:next,title:`${NAMES[next]}’a hazırlık`,goal:`Vakitlerini korumak · 7 günün 6’sı`,target:6,metric:"all",
+  if(next)return{kind:"prepare",k:next,title:`${DAT[next]} hazırlık`,goal:`Vakitlerini korumak · 7 günün 6’sı`,target:6,metric:"all",
     why:`Takip ettiğin vakitler oturuyor. Bu hafta onları korurken ${NAMES[next]} için planını düşün (${tac(next)}); hazır olunca birlikte ekleriz.`};
   return{kind:"keep",title:"Beş vakti korumak",goal:"7 günün 6’sında beş vakit",target:6,metric:"all",why:"Beş vakti kılıyorsun. Amaç artık sürdürmek: aynı anlar, vaktinde ve huzurla. Aksarsa ertesi gün kaldığın yerden."}}
 
@@ -184,3 +193,26 @@ export function ensureFocus(s,t){const eng=s.engine||(s.engine={}),ws=weekStart(
   const f=chooseFocus(s,t);if(!f)return null;eng.focus={...f,week:ws,set:t};
   (eng.history=eng.history||[]).push({d:t,kind:"focus",k:f.k||null,title:`Haftanın odağı: ${f.title}`,why:f.why});if(eng.history.length>100)eng.history=eng.history.slice(-100);
   return eng.focus}
+
+/* ---------- günün bağlamı: vakte göre kişisel özet ---------- */
+/**
+ * Dönem (sabah…yatsı) ve kişinin gerçek işaretlerinden bugüne dair kısa bağlam.
+ * Sabah: günün başlangıç adımı · öğle/ikindi: şimdiki vakit ve plan · akşam: ilerleme ve kalanlar · yatsı: günün özeti.
+ * Hiçbir vakit kendiliğinden kılınmış sayılmaz; "kalan" yalnız işaretlenmemiş vakitlerdir.
+ */
+export function dayContext(s,t,period,{focus=null,firstTomorrow=null}={}){
+  if(isPaused(s,t))return{kind:"rest",title:"Bugün dinlenme günü",text:"Özel gün modundasın. Kaza sayılmaz; bittiğinde kaldığın yerden."};
+  if(s.mode==="learn"){const done=!!(s.lessonDay||{})[t];
+    return period==="yatsi"?{kind:"summary",title:"Günün özeti",text:done?"Bugünün dersini bitirdin. Yarın yeni bir ders seni bekliyor.":"Bugünün dersi hâlâ açık; 5 dakika yeter, yatmadan bakabilirsin."}
+      :{kind:"start",title:period==="sabah"||period==="kusluk"?"Günaydın":"Bugün",text:done?"Bugünün dersi tamam. Vakitlerin adına dokunup tekrar izleyebilirsin.":"Bugünün kısa dersi hazır; günün en sakin anında 5 dakika ayır."}}
+  const tr=trackedOn(s,t),L=(s.log||{})[t]||{},done=tr.filter(k=>L[k]),left=tr.filter(k=>!L[k]),ontime=tr.filter(k=>L[k]==="v").length;
+  const nm=ks=>ks.map(k=>NAMES[k]).join(", "),pl=k=>s.plans?.[k]?` (planın: ${s.plans[k].charAt(0).toLowerCase()+s.plans[k].slice(1)})`:"";
+  if(!tr.length)return null;
+  if(period==="sabah"||period==="kusluk"){const first=left[0];
+    return{kind:"start",title:"Günaydın",text:first?`Bugün ${tr.length} vaktin var. ${first==="sabah"&&period==="sabah"?"İlk adım şimdi: kalk, abdest al.":`İlk adımın ${NAMES[first]}${pl(first)}.`}`:"Bugünkü vakitlerin şimdiden tamam. Allah kabul etsin."}}
+  if(period==="ogle"||period==="ikindi"){const cur=tr.includes(period)&&!L[period]?period:null;
+    return{kind:"now",title:`Bugün ${done.length}/${tr.length}`,text:cur?`Şimdi ${NAMES[cur]} vakti${pl(cur)}. Kalkıp abdest almak ilk adım.`:left.length?`Sıradaki: ${NAMES[left[0]]}${pl(left[0])}.`:"Bugünkü vakitlerin tamam."}}
+  if(period==="aksam")return{kind:"progress",title:`Bugün ${done.length}/${tr.length} vakit`,text:left.length?`Kalan: ${nm(left)}.${left.includes("aksam")?" Akşam vakti kısa; şimdi iyi bir an.":""}`:"Bugünkü vakitlerin tamam. Allah kabul etsin."};
+  const fx=focus?` Haftalık hedef: ${focus.value}/${focus.target}.`:"";
+  return{kind:"summary",title:"Günün özeti",text:`${done.length}/${tr.length} vakit${done.length?` (${ontime} vaktinde)`:""}.${fx}${left.length&&left.includes("yatsi")?" Yatsı vakti hâlâ açık.":""}${firstTomorrow?` Yarın ilk adım: ${NAMES[firstTomorrow]}.`:""}`};
+}

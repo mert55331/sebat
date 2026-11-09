@@ -38,6 +38,7 @@ export default defineConfig({
       // Ses dosyaları servis çalışanından geçirilmez: iPhone Safari ses için parça parça (Range) istek atar,
       // önbellekten tam yanıt gelince çalmayabiliyor. Sesler ui/sound.js içinde ayrıca önbelleğe alınır.
       globPatterns:["**/*.{js,css,html,woff2,png,svg}"],
+      globIgnores:["**/viewer3d-*.js","**/node_modules/**"],   // 3D kodu yalnız model varsa, gerektiğinde indirilir
       navigateFallback:"index.html",
       // Netlify fonksiyonları (bildirim aboneliği) uygulama kabuğuna yönlendirilmez
       navigateFallbackDenylist:[/^\/\.netlify\//,/^\/api\//,/^\/odeme-sonuc/],

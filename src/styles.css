@@ -766,3 +766,64 @@ nav.tabs button[aria-current="page"]{font-weight:600}
 .e-acts .link{width:auto;flex:none}
 /* Güvenlik ağı: hiçbir öğe yatay kaydırmaya / sayfa küçülmesine yol açmasın */
 html,body{overflow-x:clip}
+
+/* =====================================================================
+   VAKTE GÖRE ATMOSFER (yalnız Bugün ekranı; body.atmo + html[data-period])
+   Gökyüzü sabit bir katmanda; kartlar ve formlar kendi sakin yüzeylerinde kalır.
+   Renkler @property ile kayıtlı → dönem değişince 2,4 sn'de yumuşakça geçer (desteklemeyen tarayıcıda anında).
+   Üst bölgedeki metin rengi (--a-ink) her dönemde arka planla WCAG AA kontrastını sağlayacak şekilde seçildi.
+   ===================================================================== */
+@property --a1{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --a2{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --a3{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --a-glow{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --a-ink{syntax:"<color>";inherits:true;initial-value:#11152A}
+body.atmo{background:var(--bg);transition:--a1 2.4s ease,--a2 2.4s ease,--a3 2.4s ease,--a-glow 2.4s ease,--a-ink 1.2s ease}
+body.atmo::before{content:"";position:fixed;left:0;right:0;top:0;height:min(82vh,760px);z-index:-1;pointer-events:none;
+  background:radial-gradient(70% 45% at var(--a-gx,78%) var(--a-gy,22%),var(--a-glow),transparent 70%),
+    linear-gradient(180deg,var(--a1) 0%,var(--a2) 40%,var(--a3) 70%,var(--bg) 100%)}
+body.atmo::after{content:"";position:fixed;left:0;right:0;top:0;height:46vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity 2.4s ease;
+  background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff 60%,transparent),radial-gradient(1px 1px at 28% 9%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 46% 26%,#fff 60%,transparent),
+    radial-gradient(1px 1px at 63% 12%,#fff 60%,transparent),radial-gradient(1.3px 1.3px at 81% 30%,#fff 60%,transparent),radial-gradient(1px 1px at 90% 7%,#fff 60%,transparent),
+    radial-gradient(1px 1px at 7% 38%,#fff 60%,transparent),radial-gradient(1.2px 1.2px at 55% 40%,#fff 60%,transparent),radial-gradient(1px 1px at 36% 44%,#fff 60%,transparent)}
+/* Açık tema paletleri */
+html[data-period="sabah"]{--a1:#262A63;--a2:#7C74BE;--a3:#F2C4D0;--a-glow:rgba(255,190,200,.55);--a-ink:#FFFFFF;--a-gx:50%;--a-gy:62%}
+html[data-period="kusluk"]{--a1:#8DB9EC;--a2:#D6E7FA;--a3:#FFF0DF;--a-glow:rgba(255,236,190,.75);--a-ink:#0F2240;--a-gx:22%;--a-gy:18%}
+html[data-period="ogle"]{--a1:#5FA8EE;--a2:#C7E2FA;--a3:#F6F9FD;--a-glow:rgba(255,248,214,.85);--a-ink:#0B1F3A;--a-gx:80%;--a-gy:8%}
+html[data-period="ikindi"]{--a1:#DDB676;--a2:#F2E1C0;--a3:#FBF6EC;--a-glow:rgba(255,214,140,.6);--a-ink:#33240C;--a-gx:84%;--a-gy:30%}
+html[data-period="aksam"]{--a1:#E9806A;--a2:#E1A2C2;--a3:#E8DDF6;--a-glow:rgba(255,170,120,.6);--a-ink:#2A1430;--a-gx:50%;--a-gy:64%}
+html[data-period="yatsi"]{--a1:#080C26;--a2:#171C4E;--a3:#33296A;--a-glow:rgba(150,140,255,.25);--a-ink:#FFFFFF;--a-gx:80%;--a-gy:14%}
+/* Koyu tema: aynı ruh, daha derin ve kısık */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"])[data-period="sabah"]{--a1:#161A42;--a2:#4A4384;--a3:#5E3A55;--a-glow:rgba(255,160,180,.28);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="kusluk"]{--a1:#1C3458;--a2:#2D4A72;--a3:#3A3A4A;--a-glow:rgba(255,226,170,.22);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="ogle"]{--a1:#174070;--a2:#21548A;--a3:#1E2A40;--a-glow:rgba(255,244,200,.22);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="ikindi"]{--a1:#5A4219;--a2:#4A3A22;--a3:#2A2620;--a-glow:rgba(255,200,120,.22);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="aksam"]{--a1:#6A2F33;--a2:#563050;--a3:#2E2440;--a-glow:rgba(255,150,110,.25);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="yatsi"]{--a1:#05071A;--a2:#0E1236;--a3:#1E1A48;--a-glow:rgba(140,130,255,.18);--a-ink:#FFFFFF}}
+:root[data-theme="dark"][data-period="sabah"]{--a1:#161A42;--a2:#4A4384;--a3:#5E3A55;--a-glow:rgba(255,160,180,.28);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="kusluk"]{--a1:#1C3458;--a2:#2D4A72;--a3:#3A3A4A;--a-glow:rgba(255,226,170,.22);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="ogle"]{--a1:#174070;--a2:#21548A;--a3:#1E2A40;--a-glow:rgba(255,244,200,.22);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="ikindi"]{--a1:#5A4219;--a2:#4A3A22;--a3:#2A2620;--a-glow:rgba(255,200,120,.22);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="aksam"]{--a1:#6A2F33;--a2:#563050;--a3:#2E2440;--a-glow:rgba(255,150,110,.25);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="yatsi"]{--a1:#05071A;--a2:#0E1236;--a3:#1E1A48;--a-glow:rgba(140,130,255,.18);--a-ink:#FFFFFF}
+html[data-period="yatsi"] body.atmo::after{opacity:.75}html[data-period="sabah"] body.atmo::after{opacity:.35}
+/* Gökyüzü üstündeki başlık: dönem rengine göre */
+body.atmo .top2 .t b,body.atmo .top2 .t span,body.atmo .atmo-line{color:var(--a-ink)}
+body.atmo .top2 .t span{opacity:.82}
+body.atmo .top2 .daycount{background:color-mix(in srgb,var(--a-ink) 14%,transparent);color:var(--a-ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body.atmo .top2 .iconbtn{background:color-mix(in srgb,var(--a-ink) 12%,transparent);color:var(--a-ink);border-color:color-mix(in srgb,var(--a-ink) 18%,transparent);box-shadow:none}
+.atmo-line{display:flex;align-items:center;gap:8px;margin:-6px 2px 14px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.atmo-line svg{width:22px;height:22px;flex:none}.atmo-line span{opacity:.85;font-weight:500}
+/* Kartlar gökyüzünün üzerinde hafif cam etkisiyle ayrışır */
+body.atmo .guide,body.atmo .ecard:not(.rec){background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+body.atmo .g-week{background:transparent}
+@media (prefers-reduced-motion:reduce){body.atmo{transition:none}body.atmo::after{transition:none}}
+.g-day{padding:14px 16px 12px;border-bottom:1px solid var(--line)}.g-dt{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}.g-dx{margin:3px 0 0;font-size:15px;line-height:1.5;color:var(--ink);opacity:.85}
+/* ===== 3D eğitim görüntüleyici ===== */
+.stage3d{position:relative;width:100%;aspect-ratio:1/1;max-height:380px;border-radius:20px;overflow:hidden;
+  background:radial-gradient(90% 70% at 50% 35%,#FFFFFF,#E9ECF5 70%);touch-action:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stage3d{background:radial-gradient(90% 70% at 50% 35%,#2A2F45,#151826 70%)}}
+:root[data-theme="dark"] .stage3d{background:radial-gradient(90% 70% at 50% 35%,#2A2F45,#151826 70%)}
+.stage3d canvas.v3d{display:block;width:100%!important;height:100%!important}
+.v3d-replay{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);font-size:20px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
