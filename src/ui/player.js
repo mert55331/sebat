@@ -1,5 +1,6 @@
 // Hareket oynatıcısı: figürü çizer, adımlar arasında canlandırır, okunacakları gösterir.
 import {hasModel} from "./model3d.js";
+import {hasIllustrations,createIllus} from "./illus.js";
 import {POSES,POSES_F,solve,pts,figSVG,lerp,ease,buildKeys,reciteKeys} from "../lib/figure.js";
 import {EZBER,TES} from "../content/texts.js";
 import {ARABIC} from "../content/arabic.js";
@@ -27,10 +28,13 @@ export function mountPlayer(el,steps,f,onStep){
 <div class="pctl"><button class="pv" aria-label="Önceki">‹</button><button class="pp"></button><button class="nx" aria-label="Sonraki">›</button>${steps.some(st=>reciteKeys(st).some(canRecite))?`<button class="vo" aria-label="Hafız sesi" aria-pressed="${!!S.voice}">${ico(S.voice?"ses":"sessiz")}</button>`:""}</div><div class="prd"></div></div>`;
   const svg=el.querySelector("svg"),bars=[...el.querySelectorAll(".pbar i")],pp=el.querySelector(".pp");
   let cur={...PZ.kavme},i=0,play=!reduce,raf=0,tm=0,token=0,fig3d=null,curName="kavme";
-  // Lisanslı 3D model varsa 2D figürün yerine 3D görüntüleyici (yalnız gerektiğinde yüklenir)
-  hasModel(f).then(ok=>ok&&el.isConnected?import("./viewer3d.js"):null).then(async m=>{if(!m||!el.isConnected)return;const box=document.createElement("div");box.className="stage3d";
+  // Görsel öncelik: premium 2D illüstrasyon seti > lisanslı 3D model > basit figür (yalnız ikisi de yoksa)
+  const replayBtn=(box,fn)=>{const rp=document.createElement("button");rp.className="v3d-replay";rp.setAttribute("aria-label","Hareketi tekrar incele");rp.textContent="↻";rp.addEventListener("click",fn);box.appendChild(rp)};
+  hasIllustrations(f).then(async ok=>{if(!el.isConnected)return;
+    if(ok){const box=document.createElement("div");svg.replaceWith(box);fig3d=createIllus(box,{female:f,reduce});fig3d.goto(curName,0);replayBtn(box,()=>fig3d.replay());return}
+    if(!await hasModel(f)||!el.isConnected)return;const m=await import("./viewer3d.js");const box=document.createElement("div");box.className="stage3d";
     svg.replaceWith(box);const v=await m.create3D(box,{female:f,reduce}).catch(()=>null);if(!v||!el.isConnected){v?.dispose();box.replaceWith(svg);return}
-    fig3d=v;fig3d.goto(curName,0);const rp=document.createElement("button");rp.className="v3d-replay";rp.setAttribute("aria-label","Hareketi tekrar oynat");rp.textContent="↻";rp.addEventListener("click",()=>fig3d.replay());box.appendChild(rp)}).catch(()=>{});
+    fig3d=v;fig3d.goto(curName,0);replayBtn(box,()=>fig3d.replay())}).catch(()=>{});
   const ui=()=>{const st=steps[i];el.querySelector(".prk").textContent=st.r?`${st.r}. rekât`:"";el.querySelector(".pn").textContent=st.n;el.querySelector(".ps").textContent=st.s;
     el.querySelector(".prd").innerHTML=readsHTML(st.rd);bars.forEach((b,k)=>b.className=k<i?"d":k===i?"c":"");pp.textContent=play?"❚❚ Durdur":"▶ Oynat";if(onStep)onStep(i)};
   const tween=(to,dur,cb)=>{curName=to;if(fig3d){fig3d.goto(to,dur,cb);return}const from={...cur},t0=performance.now();cancelAnimationFrame(raf);
