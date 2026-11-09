@@ -25,6 +25,11 @@ export async function revoke(store,{email,order}){
   const h=email?emailHash(email):order!=null?await store.get("order/"+order):null;if(!h)return false;
   const k="paid/"+h,rec=await store.get(k,{type:"json"});if(!rec)return false;rec.revoked=true;await store.setJSON(k,rec);return true}
 
+/** Sahip için tek kullanımlık kurulum kodu (yalnız SHA-256 özeti burada; kodun kendisi depoda yok).
+ *  İlk kullanımda sahibin e-postasına erişim tanımlanır ve kod kalıcı olarak geçersiz olur. */
+export const OWNER_BOOTSTRAP={hash:"83eccec40e55b71bfc8e2dad5e0588d804e17991c21b2b1f02904b7cfae87963",email:"sebatnamaz@gmail.com"};
+const sha=s=>createHash("sha256").update(s).digest("hex");
+
 /** Aktivasyon kodu: 12 karakter (karışabilen harfler yok), tek kullanımlık, 30 gün geçerli; yalnız özeti saklanır. */
 const ALPH="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -68,7 +73,10 @@ export function makeAccessApi({store,env={},now=()=>Date.now()}){
       const device=String(b.device||"");if(!/^[a-z0-9-]{8,64}$/i.test(device))return json({error:"device"},400);
       let h=null,codeKey=null;
       if(b.auth){const t=await verify(store,b.auth);if(!t||t.kind!=="auth"||!(t.exp>now()))return json({error:"auth"},401);h=t.h}
-      else if(b.code){const c=normCode(b.code);if(c.length<8)return json({error:"code"},400);codeKey="act/"+emailHash(c);const r=await store.get(codeKey,{type:"json"});
+      else if(b.code){const c=normCode(b.code);if(c.length<8)return json({error:"code"},400);codeKey="act/"+emailHash(c);let r=await store.get(codeKey,{type:"json"});
+        if(!r&&same(sha(c),OWNER_BOOTSTRAP.hash)&&!await store.get("bootstrap-used")){   // sahibin ilk girişi
+          await grant(store,OWNER_BOOTSTRAP.email,{src:"owner",now:now()});await store.set("bootstrap-used",String(now()));
+          r={h:emailHash(OWNER_BOOTSTRAP.email),exp:now()+864e5,used:false};await store.setJSON(codeKey,r)}
         if(!r||r.used||r.exp<now())return json({error:"code"},401);h=r.h}
       else if(b.order){const p=await store.get("pend/"+String(b.order),{type:"json"});if(!p||!p.done||p.device!==device)return json({error:"order"},401);h=p.h}
       else return json({error:"proof"},401);
