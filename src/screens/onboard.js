@@ -128,7 +128,7 @@ function bind(k,st){
 /* ===== plan hazırlanıyor + kişisel plan ===== */
 /** Planı başlatır (ödeme sonrası ya da erişimi olan için). */
 export function startPlan(){const t=today(),learn=S.know!=="evet",start=startVakits(S);delete S._rev;S.start=t;S.startMin=now().min;S.mode=learn?"learn":"habit";S.lastCheck=t;
-  S.habits=learn?[]:start.map(k=>({k,from:t}));S.plan66=buildPlan(S,t);S.started=true;S.funnel=false;S.tab="bugun";save();track("plan_start");pixel("CompleteRegistration");render();scrollTo(0,0)}
+  S.habits=learn?[]:start.map(k=>({k,from:t}));S.plan66=buildPlan(S,t);S.started=true;S.needInstall=!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true);S.funnel=false;S.tab="bugun";save();track("plan_start");pixel("CompleteRegistration");render();scrollTo(0,0)}
 
 /** Ödeme sonrası açılan plan detayları: gün düzeni, sabah, engellere karşı stratejiler (Yolum'da da gösterilir). */
 export function planDetailsHTML(a=S){const n=now(),sa=sabahAdvice(a,n.y,n.m,n.d),bs=a.barriers?.length?a.barriers:["motiv"];
