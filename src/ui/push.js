@@ -42,7 +42,7 @@ export async function enablePush(){
   let sub=await reg.pushManager.getSubscription();
   if(sub&&S.push?.key!==publicKey){await sub.unsubscribe().catch(()=>{});sub=null} // sunucu anahtarı değişmiş
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});
-  await upsert(sub);S.push={on:true,endpoint:sub.endpoint,key:publicKey};save();track("push_on");
+  await upsert(sub);S.push={on:true,endpoint:sub.endpoint,key:publicKey};S.notif={...(S.notif||{}),on:true};save();track("push_on");
 }
 /** Açılışta: bildirim açıksa ve sunucu değiştiyse (yeni anahtar) izin sormadan yeniden abone olur. */
 export async function syncPush(){
