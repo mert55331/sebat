@@ -1,6 +1,23 @@
 # Namaz eğitimi görselleri — durum ve ihtiyaç şartnamesi
 
-## DURUM: Görüntüleyici HAZIR, premium illüstrasyon seti EKSİK
+## DURUM (güncel): Kodla çizilen 2D figür YAYINDA; ısmarlama illüstrasyon seti hâlâ isteğe bağlı üst seviye
+
+### Kod tabanlı 2D figür (`src/lib/figure2d.js`, `src/ui/fig2d.js`)
+- Teknoloji: çalışma anında üretilen **SVG**. Duruş verisi = eklem açıları (gövde 2 parça, boyun, baş, baş dönüşü; her iki kol ve bacak için üst/alt/el-ayak/parmak açıları). Kontak gereken yerlerde (eller dizde, eller yerde, alın yerde) iki kemikli ters kinematik ile hesaplanır.
+- Çizim: katmanlı parçalar (uzak kol/bacak koyu tonla arkada; gövde, kıyafet, baş, yakın kol önde), birleşik kontur (dikiş izi yok), yukarıdan ışık gradyanı, sırt gölgesi, kıvrım çizgileri, zemin gölgesi ve seccade.
+- Erkek: takke, kısa sakal, uyluk ortasına kadar uzun gömlek, bol pantolon. Kadın: yüzü açık başörtüsü (omuz ve göğsü örter), bileğe kadar elbise, çorap.
+- Duruşlar (her ikisi için): niyet/ayakta, iftitah tekbiri, kıyam, rükû, doğrulma, secdeye iniş (diz), secde, celse, oturuş (kade), sağa selam, sola selam. Kadın farkları: tekbirde eller omuz hizası, kıyamda göğüs üzerinde, rükû daha az eğik, secde toplu (ön kollar yerde), oturuş teverrük.
+- Geçiş: açıların yumuşak ara değeri (gerçek hareket), her karede zemine oturtma; hareket azaltmada geçişsiz. Kare çizimi ≈ 0,3 ms (masaüstü), ek dosya indirmez.
+- Testler: `tests/figure2d.test.js` (secdede alın+diz+eller zeminde, rükûda eller dizde, oturuşta diz zeminde, NaN yok).
+- Bilinen sınırlar: eller parmaksız (eldiven biçimi); yan görünüşte iki kol üst üste biner; kadın secde ve oturuşta elbise tek kütle görünür; yüzler sade. Profesyonel illüstratör işi düzeyinde değildir, ama eski piktogramdan belirgin biçimde daha öğreticidir.
+
+### Geri dönüş (rollback)
+- Anında, tek cihazda: adrese `?figur=eski` ekle (ya da `localStorage["sebat-figur"]="eski"`); `?figur=yeni` geri açar.
+- Herkes için: derleme ortam değişkeni `VITE_FIG2D=0` (Cloudflare → Settings → Build variables) ve yeniden dağıt; ya da `src/config.js` içinde `FIG2D` satırını `false` yap.
+- Eski figür kodu (`src/lib/figure.js`, `draw()`) silinmedi; yeni figür kurulurken hata olursa oynatıcı kendiliğinden eski figürle devam eder.
+- Öncelik: illüstrasyon seti (varsa) > 3D model (varsa) > kodla 2D figür > eski piktogram.
+
+## Eski durum notu: Görüntüleyici HAZIR, premium illüstrasyon seti EKSİK
 Uygulama, aşağıdaki dosyalar konduğu anda ek kod gerekmeden illüstrasyonlu eğitime geçer (`src/ui/illus.js`).
 Öncelik: illüstrasyon seti > lisanslı 3D model > basit figür (yalnız ikisi de yoksa).
 
