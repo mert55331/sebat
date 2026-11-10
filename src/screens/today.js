@@ -16,7 +16,7 @@ import {effectiveTheme,toggleTheme} from "../ui/theme.js";
 import {showInstallCard,hideInstallCard,openInstall} from "../ui/pwa.js";
 import {pushState,pushOn,enablePush} from "../ui/push.js";
 /** Bildirim kartı: desteklenen cihazda, kapalıysa ve "Şimdi değil" ile gizlenmediyse. */
-const showPushCard=()=>!pushOn()&&pushState()==="ok"&&!(S.pushHide&&parseYmd(today())<parseYmd(S.pushHide));
+const showPushCard=()=>!pushOn()&&S.notif?.on!==false&&pushState()==="ok"&&!(S.pushHide&&parseYmd(today())<parseYmd(S.pushHide));
 
 export function vakitRows(note){const t=today(),W=win(),m=now().min;
   return `<div class="card vlist">${PRAY.map(v=>{const val=lg(t)[v.k],s=stat(v.k,W,m),mine=habitOn(v.k,t);
