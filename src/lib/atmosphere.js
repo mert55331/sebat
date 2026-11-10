@@ -29,5 +29,5 @@ export function skyOrb(k,p=0){p=Math.max(0,Math.min(1,p));const L=(a,b)=>a+(b-a)
     case "ogle":return{kind:"sun",x:L(38,62),y:L(10,13)};
     case "ikindi":return{kind:"sun",x:L(64,82),y:L(16,34)};
     case "aksam":return{kind:"set",x:L(80,86),y:L(48,60)};
-    default:return{kind:"moon",x:L(70,30),y:L(16,12)};
+    default:return{kind:"moon",x:L(90,84),y:L(13,12)};
   }}

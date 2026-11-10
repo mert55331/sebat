@@ -73,7 +73,7 @@ export function renderToday(){
   const yest=addDays(t,-1);const missY=!learning()&&dn>1&&!paused(yest)&&habitKeys(yest).some(k=>!lg(yest)[k]);
   const ec=engineCardsHTML(t,Object.fromEntries(PRAY.map(v=>[v.k,stat(v.k,W,m)])));
   const kzN=learning()?0:kazaList().length,nl2=!learning()?nextLesson():null,dark=effectiveTheme()==="dark";
-  app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>Selam ${esc(S.name)}</b><span>${mil}${hij?" · "+hij:""} · ${esc(S.city.name)}</span></span><span class="daycount">Gün ${Math.min(dn,66)}</span><button class="iconbtn" id="thm" aria-label="${dark?"Gündüz temasına geç":"Gece temasına geç"}">${ico(dark?"gunes":"ay")}</button></div>
+  app.innerHTML=`<div class="top2"><span class="av">${esc(S.name.charAt(0).toUpperCase())}</span><span class="t"><b>Selam ${esc(S.name)}</b><span>${mil}${hij?` · <em class="nw">${hij}</em>`:""}</span></span><span class="daycount">Gün ${Math.min(dn,66)}</span><button class="iconbtn" id="thm" aria-label="${dark?"Gündüz temasına geç":"Gece temasına geç"}">${ico(dark?"gunes":"ay")}</button></div>
 <div class="today-grid"><div>
 ${atmoLine(t,W,m)}${ec.html}${lessonCard}${nextCard}
 ${missY&&S.why?`<div class="tip"><span class="e">${ico("kalp")}</span><span><b>Hatırla</b>Dün olmadı ama başlarken şöyle demiştin: “${esc(S.why)}”</span></div>`:""}
