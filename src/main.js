@@ -56,7 +56,7 @@ function setAtmosphere(){const root=document.documentElement,on=S.started&&S.pai
   if(!sky){sky=document.createElement("div");sky.className="sky";sky.setAttribute("aria-hidden","true");
     sky.innerHTML='<i class="sky-stars"></i><i class="sky-stars s2"></i><i class="sky-hz"></i><i class="sky-cloud c1"></i><i class="sky-cloud c2"></i><i class="sky-cloud c3"></i><i class="sky-orb"><b></b></i>';document.body.prepend(sky)}
   const pa=periodAt(timesFor(today()),now().min),k=ATMO_PREVIEW||pa.k,o=skyOrb(k,ATMO_P??(ATMO_PREVIEW?.5:pa.progress));
-  if(root.dataset.period!==k)root.dataset.period=k;sky.dataset.orb=o.kind;
+  if(root.dataset.period!==k)root.dataset.period=k;sky.dataset.orb=o.kind;sky.dataset.tab=S.tab||"bugun";
   sky.style.setProperty("--ox",o.x+"vw");sky.style.setProperty("--oy",o.y+"vh")}
 
 /* Sekme değişince içerik sırayla yükselerek gelir (dakikalık yenilemelerde değil). */
