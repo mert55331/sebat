@@ -17,3 +17,17 @@ export function periodAt(T,m){
 }
 /** Sonraki dönem değişimine kaç dakika var (zamanlayıcı için). */
 export const minutesToNext=(T,m)=>{const p=periodAt(T,m);return Math.max(1,Math.ceil(p.to-m))};
+
+/**
+ * Gökyüzündeki güneş/ayın konumu (ekran yüzdesi) ve türü, dönem ve dönem içi ilerlemeye göre.
+ * Güneş kuşlukta soldan yükselir, öğlede tepededir, ikindide sağa iner, akşamda ufukta batar; sabah ufukta şafak, yatsıda ay.
+ */
+export function skyOrb(k,p=0){p=Math.max(0,Math.min(1,p));const L=(a,b)=>a+(b-a)*p;
+  switch(k){
+    case "sabah":return{kind:"dawn",x:50,y:L(64,56)};
+    case "kusluk":return{kind:"sun",x:L(14,32),y:L(34,16)};
+    case "ogle":return{kind:"sun",x:L(38,62),y:L(10,13)};
+    case "ikindi":return{kind:"sun",x:L(64,82),y:L(16,34)};
+    case "aksam":return{kind:"set",x:L(80,86),y:L(48,60)};
+    default:return{kind:"moon",x:L(70,30),y:L(16,12)};
+  }}

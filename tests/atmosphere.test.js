@@ -16,3 +16,14 @@ describe("vakte göre dönem",()=>{
     const ist=prayerTimes(2026,6,21,41.01,28.98,3),van=prayerTimes(2026,6,21,38.49,43.41,3);
     const m=ist.yatsi-5;expect(periodAt(ist,m).k).toBe("aksam");expect(periodAt(van,m).k).toBe("yatsi");});
 });
+
+import {skyOrb} from "../src/lib/atmosphere.js";
+describe("gökyüzünde güneş/ay",()=>{
+  it("güneş kuşlukta yükselir, öğlede tepede, ikindide iner; akşamda batar, yatsıda ay",()=>{
+    expect(skyOrb("kusluk",0).y).toBeGreaterThan(skyOrb("kusluk",1).y);
+    expect(skyOrb("ogle",.5).y).toBeLessThan(skyOrb("kusluk",.5).y);
+    expect(skyOrb("ikindi",1).y).toBeGreaterThan(skyOrb("ikindi",0).y);
+    expect(skyOrb("aksam",.5).kind).toBe("set");expect(skyOrb("yatsi",.5).kind).toBe("moon");expect(skyOrb("sabah",.5).kind).toBe("dawn");
+    expect(skyOrb("ikindi",0).x).toBeGreaterThan(skyOrb("kusluk",0).x)});
+  it("ilerleme 0–1 dışına taşmaz",()=>{expect(skyOrb("ogle",5)).toEqual(skyOrb("ogle",1));expect(skyOrb("ogle",-2)).toEqual(skyOrb("ogle",0))});
+});
