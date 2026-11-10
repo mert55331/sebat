@@ -24,7 +24,7 @@ import {track} from "./lib/track.js";
 import {dailyRun} from "./engine/habit-engine.js";
 import {periodAt,PERIODS,skyOrb} from "./lib/atmosphere.js";
 import {dayNo} from "./state/logic.js";
-import {waitForAccess,setOnPaid} from "./ui/checkout.js";
+import {waitForAccess,setOnPaid,resumePendingPay} from "./ui/checkout.js";
 import {renderOnboard,startPlan} from "./screens/onboard.js";
 import {renderInstall,renderMoveIn} from "./screens/install.js";
 import {env as pwaEnv} from "./ui/pwa.js";
@@ -78,7 +78,8 @@ let sig="",prev=null;setInterval(()=>{if(!S.started)return;daily();const W=win()
 /* Reklam bağlantısı: /plan → doğrudan plan oluşturma. PayTR sayfadan çıkarsa /?odeme=ok ile döner. */
 {const q=new URLSearchParams(location.search),od=q.get("odeme");
   if(location.pathname.replace(/\/$/,"")==="/plan"){if(!S.paid&&!S.funnel){S.funnel=true;S.src=q.get("utm_source")||"plan";save()}history.replaceState(null,"","/"+location.search)}
-  if(od){history.replaceState(null,"","/");if(od==="ok"&&S.pay?.email&&!S.paid)setTimeout(()=>{setOnPaid(startPlan);waitForAccess()},300);else if(od==="hata")setTimeout(()=>toast("Ödeme tamamlanamadı; kartından para çekilmedi."),300)}}
+  if(od){history.replaceState(null,"","/");if(od==="ok"&&S.pay?.email&&!S.paid)setTimeout(()=>{setOnPaid(startPlan);waitForAccess()},300);else if(od==="hata")setTimeout(()=>toast("Ödeme tamamlanamadı; kartından para çekilmedi."),300)}
+  else resumePendingPay(()=>{if(!S.started)startPlan();else render()})}
 /* Alışkanlık motoru: gün değişince geçmiş günlerin özeti kalıcı yazılır (idempotent); anonim geri dönüş sayacı. */
 function daily(){if(!S.started)return;if(dailyRun(S,today()))save();
   const n=dayNo(),sent=(S.engine=S.engine||{}).sent=S.engine.sent||{};for(const d of [1,7,30])if(n>d&&!sent["d"+d]){sent["d"+d]=1;save();track("active_d"+d)}}

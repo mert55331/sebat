@@ -10,14 +10,14 @@ import {track} from "../lib/track.js";
 import {pixel} from "./pixel.js";
 
 const API="/api/pay";
-const ERR={email:"E-posta adresi geçerli görünmüyor.",name:"Adını ve soyadını yaz.",phone:"Telefon numaranı yaz (ödeme kuruluşu fatura için istiyor).",consent:"Devam etmek için sözleşme onayını işaretle.",
+const ERR={email:"E-posta adresi geçerli görünmüyor.",name:"Adını ve soyadını yaz (ör. Ayşe Yılmaz).",phone:"Telefon numaranı yaz (ödeme kuruluşu fatura için istiyor).",consent:"Devam etmek için sözleşme onayını işaretle.",
   paytr:"Ödeme sayfası açılamadı. Biraz sonra tekrar dene.",paytr_unreachable:"Ödeme sağlayıcısına ulaşılamadı. Biraz sonra tekrar dene."};
 let onPaidCb=null,polling=0,readyP=null;
 /** Ödeme altyapısı açık mı (sunucu ayarı). Bir kez sorulur; ağ yoksa "bilinmiyor" → true sayılmaz. */
 export function payReady(){return readyP||(readyP=fetch(`${API}?a=config`).then(r=>r.ok?r.json():{}).then(j=>!!j.ready).catch(()=>false))}
 
 /** summary: plan özeti HTML (ör. "Akşam ve Yatsı ile başlıyorsun"). onPaid: erişim açılınca çağrılır. */
-export function openCheckout({summary="",onPaid}){onPaidCb=onPaid;track("checkout_open");
+export function openCheckout({summary="",onPaid}){onPaidCb=onPaid;track("checkout_open");pixel("InitiateCheckout",{value:parseFloat(CONFIG.PRICE)||299,currency:"TRY"});
   const p=S.pay||{};
   openOv("Planını başlat",`<div class="co">
 <div class="co-sum"><p class="co-l">Kişisel planın hazır</p>${summary}<ul class="co-feat"><li>66 günlük kişisel plan ve haftalık koçluk</li><li>14 ders, hareket animasyonları, hafız sesi</li><li>Vakit bildirimleri, kıble, zikirmatik, kaza takibi</li><li>Abonelik yok, tek seferlik · 2 cihaz</li></ul>
@@ -39,12 +39,16 @@ const val=(o,s)=>o.querySelector(s).value.trim();
 
 async function pay(o){const er=o.querySelector("#cer"),b=o.querySelector("#cgo");er.textContent="";
   const body={name:val(o,"#cn2"),email:val(o,"#ce"),phone:val(o,"#cp"),consent:o.querySelector("#cc").checked,device:deviceId()};
+  // Sunucuya gitmeden önce basit kontroller (sunucu da aynılarını yapar)
+  if(body.name.split(/\s+/).filter(Boolean).length<2||body.name.length<5){er.textContent=ERR.name;o.querySelector("#cn2").focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)){er.textContent=ERR.email;o.querySelector("#ce").focus();return}
+  if(body.phone.replace(/\D/g,"").length<10){er.textContent=ERR.phone;o.querySelector("#cp").focus();return}
   if(!body.consent){er.textContent=ERR.consent;return}
   b.disabled=true;b.textContent="Ödeme sayfası hazırlanıyor…";
   let r,j;try{r=await fetch(`${API}?a=start`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});j=await r.json().catch(()=>({}))}
   catch(e){er.textContent="İnternet bağlantısı yok. Bağlanınca tekrar dene.";b.disabled=false;b.textContent=`Ödemeye geç · ${CONFIG.PRICE}`;return}
   if(r.status===503){paymentClosed(o,body.email);return}
-  if(!j.ok){er.textContent=ERR[j.error]||ERR.paytr;b.disabled=false;b.textContent=`Ödemeye geç · ${CONFIG.PRICE}`;return}
+  if(!j.ok){er.textContent=(ERR[j.error]||ERR.paytr)+(j.error==="paytr"&&j.reason?` (${j.reason})`:"");b.disabled=false;b.textContent=`Ödemeye geç · ${CONFIG.PRICE}`;return}
   S.pay={name:body.name,email:body.email.toLowerCase(),phone:body.phone,oid:j.oid,at:Date.now()};save();track("pay_start");
   o.querySelector(".ov-b").innerHTML=`<iframe class="paytr" src="https://www.paytr.com/odeme/guvenli/${encodeURIComponent(j.token)}" title="PayTR güvenli ödeme" allow="payment"></iframe>`;
   o.querySelector(".ov-f").innerHTML=`<p class="small" style="text-align:center">Ödeme ekranı ödeme kuruluşuna aittir. Ödemen bitince plan kendiliğinden açılır.</p>`;
@@ -87,3 +91,10 @@ export async function waitForAccess(){const email=S.pay?.email;if(!email)return;
 }
 function done(){toast("Hoş geldin! Planın başlıyor.");closeOv();const cb=onPaidCb;onPaidCb=null;if(cb)cb();}
 export const setOnPaid=cb=>{onPaidCb=cb};
+/**
+ * Açılışta: ödeme başlatılmış ama sonucu görülmeden sayfa kapandı/yenilendiyse (iOS'ta sık olur) siparişi sessizce bir kez kontrol et.
+ * Ödendiyse erişimi açıp planı başlatır; böylece kişi aynı planı ikinci kez ödemeye yönelmez.
+ */
+export async function resumePendingPay(onPaid){const p=S.pay;if(S.paid||!p?.oid||p.done||!p.email||Date.now()-(p.at||0)>6*3600e3)return;
+  try{await claim({order:p.oid},p.email);S.pay={...p,done:true};save();track("purchase");pixel("Purchase",{value:parseFloat(CONFIG.PRICE)||299,currency:"TRY"});toast("Ödemen onaylandı. Planın başlıyor.");onPaid&&onPaid()}
+  catch(e){/* ödenmemiş ya da henüz onaylanmamış: dokunma */}}

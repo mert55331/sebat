@@ -16,10 +16,12 @@ export async function sign(store,payload){const p=b64u(JSON.stringify(payload));
 export async function verify(store,token){const [p,sig]=String(token||"").split(".");if(!p||!sig)return null;
   if(!same(sig,createHmac("sha256",await secret(store)).update(p).digest("base64url")))return null;try{return JSON.parse(Buffer.from(p,"base64url").toString())}catch(e){return null}}
 
-/** Ödemeyi kaydeder (aynı e-posta ikinci kez alırsa kayıt korunur, iade işareti kalkar). */
+/** Ödemeyi kaydeder (aynı e-posta ikinci kez alırsa kayıt korunur, iade işareti kalkar; yeni ödeme yapan cihaza yer açılır). */
 export async function grant(store,email,{src="manual",order=null,now=Date.now(),hash=null}={}){
   const h=hash||emailHash(email),k="paid/"+h,old=await store.get(k,{type:"json"});
   const rec={...(old||{devices:[]}),src,order:order??old?.order??null,paidAt:old?.paidAt||now,revoked:false};
+  // Aynı e-postayla YENİ bir ödeme geldiyse ve cihaz sınırı doluysa, ödemeyi yapan cihaza yer aç (en eski cihaz çıkar).
+  if(old&&order!=null&&order!==old.order&&(old.devices||[]).length>=MAX_DEVICES)rec.devices=old.devices.slice(-(MAX_DEVICES-1));
   await store.setJSON(k,rec);if(order!=null)await store.set("order/"+order,h);return rec}
 export async function revoke(store,{email,order}){
   const h=email?emailHash(email):order!=null?await store.get("order/"+order):null;if(!h)return false;

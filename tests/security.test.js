@@ -103,3 +103,18 @@ describe("ana ekrana / başka tarayıcıya taşıma",()=>{
     expect((await call(w.acc,"move",{token:"sahte"})).status).toBe(401);
     const auth=await login(w,"a@b.co");expect((await call(w.acc,"move",{token:auth})).status).toBe(401);});
 });
+
+describe("aynı e-postayla yeniden ödeme",()=>{
+  it("cihaz sınırı doluyken yeni bir ödeme, ödemeyi yapan cihazın girmesini sağlar",async()=>{const store=mem();
+    const env={PAYTR_MERCHANT_ID:"1",PAYTR_MERCHANT_KEY:"K",PAYTR_MERCHANT_SALT:"S"};
+    const pay=makePayApi({store,env,fetcher:async()=>new Response(JSON.stringify({status:"success",token:"T"}))}),acc=makeAccessApi({store});
+    const buy=async dev=>{const {oid}=await (await pay(new Request("https://x/?a=start",{method:"POST",body:JSON.stringify({email:"a@b.co",name:"Ali Veli",phone:"05321234567",consent:true,device:dev})}))).json();
+      const f={merchant_oid:oid,status:"success",total_amount:"29900"};f.hash=callbackHash(env,f);await pay(new Request("https://x/?a=callback",{method:"POST",body:new URLSearchParams(f).toString()}));return oid};
+    const o1=await buy("device-AAA1");expect((await J(await call(acc,"claim",{order:o1,device:"device-AAA1"}))).ok).toBe(true);
+    const o2=await buy("device-BBB2");expect((await J(await call(acc,"claim",{order:o2,device:"device-BBB2"}))).ok).toBe(true);
+    // üçüncü cihaz: aynı siparişle giremez (sınır), ama yeni ödeme yaparsa girer
+    const o3=await buy("device-CCC3");expect((await J(await call(acc,"claim",{order:o3,device:"device-CCC3"}))).ok).toBe(true);
+    // aynı bildirimin tekrarı cihazları silmez
+    const f={merchant_oid:o3,status:"success",total_amount:"29900"};f.hash=callbackHash(env,f);await pay(new Request("https://x/?a=callback",{method:"POST",body:new URLSearchParams(f).toString()}));
+    const rec=JSON.parse([...store.m.entries()].find(([k])=>k.startsWith("paid/"))[1]);expect(rec.devices).toEqual(["device-BBB2","device-CCC3"]);});
+});

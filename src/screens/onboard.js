@@ -137,14 +137,18 @@ export function planDetailsHTML(a=S){const n=now(),sa=sabahAdvice(a,n.y,n.m,n.d)
 ${bs.map(b=>{const x=BARRIERS.find(y=>y[0]===b);return x?`<div class="pitem"><span class="e">${x[2]}</span><span><b>${x[1]}</b><span>${STRAT[b]}</span></span></div>`:""}).join("")}`}
 
 /** Plan hazırlanıyor: her satır gerçek hesabın sonucunu gösterir; kısa sürer, dokununca geçilir. */
-function renderPrep(){const items=prepSteps(S),reduce=matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  app.innerHTML=`<section class="prep ob-prep" aria-live="polite"><h1>66 günlük yolculuğun hazırlanıyor.</h1><p class="lead">${esc(S.name)}, cevaplarından sana özel planı kuruyorum.</p>
-<ul class="prep-list">${items.map(x=>`<li><span class="pk"></span><span class="pt2">${x.t}<em>${esc(x.r)}</em></span></li>`).join("")}</ul><button class="link" id="skip">Planımı hemen göster ›</button></section>`;
-  const lis=[...app.querySelectorAll(".prep-list li")];let k=0,tm=0;
-  const done=()=>{clearTimeout(tm);if(!app.querySelector(".ob-prep"))return;S._rev=1;S.plan66=buildPlan(S,today());save();render();scrollTo(0,0)};
-  const step=()=>{if(!app.querySelector(".ob-prep"))return;if(k>0)lis[k-1].classList.replace("on","done");
-    if(k<lis.length){lis[k].classList.add("on");k++;tm=setTimeout(step,reduce?120:520);return}tm=setTimeout(done,reduce?100:450)};
-  app.querySelector("#skip").addEventListener("click",done);step()}
+/** Plan hazırlanıyor: her adım gerçek bir hesabı anlatır, sonucu gösterir. ~9 sn; hareket azaltmada kısa. Bir süre sonra "beklemeden göster" çıkar. */
+function renderPrep(){const items=prepSteps(S),reduce=matchMedia?.("(prefers-reduced-motion: reduce)").matches,T=reduce?260:760;
+  app.innerHTML=`<section class="prep ob-prep" aria-live="polite"><div class="pp-orb" aria-hidden="true"><i></i><i></i><i></i></div><h1>66 günlük yolculuğun hazırlanıyor.</h1><p class="lead">${esc(S.name)}, cevaplarını tek tek değerlendirip sana özel planı kuruyorum.</p>
+<ul class="prep-list">${items.map(x=>`<li><span class="pk"></span><span class="pt2">${x.t}<small class="pd"></small><em>${esc(x.r)}</em></span></li>`).join("")}</ul><button class="link" id="skip" hidden>Beklemeden göster ›</button></section>`;
+  const lis=[...app.querySelectorAll(".prep-list li")];let tm=0;const alive=()=>!!app.querySelector(".ob-prep");
+  const done=()=>{clearTimeout(tm);if(!alive())return;S._rev=1;S.plan66=buildPlan(S,today());save();track("analysis_done");pixel("Lead");render();scrollTo(0,0)};
+  const runStep=i=>{if(!alive())return;if(i>=lis.length){tm=setTimeout(done,reduce?150:700);return}
+    const li=lis[i],pd=li.querySelector(".pd"),ds=items[i].d||[];li.classList.add("on");let j=0;
+    const sub=()=>{if(!alive())return;if(j<ds.length){pd.textContent=ds[j++]+"…";pd.classList.remove("in");void pd.offsetWidth;pd.classList.add("in");tm=setTimeout(sub,T);return}
+      li.classList.replace("on","done");pd.textContent="";tm=setTimeout(()=>runStep(i+1),reduce?60:260)};sub()};
+  setTimeout(()=>{const s=app.querySelector("#skip");if(s)s.hidden=false},4000);
+  app.querySelector("#skip").addEventListener("click",done);runStep(0)}
 
 export function renderPlanReveal(){
   if(!S._rev)return renderPrep();
