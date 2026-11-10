@@ -846,3 +846,8 @@ body.atmo .g-week{background:transparent}
 .player>.stage,.player>.stage2d,.player>.stage3d{order:3}
 .player .pbar{order:4}.player .ps{order:5}.player .pctl{order:6}.player>*:not(.prk):not(.pn):not(.stage):not(.stage2d):not(.stage3d):not(.pbar):not(.ps):not(.pctl){order:7}
 .stage2d,.stage3d{height:min(40vh,420px)}
+/* ===== Kodla çizilen 2D namaz figürü (ui/fig2d.js) ===== */
+.fig2d svg.f2{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig2d .kb{font:600 7px -apple-system,system-ui,sans-serif;fill:var(--muted);letter-spacing:.02em}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fig2d{background:radial-gradient(70% 60% at 50% 55%,#3A4262,#161A2A 80%)}}
+:root[data-theme="dark"] .fig2d{background:radial-gradient(70% 60% at 50% 55%,#3A4262,#161A2A 80%)}
