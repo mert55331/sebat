@@ -1164,3 +1164,8 @@ html:root[data-theme="dark"][data-period]{--pri-ink:color-mix(in srgb,var(--A) 4
 .sw:has(.seg){flex-wrap:wrap;row-gap:8px}.sw:has(.seg) .seg{margin-left:auto}.seg button{white-space:nowrap}
 .top2 .t .nw{font-style:normal;white-space:nowrap}
 .g-why summary::after{content:"›";margin-left:6px}
+/* Bugün dışındaki sekmelerde güneş/ay soluk: başlıkların arkasında dikkat dağıtmasın */
+.sky:not([data-tab="bugun"]) .sky-orb b{opacity:.38;filter:saturate(.7)}
+.sky:not([data-tab="bugun"]) .sky-orb::before{opacity:.55}
+.sky:not([data-tab="bugun"])[data-orb="moon"] .sky-orb b{filter:drop-shadow(0 0 8px rgba(190,190,255,.3))}
+.sky-orb::before{transition:opacity 1s ease}
