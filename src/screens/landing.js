@@ -76,7 +76,7 @@ export function renderLanding(){
 <p class="small l-seller">${esc(SELLER.name)}${SELLER.address?` · ${esc(SELLER.address)}`:""}<br>${SELLER.email?`<a href="mailto:${SELLER.email}">${SELLER.email}</a>`:""}${SELLER.phone?` · ${esc(SELLER.phone)}`:""}</p>
 <p class="small l-pay">Kredi/banka kartıyla güvenli ödeme · Visa · Mastercard · Troy</p></footer>
 </div>`;
-  const buy=()=>{track("buy_click");S.funnel=true;if(!S.obk)S.obk="ad";save();render();scrollTo(0,0)};
+  const buy=()=>{track("buy_click");S.funnel=true;if(!S.obk||S.obk==="giris")S.obk="ad";save();render();scrollTo(0,0)};
   document.getElementById("buy").addEventListener("click",buy);document.getElementById("buy2").addEventListener("click",buy);
   document.getElementById("has").addEventListener("click",()=>openActivate());
   document.getElementById("lgn")?.addEventListener("click",()=>{session.wantLogin=true;render();scrollTo(0,0)});
