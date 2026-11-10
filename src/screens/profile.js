@@ -7,7 +7,7 @@ import {dayNo,fem,learning,planTxt,today} from "../state/logic.js";
 import {S,replaceState,save} from "../state/store.js";
 import {env,openInstall} from "../ui/pwa.js";
 import {pushState,pushOn,enablePush,disablePush,testPush} from "../ui/push.js";
-import {setTheme} from "../ui/theme.js";
+import {setTheme,setCalm} from "../ui/theme.js";
 import {sfx} from "../ui/sound.js";
 import {session,signedIn} from "../cloud/session.js";
 import {app,esc,render,toast,openSheet,closeSheet} from "../ui/dom.js";
@@ -44,6 +44,7 @@ ${pushOn()?'<div class="sw"><span class="si">${ico("telefon")}</span><span class
 ${navigator.geolocation?`<div class="sw"><span class="si">${ico("kible")}</span><span class="sl">Telefonun konumu<small>En doğru vakitler ve kıble</small></span><button class="pill" id="geo">📍 Kullan</button></div>`:""}
 ${fem()?`<div class="sw"><span class="si">${ico("kalp")}</span><span class="sl">Özel gün modu<small>Açıkken kaza sayılmaz</small></span><button class="tog" id="pz" aria-pressed="${!!S.pauseFrom}"></button></div>`:""}
 <div class="sw"><span class="si">${ico("gunes")}</span><span class="sl">Görünüm</span><span class="seg" role="group" aria-label="Görünüm">${[["system","Sistem"],["light","Gündüz"],["dark","Gece"]].map(([v,l])=>`<button data-th="${v}" aria-pressed="${(S.theme||"system")===v}">${l}</button>`).join("")}</span></div>
+<div class="sw"><span class="si">${ico("filiz")}</span><span class="sl">Huzur teması<small>Şeffaf yüzeyler, yumuşak renkler</small></span><button class="tog" id="calm" aria-pressed="${S.calm!==false}" aria-label="Huzur teması"></button></div>
 <div class="sw"><span class="si">${ico("yazi")}</span><span class="sl">Büyük yazı</span><button class="tog" id="zz" aria-pressed="${S.z>1}"></button></div>
 ${env().standalone?"":`<div class="sw"><span class="si">${ico("telefon")}</span><span class="sl">Ana ekrana ekle<small>Uygulama gibi açılır, internetsiz çalışır</small></span><button class="pill" id="ins">Nasıl?</button></div>`}</div>
 ${signedIn()?`<p class="sec">Hesap</p>
@@ -83,6 +84,7 @@ ${learning()?`<div class="sw"><span>Bugünün ders kilidini aç</span><button cl
   $("pinst")?.addEventListener("click",openInstall);
   $("ptest")?.addEventListener("click",async e=>{const b=e.currentTarget;b.textContent="Gönderiliyor…";try{await testPush();toast("Test bildirimi gönderildi; birkaç saniyede gelir.")}catch(err){toast("Test bildirimi gönderilemedi. Bildirimleri kapatıp yeniden aç.")}b.textContent="Test bildirimi gönder"});
   app.querySelectorAll("[data-nall]").forEach(b=>b.addEventListener("click",()=>{S.notif.all=b.dataset.nall==="all";save();render()}));
+  $("calm").addEventListener("click",()=>{setCalm(S.calm===false);render()});
   $("nq").addEventListener("click",()=>{S.notif.quiet=S.notif.quiet===false;save();render()});
   $("nb").addEventListener("change",e=>{S.notif.before=+e.target.value;save()});
   $("bdb").addEventListener("click",async()=>{S.buddy=$("bd").value.trim();save();const url=location.origin+"/?davet=1";

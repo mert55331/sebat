@@ -962,3 +962,39 @@ body.atmo .g-week{background:transparent}
 .pv-cta .btn{margin:0;box-shadow:0 10px 28px -12px var(--pri)}
 .pv2 .coach{margin:0}
 @media (prefers-reduced-motion:reduce){.pv2>*,.pv-bar i,.pv-ring circle{animation:none}}
+/* =====================================================================
+   HUZUR TEMASI (html.calm): yumuşak, şeffaf yüzeyler; arkada yavaşça kayan pastel renk alanları.
+   Gündüz ve gece temasıyla birlikte çalışır. Kapatmak: Profil › Huzur teması (S.calm=false).
+   Metin renkleri değişmez; yüzeyler yarı saydam olduğu için kontrast, açık/koyu zeminde AA'yı korur.
+   ===================================================================== */
+html.calm{
+  --bg:#EEF2F2;--surface:rgba(255,255,255,.58);--surface2:rgba(255,255,255,.46);--line:rgba(120,140,160,.16);
+  --glass:rgba(255,255,255,.55);--shadow:0 1px 1px rgba(30,50,70,.03),0 12px 32px -14px rgba(40,70,90,.18);
+  --calm-a:#C3E4D8;--calm-b:#D6D6F6;--calm-c:#F3E2CA;--calm-d:#C9E2F2;
+  --hero-g:linear-gradient(155deg,#4F8F8A,#6B78C2);
+  background:var(--bg)}
+@media (prefers-color-scheme:dark){html.calm:not([data-theme="light"]){
+  --bg:#0C121E;--surface:rgba(30,40,64,.5);--surface2:rgba(40,52,80,.42);--line:rgba(255,255,255,.08);
+  --glass:rgba(22,30,50,.55);--shadow:0 1px 1px rgba(0,0,0,.2),0 14px 36px -16px rgba(0,0,0,.6);
+  --calm-a:#123A3A;--calm-b:#24204E;--calm-c:#3A2A22;--calm-d:#14304A;--hero-g:linear-gradient(155deg,#24514E,#383C78)}}
+html.calm[data-theme="dark"]{
+  --bg:#0C121E;--surface:rgba(30,40,64,.5);--surface2:rgba(40,52,80,.42);--line:rgba(255,255,255,.08);
+  --glass:rgba(22,30,50,.55);--shadow:0 1px 1px rgba(0,0,0,.2),0 14px 36px -16px rgba(0,0,0,.6);
+  --calm-a:#123A3A;--calm-b:#24204E;--calm-c:#3A2A22;--calm-d:#14304A;--hero-g:linear-gradient(155deg,#24514E,#383C78)}
+html.calm body,html.calm body.atmo{background:transparent}
+html.calm::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+  background:radial-gradient(38% 32% at 18% 16%,var(--calm-a),transparent 70%),radial-gradient(40% 34% at 84% 26%,var(--calm-b),transparent 70%),
+    radial-gradient(42% 36% at 70% 82%,var(--calm-c),transparent 70%),radial-gradient(36% 30% at 22% 72%,var(--calm-d),transparent 70%),var(--bg);
+  animation:calmDrift 48s ease-in-out infinite alternate;will-change:transform}
+@keyframes calmDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-4%,3%,0) scale(1.08)}}
+/* Bugün ekranındaki vakit gökyüzü huzur zeminine yumuşakça karışır */
+html.calm body.atmo::before{opacity:.75;background:radial-gradient(70% 45% at var(--a-gx,78%) var(--a-gy,22%),var(--a-glow),transparent 70%),linear-gradient(180deg,var(--a1) 0%,var(--a2) 40%,var(--a3) 70%,transparent 100%)}
+/* Şeffaf, buzlu cam yüzeyler */
+html.calm :is(.card,.step,.tool,.player,.opt,.ecard,.guide,.nextles,.dcard,.ph-list,.l-feat,.l-ph,.l-faq,.pv-card,.pv-tiles div,.ob-react,.ob-prev,.chk,.tip,.stat3 div,.iconbtn,.kbtn,.chip,.badge,.act-opt){
+  -webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);border-color:var(--line)}
+html.calm .card,html.calm .pv-card,html.calm .player{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35)}
+html.calm .opt[aria-pressed="true"]{background:color-mix(in srgb,var(--pri) 12%,var(--surface))}
+html.calm :is(.ov,.ov-f,.sheet){background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
+html.calm .ob-go,html.calm .pv-cta{background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 70%,transparent) 40%)}
+html.calm .stage2d{background:radial-gradient(90% 70% at 50% 30%,rgba(255,255,255,.7),rgba(255,255,255,.25) 75%)}
+@media (prefers-reduced-motion:reduce){html.calm::before{animation:none}}
