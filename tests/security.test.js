@@ -84,3 +84,22 @@ describe("ön kayıt",()=>{it("onaysız kayıt yok; liste yalnız yönetici anah
   expect((await c("add",{email:"a@b.co"})).status).toBe(400);expect((await c("add",{email:"a@b.co",consent:true})).status).toBe(200);
   expect((await c("list",{key:"yanlis"})).status).toBe(401);expect((await (await c("list",{key:"adm"})).json()).list[0].email).toBe("a@b.co");
   expect((await (await c("clear",{key:"adm"})).json()).deleted).toBe(1);});});
+
+describe("ana ekrana / başka tarayıcıya taşıma",()=>{
+  const setup=async()=>{const w=world();const {code}=await J(await call(w.acc,"grant",{email:"a@b.co",key:"adm"}));
+    const {token}=await J(await call(w.acc,"claim",{code,device:"device-INAPP"}));return{w,token}};
+  it("geçerli lisansla taşıma kodu alınır; yeni cihaz eskisinin yerine geçer (cihaz sayısı artmaz)",async()=>{const {w,token}=await setup();
+    const m=await J(await call(w.acc,"move",{token,box:"sifreli-veri"}));expect(m.code).toMatch(/^[A-Z2-9]{8}$/);
+    const c=await J(await call(w.acc,"claim",{code:m.code,device:"device-SAFARI"}));expect(c.ok).toBe(true);expect(c.box).toBe("sifreli-veri");
+    const rec=JSON.parse([...w.store.m.entries()].find(([k])=>k.startsWith("paid/"))[1]);expect(rec.devices).toEqual(["device-SAFARI"]);
+    // eski cihazın jetonu artık geçersiz, yeni cihazınki geçerli
+    expect((await J(await call(w.acc,"check",{token}))).ok).toBe(false);expect((await J(await call(w.acc,"check",{token:c.token}))).ok).toBe(true);});
+  it("taşıma kodu tek kullanımlık, 6 saatte biter; şifreli veri kullanıldıktan sonra silinir",async()=>{const {w,token}=await setup();
+    const m=await J(await call(w.acc,"move",{token,box:"x"}));await call(w.acc,"claim",{code:m.code,device:"device-SAFARI"});
+    expect((await call(w.acc,"claim",{code:m.code,device:"device-PWA"})).status).toBe(401);expect([...w.store.m.values()].join(" ")).not.toContain('"box":"x"');
+    const {token:t2}=await J(await call(w.acc,"claim",{code:(await J(await call(w.acc,"code",{email:"a@b.co",key:"adm"}))).code,device:"device-PWA"}));
+    const m2=await J(await call(w.acc,"move",{token:t2}));w.tick(7*3600e3);expect((await call(w.acc,"claim",{code:m2.code,device:"device-YENI"})).status).toBe(401);});
+  it("lisanssız ya da sahte jetonla taşıma kodu alınamaz",async()=>{const w=world();
+    expect((await call(w.acc,"move",{token:"sahte"})).status).toBe(401);
+    const auth=await login(w,"a@b.co");expect((await call(w.acc,"move",{token:auth})).status).toBe(401);});
+});

@@ -135,3 +135,12 @@ Reklam linki: `https://<site>/plan?utm_source=meta` → doğrudan ücretsiz kuru
 3. PayTR Paneli → Destek & Kurulum → Ayarlar → **Bildirim URL**: `https://<site>/api/pay?a=callback` (HTTPS).
 4. Test kartıyla bir ödeme dene; Profil > Yönetim > istatistikte `purchase` sayısı artar.
 İade: PayTR panelinden iade et, ardından Profil > Yönetim'den "Erişimi kapat".
+
+## Ana ekrana ekleme ve planı taşıma
+Plan başlayınca (ödemeden hemen sonra) tam ekran **"Son adım: Sebat’ı ana ekranına ekle"** gösterilir (`src/screens/install.js`).
+- **Instagram/Facebook içindeki tarayıcı:** ana ekrana eklenemez. "Safari’de aç" / "Chrome’da aç" düğmesi ve yedek adımlar; adres çubuğuna taşıma kodu konur, böylece "Tarayıcıda aç" menüsü de planı taşır.
+- **iPhone Safari:** Paylaş › Ana Ekrana Ekle adımları + 16 karakterlik taşıma kodu. iPhone’da ana ekran uygulamasının verisi Safari’den ayrıdır; ana ekrandan ilk açılışta bu kod sorulur (`renderMoveIn`).
+- **Android:** tarayıcının kendi "Yükle" penceresi (varsa) ya da ⋮ › Ana ekrana ekle. Veri tarayıcıyla ortaktır, kod gerekmez.
+- **Bilgisayar:** telefona gönderilecek taşıma bağlantısı.
+
+**Taşıma kodu** (`src/ui/move.js`, sunucu `/api/access?a=move`): ilk 8 karakter sunucunun tek kullanımlık kodu (6 saat; yeni cihaz eskisinin yerine geçer, cihaz sayısı artmaz), son 8 karakter plan verisini şifreleyen anahtar — bu cihazda üretilir, sunucuya hiç gitmez; sunucu yalnız şifreli veriyi tutar ve kullanılınca siler.

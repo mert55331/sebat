@@ -82,9 +82,26 @@ export function makeAccessApi({store,env={},now=()=>Date.now()}){
       else return json({error:"proof"},401);
       const k="paid/"+h,rec=await store.get(k,{type:"json"});
       if(!rec)return json({error:"not_found"},404);if(rec.revoked)return json({error:"revoked"},403);
-      if(!rec.devices.includes(device)){if(rec.devices.length>=MAX_DEVICES)return json({error:"devices",max:MAX_DEVICES},409);rec.devices.push(device);await store.setJSON(k,rec)}
-      if(codeKey){const r=await store.get(codeKey,{type:"json"});r.used=now();await store.setJSON(codeKey,r)}
-      return json({ok:true,token:await sign(store,{kind:"lic",h,d:device})});
+      const act=codeKey?await store.get(codeKey,{type:"json"}):null;
+      if(!rec.devices.includes(device)){
+        const i=act?.replace?rec.devices.indexOf(act.replace):-1;
+        if(i>=0)rec.devices[i]=device;   // taşıma: eski cihazın yerine
+        else{if(rec.devices.length>=MAX_DEVICES)return json({error:"devices",max:MAX_DEVICES},409);rec.devices.push(device)}
+        await store.setJSON(k,rec)}
+      const box=act?.box||null;
+      if(act){act.used=now();delete act.box;await store.setJSON(codeKey,act)}
+      return json({ok:true,token:await sign(store,{kind:"lic",h,d:device}),...(box?{box}:{})});
+    }
+    // Uygulama: başka bir tarayıcıya / ana ekran uygulamasına taşı. Geçerli lisans jetonu gerekir.
+    // 8 karakterlik tek kullanımlık taşıma kodu (6 saat) döner; yeni cihaz eskisinin YERİNE geçer (cihaz sayısı artmaz).
+    // box: istemcinin kendi anahtarıyla şifrelediği plan verisi (sunucu çözemez; anahtar kodun ikinci yarısıdır ve sunucuya gelmez).
+    if(a==="move"){
+      const t=await verify(store,b.token);if(!t||t.kind!=="lic")return json({error:"token"},401);
+      const rec=await store.get("paid/"+t.h,{type:"json"});if(!rec||rec.revoked||!rec.devices.includes(t.d))return json({error:"token"},401);
+      const box=b.box==null?null:String(b.box);if(box&&box.length>262144)return json({error:"box"},413);
+      let c="";while(c.length<8)for(const x of randomBytes(16))if(x<248&&c.length<8)c+=ALPH[x%31];
+      await store.setJSON("act/"+emailHash(c),{h:t.h,exp:now()+6*3600e3,used:false,replace:t.d,box});
+      return json({ok:true,code:c});
     }
     // Uygulama: erişim hâlâ geçerli mi (iade kontrolü)
     if(a==="check"){

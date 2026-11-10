@@ -47,8 +47,13 @@ function sheet(sub,body,extra=""){
   });
 }
 
-/** Cihaza uygun kurulum adımlarını açar; Android'de mümkünse tarayıcının kendi penceresini gösterir. */
-export async function openInstall(){
+export const canPrompt=()=>!!deferred;
+/** Android/masaüstü Chrome: tarayıcının kendi kurulum penceresi. Kabul edildiyse true. */
+export async function promptInstall(){if(!deferred)return false;const d=deferred;deferred=null;d.prompt();const r=await d.userChoice.catch(()=>null);return r?.outcome==="accepted"}
+/** Tam ekran "Son adım: ana ekrana ekle" (screens/install.js) açar. */
+export function openInstall(){if(env().standalone)return toast("Sebat zaten ana ekranında.");S.needInstall=true;save();render();scrollTo(0,0)}
+/** Eski kısa yönlendirme (yedek). */
+export async function openInstallSheet(){
   const e=env();
   if(e.standalone)return toast("Sebat zaten ana ekranında.");
   if(e.inApp)return sheet("Önce tarayıcıda aç",`<p>Bu sayfa bir uygulamanın içinde açıldı; buradan ana ekrana eklenemiyor.</p>${steps([`Sağ üstteki <b>•••</b> menüsüne dokun.`,`<b>${e.os==="ios"?"Safari’de aç":"Tarayıcıda aç"}</b>’ı seç.`,"Açılan sayfada yeniden “Ana ekrana ekle”ye dokun."])}`,`<button class="btn ghost" id="cp">Linki kopyala</button>`);

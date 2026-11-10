@@ -26,6 +26,9 @@ import {periodAt,PERIODS,skyOrb} from "./lib/atmosphere.js";
 import {dayNo} from "./state/logic.js";
 import {waitForAccess,setOnPaid} from "./ui/checkout.js";
 import {renderOnboard,startPlan} from "./screens/onboard.js";
+import {renderInstall,renderMoveIn} from "./screens/install.js";
+import {env as pwaEnv} from "./ui/pwa.js";
+import {takeMoveFromUrl,moveIn} from "./ui/move.js";
 import {syncPush} from "./ui/push.js";
 import {LEGAL_UPDATED} from "./content/legal.js";
 
@@ -40,8 +43,12 @@ function render(){
     // Giriş yapılmamış: satış sayfası; erişim kodu girilmiş, "Giriş yap" seçilmiş ya da linkle gelinmişse giriş ekranı.
     return S.paid||session.wantLogin||session.stage!=="email"||session.loading?renderLogin():renderLanding()}
   // Reklamdan /plan adresine gelen ya da "Ücretsiz analizi başlat" diyen: önce ücretsiz analiz (sorular), plan ekranında ödeme.
+  // Ana ekrandan ilk açılış (iPhone'da veri Safari'den ayrı): önce taşıma kodu sorulur.
+  if(!S.paid&&!S.started&&pwaEnv().standalone&&!S.skipMove){tabs.hidden=true;return renderMoveIn()}
   if(!S.paid){tabs.hidden=true;return S.funnel&&!S.started?renderOnboard():renderLanding()}
   if(!S.started){tabs.hidden=true;return renderOnboard()}
+  // Plan başlayınca son adım: ana ekrana ekle (ana ekrandan açıldıysa gösterilmez)
+  if(S.needInstall&&!pwaEnv().standalone){tabs.hidden=true;return renderInstall()}
   tabs.hidden=false;tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
   ({bugun:renderToday,yol:renderPath,ogren:renderLearn,profil:renderProfile}[S.tab]||renderToday)();
 }
@@ -78,6 +85,8 @@ function daily(){if(!S.started)return;if(dailyRun(S,today()))save();
 daily();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")daily()});
 applyTheme();
 if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start())}
+/* Taşıma bağlantısıyla gelindiyse (Instagram → Safari, Safari → ana ekran, bilgisayar → telefon) planı bu cihaza al. */
+{const mc=takeMoveFromUrl();if(mc&&!S.paid)moveIn(mc).then(()=>{toast("Planın bu cihaza taşındı.");render()}).catch(e=>toast(e.message))}
 render();enter();
 setupSW();
 cookieBar();
