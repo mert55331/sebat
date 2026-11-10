@@ -15,11 +15,12 @@ import {track} from "../lib/track.js";
 import {pixel} from "../ui/pixel.js";
 import {openCheckout,payReady} from "../ui/checkout.js";
 import {CONFIG} from "../config.js";
+import {openActivate} from "../ui/activate.js";
 
 /** Bu kişiye sorulacak adımlar (sırasıyla). */
-function steps(){return["ad","cins","konum","bilgi",...(S.know==="evet"?["vakit"]:[]),"duzen","uyanis","engel","hatir","neden",...(S.know==="evet"?["bag"]:[])]}
+function steps(){return["giris","ad","cins","konum","bilgi",...(S.know==="evet"?["vakit"]:[]),"duzen","uyanis","engel","hatir","neden",...(S.know==="evet"?["bag"]:[])]}
 let lastStep=null,pendingCity=null,lastPending=null,lastReact="",lastPrev={},justPicked="";
-const cur=()=>{const st=steps();return st.includes(S.obk)?S.obk:"ad"};
+const cur=()=>{const st=steps();return st.includes(S.obk)?S.obk:"giris"};
 
 /** Seçenek kartı (işaretlenir, değiştirilebilir). */
 const opt=(attr,val,on,inner,sub="")=>`<button class="opt${justPicked===attr+":"+val?" just":""}" data-${attr}="${esc(val)}" aria-pressed="${on}">${inner}<span>${sub}</span><span class="ck" aria-hidden="true"></span></button>`;
@@ -35,13 +36,40 @@ function previewHTML(){const it=preview(S);if(!it.length)return"";const prev=las
   const last=news||it.at(-1);
   return `<details class="ob-prev" ${S.obPrevOpen?"open":""}><summary><span class="dot"></span><span class="pv-t">Planın şekilleniyor<em class="${news?"new":""}">${last.l}: ${esc(last.v)}</em></span><small>${it.length}</small></summary><ul>${rows}</ul></details>`}
 
+/** Karşılama: reklamdan gelenin ilk gördüğü ekran. Namazla ilgili vaat, yöntem ve ne alacağı; abartısız. */
+function renderWelcome(qn){
+  const V=["sabah","ogle","ikindi","aksam","yatsi"],pos=[[8,78],[28,30],[50,12],[72,30],[92,78]];
+  const arc=`<div class="wl-arc" aria-hidden="true"><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M4 56 Q50 -18 96 56" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1.6 2.2" opacity=".35"/></svg>
+${V.map((k,j)=>`<span class="wl-v${k==="aksam"?" on":""}" style="left:${pos[j][0]}%;top:${pos[j][1]}%;--d:${j*90}ms">${vIcon(k)}<small>${VN[k].n}</small></span>`).join("")}</div>`;
+  const rows=[["🌱","Sana uygun bir vakitle başlarsın","Beş vakti birden değil; tek vakitle başlar, o oturdukça yenilerini eklersin."],
+    ["📖","Bilmiyorsan baştan öğrenirsin","Abdestten selama kadar kısa dersler, hareketleri gösteren figür ve hafız sesi."],
+    ["⏰","Vaktinde hatırlatılırsın","Şehrine göre vakitler; namazı gününün sabit bir anına bağlayan küçük planlar."],
+    ["🤍","Kaçırdığın gün ilerlemeni silmez","Seri baskısı yok; ertesi gün kaldığın yerden devam edersin."]];
+  app.innerHTML=`<section class="wl ob-in">
+<p class="wl-brand"><b>Sebat</b> · namaz alışkanlığı</p>
+<h1>Namazı hayatına kalıcı olarak yerleştir.</h1>
+<p class="lead">Başlamak kolay, devam etmek zor. Sebat, sana göre hazırlanmış 66 günlük bir planla namazı adım adım düzenli hâle getirmene yardım eder.</p>
+${arc}<p class="wl-cap">Akşamla başla, sırayla beş vakte tamamla</p>
+<div class="wl-rows">${rows.map(([e,t,d])=>`<div><span class="wl-e">${e}</span><span><b>${t}</b><small>${d}</small></span></div>`).join("")}</div>
+<div class="wl-for"><span>Kimler için?</span><p>Hiç kılmayan ya da yeni öğrenmek isteyen · Ara sıra kılıp düzene sokmak isteyen · Beş vakte geçmek isteyen</p></div>
+<div class="ob-go"><button class="btn" id="go">Ücretsiz analizime başla</button><p class="wl-sub">${qn} kısa soru · yaklaşık 1 dakika · kayıt gerekmez</p></div>
+${S.paid?"":'<div class="wl-links"><button class="link" id="has">Satın aldım</button><button class="link" id="land">Daha fazla bilgi</button></div>'}</section>`;
+  lastStep="giris";
+  const $=id=>document.getElementById(id);
+  $("go").addEventListener("click",()=>{S.obk="ad";save();try{history.pushState({ob:"ad"},"")}catch(e){/* yok */}track("welcome_start");render();scrollTo(0,0)});
+  $("has")?.addEventListener("click",()=>openActivate());
+  $("land")?.addEventListener("click",()=>{S.funnel=false;save();render();scrollTo(0,0)});
+}
+
 export function renderOnboard(){
   if(S.obk==="hazir")return renderPlanReveal();
   const st=steps(),k=cur(),i=st.indexOf(k);
-  const top=`<div class="ob-top">${i>0?`<button class="ob-back" id="bk" aria-label="Önceki soru">${ico("geri")}</button>`:"<span></span>"}<div class="ob-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${st.length}" aria-valuenow="${i+1}"><i style="width:${Math.round((i+1)/st.length*100)}%"></i></div><span class="ob-n">${i+1}/${st.length}</span></div>`;
+  const qn=st.length-1,qi=i;   // "giris" soru sayılmaz
+  const top=k==="giris"?"":`<div class="ob-top"><button class="ob-back" id="bk" aria-label="Önceki">${ico("geri")}</button><div class="ob-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${qn}" aria-valuenow="${qi}"><i style="width:${Math.round(qi/qn*100)}%"></i></div><span class="ob-n">${qi}/${qn}</span></div>`;
   const go=(label="Devam",ok=true)=>`<div class="ob-go"><button class="btn" id="go" ${ok?"":"disabled"}>${label}</button></div>`;
   let h="";
-  if(k==="ad")h=`<h1>Selam! Sana özel planı birlikte kuralım</h1><p class="lead">Birkaç kısa soruyla namazda nerede olduğunu ve seni neyin zorladığını anlayacağım; her cevabın 66 günlük planına yansıyacak. Yaklaşık 1 dakika.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name" enterkeyhint="next"><label class="consent"><input type="checkbox" id="rz" ${S.consent?"checked":""}><span><a href="/yasal/kvkk" data-legal="kvkk">Aydınlatma metnini</a> okudum; namaz takibim gibi ibadet verilerimin planım için işlenmesine <a href="/yasal/riza" data-legal="riza">açık rıza</a> veriyorum. İbadet verilerin asla reklama kullanılmaz.</span></label><p class="err" id="er"></p>${go("Başlayalım")}${S.paid?"":'<button class="link" id="land">‹ Tanıtıma dön</button>'}`;
+  if(k==="giris")return renderWelcome(st.length-1);
+  if(k==="ad")h=`<h1>Önce tanışalım. Sana nasıl hitap edelim?</h1><p class="lead">Namaz planın senin adınla hazırlanacak. Sonraki sorular namazda nerede olduğunu ve seni neyin zorladığını anlamak için.</p><input class="inp" id="nm" placeholder="Adın" value="${esc(S.name)}" autocomplete="given-name" enterkeyhint="next"><label class="consent"><input type="checkbox" id="rz" ${S.consent?"checked":""}><span><a href="/yasal/kvkk" data-legal="kvkk">Aydınlatma metnini</a> okudum; namaz takibim gibi ibadet verilerimin planım için işlenmesine <a href="/yasal/riza" data-legal="riza">açık rıza</a> veriyorum. İbadet verilerin asla reklama kullanılmaz.</span></label><p class="err" id="er"></p>${go("Devam")}`;
   if(k==="cins")h=`<h1>${esc(S.name)}, kadın mısın, erkek mi?</h1><p class="lead">Kılınış farkları ve eğitimdeki figür için.</p>${opt("g","k",S.gender==="k","👩",optT("Kadın"))}${opt("g","e",S.gender==="e","👨",optT("Erkek"))}${reactHTML(k)}${go("Devam",!!S.gender)}`;
   if(k==="konum")h=pendingCity?`<h1>Konumun doğru mu?</h1><p class="lead">Namaz vakitlerin ve kıble buna göre hesaplanacak.</p>${cityCard(pendingCity)}<button class="btn" id="cy">Evet, doğru</button><button class="btn ghost" id="cn">Değiştir</button>`
     :`<h1>Nerede yaşıyorsun?</h1><p class="lead">Vakitlerini ve kıbleni dakikası dakikasına hesaplayacağım.</p><button class="opt" id="geo">📍<span>${optT("Konumumu kullan","En doğru vakitler ve kıble için")}</span></button><p class="small" style="text-align:center;margin:2px 0">ya da</p><select class="inp" id="ct"><option value="">Şehrini listeden seç</option>${CITIES.map(c=>`<option ${S.city?.name===c[0]?"selected":""}>${c[0]}</option>`).join("")}</select><p class="err" id="er"></p>${S.city?reactHTML(k)+go("Devam"):""}`;
@@ -56,7 +84,7 @@ export function renderOnboard(){
     h=`<h1>${VN[fv].n} namazını neye bağlayalım?</h1><p class="lead">${VN[fv].n} vakti girince ilk ne yapıyorsun? O ana bağlanan namaz kolay unutulmaz.</p>${an.map(a=>opt("ba",a,S.plans[fv]===a,"🔗",optT(a))).join("")}${reactHTML(k)}${go("Planımı hazırla",!!S.plans[fv])}`}
   const fresh=k!==lastStep||(k==="konum"&&pendingCity!==lastPending);
   if(fresh){lastReact="";if(lastStep&&k!==lastStep&&!history.state?.ob)history.replaceState({ob:k},"")}
-  app.innerHTML=`<section class="ob${fresh?" ob-in":""}">${top}${i>2?previewHTML():""}<div class="ob-q">${h}</div></section>`;lastStep=k;lastPending=pendingCity;justPicked="";
+  app.innerHTML=`<section class="ob${fresh?" ob-in":""}">${top}${i>3?previewHTML():""}<div class="ob-q">${h}</div></section>`;lastStep=k;lastPending=pendingCity;justPicked="";
   bind(k,st);
 }
 

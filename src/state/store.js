@@ -3,7 +3,7 @@
 import {CONFIG} from "../config.js";
 
 export const KEY="sebat-v10";
-export const fresh0=()=>({paid:CONFIG.FREE_MODE,obk:"ad",routine:"",wake:"",started:false,name:"",gender:"",level:"",city:null,start:null,habits:[],plans:{},log:{},pauses:[],pauseFrom:null,lessons:{},lessonDay:{},mode:null,know:null,checks:[],barriers:[],why:"",prays:[],miss:{},miles:{},memo:{},notif:{on:true,before:15},buddy:"",zikr:0,lastCheck:null,tab:"bugun",lockOff:false,z:1,pick:[]});
+export const fresh0=()=>({paid:CONFIG.FREE_MODE,obk:"giris",routine:"",wake:"",started:false,name:"",gender:"",level:"",city:null,start:null,habits:[],plans:{},log:{},pauses:[],pauseFrom:null,lessons:{},lessonDay:{},mode:null,know:null,checks:[],barriers:[],why:"",prays:[],miss:{},miles:{},memo:{},notif:{on:true,before:15},buddy:"",zikr:0,lastCheck:null,tab:"bugun",lockOff:false,z:1,pick:[]});
 
 function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(fresh0(),JSON.parse(r))}catch(e){}return fresh0()}
 export const S=load();
