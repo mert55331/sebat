@@ -131,7 +131,7 @@ Reklam linki: `https://<site>/plan?utm_source=meta` → doğrudan ücretsiz kuru
 
 **PayTR'yi bağlama:**
 1. PayTR Mağaza Paneli → Destek & Kurulum → Entegrasyon Bilgileri: **Mağaza No, Mağaza Parola (key), Mağaza Gizli Anahtar (salt)**.
-2. Cloudflare → sebat Worker → Settings → Variables and Secrets → **Secret** olarak ekle: `PAYTR_MERCHANT_ID`, `PAYTR_MERCHANT_KEY`, `PAYTR_MERCHANT_SALT`. Düz değişken: `PAYTR_PRICE_TL` (varsayılan 299), denemede `PAYTR_TEST_MODE=1` (canlıda sil ya da 0).
+2. Cloudflare → sebat Worker → Settings → Variables and Secrets → **Secret** olarak ekle: `PAYTR_MERCHANT_ID`, `PAYTR_MERCHANT_KEY`, `PAYTR_MERCHANT_SALT`. Düz değişkenler (`PAYTR_PRICE_TL`, `PAYTR_TEST_MODE`) panele değil `wrangler.jsonc > vars` içine yazılır; panelde eklenenler bir sonraki yayında silinir. Denemede `PAYTR_TEST_MODE` "1", canlıda "0".
 3. PayTR Paneli → Destek & Kurulum → Ayarlar → **Bildirim URL**: `https://<site>/api/pay?a=callback` (HTTPS).
 4. Test kartıyla bir ödeme dene; Profil > Yönetim > istatistikte `purchase` sayısı artar.
 İade: PayTR panelinden iade et, ardından Profil > Yönetim'den "Erişimi kapat".

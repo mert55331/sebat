@@ -18,6 +18,7 @@
   ],
   "observability": { "enabled": true },
   // Gizli olmayan ayarlar burada tutulur (panelle aynı kalsın diye). PayTR anahtarları panelde Secret olarak durur, buraya yazılmaz.
-  // "0" = canlı ödeme; deneme için "1".
-  "vars": { "PAYTR_TEST_MODE": "0" }
+  // PAYTR_TEST_MODE: "0" = canlı ödeme, "1" = deneme. PAYTR_PRICE_TL: tahsil edilen tutar (uygulamada görünen VITE_PRICE ile aynı olmalı).
+  // Panelde eklenen düz değişkenler yayında silinir; hepsi burada tutulmalı.
+  "vars": { "PAYTR_TEST_MODE": "0", "PAYTR_PRICE_TL": "299" }
 }
