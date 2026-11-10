@@ -649,7 +649,7 @@ iframe.paytr{width:100%;min-height:calc(100vh - 170px);border:0;border-radius:va
 .ecard.prop .e-l{color:var(--gold)}.ecard.prop .e-t{color:var(--ink);opacity:.85}
 .e-acts{display:flex;gap:10px;align-items:center;margin-top:12px}.e-acts .btn{flex:1;min-height:44px}.e-acts .link{flex:none;padding:10px}
 .ecard.rec{background:var(--hero-g);color:#fff;border:none}.ecard.rec .e-l{color:#fff;opacity:.85;font-size:13px}.ecard.rec .e-t{color:#fff;opacity:.95;font-size:16px;margin:6px 0 12px}
-.ecard.rec .btn{background:#fff;color:var(--pri)}
+.ecard.rec .btn{background:#fff;color:var(--pri-ink,var(--pri))}
 .e-acts .btn{flex:1 1 auto;width:auto;white-space:nowrap;padding:12px 18px;margin:0}
 .prog8 .pg-h{margin:0 0 10px;font-size:14px;color:var(--muted)}.prog8 .pg-h b{font-size:26px;color:var(--pri);font-weight:700}
 .bars{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:110px;align-items:end}
@@ -1101,3 +1101,66 @@ html.calm[data-theme="dark"] body.atmo{--surface:rgba(24,32,54,.72);--surface2:r
 body.atmo .today-grid>div>:is(.sec,.small,p:not([class]),.link),body.atmo .today-grid>div>.sec *{color:var(--a-ink)}
 body.atmo .today-grid>div>:is(.small){opacity:.85}
 body.atmo .today-grid>div>.link{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+/* =====================================================================
+   VAKTE GÖRE TEMA AHENGİ: her dönemin tek bir renk ailesi var (--A ana, --A2 yardımcı).
+   Düğmeler, bağlantılar, vurgu kartları, vakit kartları, ilerleme ve etiketler bu aileden türetilir;
+   böylece gökyüzüyle birlikte bütün arayüz aynı tonda değişir. Anlam taşıyan renkler (yeşil = kılındı, kırmızı = uyarı) korunur.
+   --A beyaz yazılı düğmede ve beyaz kart üstündeki yazıda en az 4.5:1 kontrast verecek şekilde seçildi (koyu temada tersi).
+   ===================================================================== */
+@property --A{syntax:"<color>";inherits:true;initial-value:#4A58F2}
+@property --A2{syntax:"<color>";inherits:true;initial-value:#7B6CFF}
+html[data-period]{transition:--A 2.4s ease,--A2 2.4s ease}
+html[data-period="sabah"]{--A:#5A4EC2;--A2:#B9628F}
+html[data-period="kusluk"]{--A:#2B6CC4;--A2:#4E9BD4}
+html[data-period="ogle"]{--A:#1D6BB2;--A2:#3794D2}
+html[data-period="ikindi"]{--A:#8C580B;--A2:#C98A2E}
+html[data-period="aksam"]{--A:#B9404F;--A2:#D9714F}
+html[data-period="yatsi"]{--A:#4646BE;--A2:#7466D8}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"])[data-period="sabah"]{--A:#AFA3FF;--A2:#E59CC0}
+  html:not([data-theme="light"])[data-period="kusluk"]{--A:#86BBFF;--A2:#9FD0F2}
+  html:not([data-theme="light"])[data-period="ogle"]{--A:#7DBCF5;--A2:#A6D6F7}
+  html:not([data-theme="light"])[data-period="ikindi"]{--A:#EDBB68;--A2:#F2CF94}
+  html:not([data-theme="light"])[data-period="aksam"]{--A:#FF97A2;--A2:#FFB08F}
+  html:not([data-theme="light"])[data-period="yatsi"]{--A:#A3A3FF;--A2:#C1B6FF}}
+html[data-theme="dark"][data-period="sabah"]{--A:#AFA3FF;--A2:#E59CC0}
+html[data-theme="dark"][data-period="kusluk"]{--A:#86BBFF;--A2:#9FD0F2}
+html[data-theme="dark"][data-period="ogle"]{--A:#7DBCF5;--A2:#A6D6F7}
+html[data-theme="dark"][data-period="ikindi"]{--A:#EDBB68;--A2:#F2CF94}
+html[data-theme="dark"][data-period="aksam"]{--A:#FF97A2;--A2:#FFB08F}
+html[data-theme="dark"][data-period="yatsi"]{--A:#A3A3FF;--A2:#C1B6FF}
+/* Türetilen tema (açık) */
+html:root[data-period]{
+  --pri:var(--A);--pri-2:var(--A2);--pri-soft:color-mix(in srgb,var(--A) 12%,#fff);--on-pri:#fff;
+  --sun:var(--A2);--sun-soft:color-mix(in srgb,var(--A2) 14%,#fff);--gold:color-mix(in srgb,var(--A) 80%,#000);--gold-soft:color-mix(in srgb,var(--A2) 14%,#fff);
+  --hero-g:linear-gradient(155deg,var(--A),var(--A2));
+  --line:color-mix(in srgb,var(--A) 14%,#E6E8F0);
+  --vg:linear-gradient(150deg,color-mix(in srgb,var(--A) 9%,#fff),color-mix(in srgb,var(--A2) 13%,#fff));--vt:color-mix(in srgb,var(--A) 55%,#11152A);
+  --v-sabah-g:var(--vg);--v-ogle-g:var(--vg);--v-ikindi-g:var(--vg);--v-aksam-g:var(--vg);--v-yatsi-g:var(--vg);--v-bos-g:var(--vg);--v-step-g:var(--vg);
+  --v-sabah-t:var(--vt);--v-ogle-t:var(--vt);--v-ikindi-t:var(--vt);--v-aksam-t:var(--vt);--v-yatsi-t:var(--vt);--v-bos-t:var(--vt);--v-step-t:var(--vt);
+  --v-sabah-c:var(--A);--v-ogle-c:var(--A);--v-ikindi-c:var(--A);--v-aksam-c:var(--A);--v-yatsi-c:var(--A);--v-bos-c:var(--A);--v-step-c:var(--A2);
+  --shadow:0 1px 2px rgba(22,29,54,.04),0 10px 30px color-mix(in srgb,var(--A) 14%,transparent)}
+html:root[data-period]:not(.calm){--surface:color-mix(in srgb,var(--A) 3%,#fff);--surface2:color-mix(in srgb,var(--A) 7%,#fff)}
+/* Türetilen tema (koyu) */
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"])[data-period]{
+  --on-pri:#0E1124;--pri-soft:color-mix(in srgb,var(--A) 16%,#121931);--sun-soft:color-mix(in srgb,var(--A2) 16%,#121931);--gold:var(--A2);--gold-soft:color-mix(in srgb,var(--A2) 16%,#121931);
+  --hero-g:linear-gradient(155deg,color-mix(in srgb,var(--A) 42%,#141A33),color-mix(in srgb,var(--A2) 34%,#141A33));
+  --line:color-mix(in srgb,var(--A) 16%,#232C4D);
+  --vg:linear-gradient(150deg,color-mix(in srgb,var(--A) 16%,#141A33),color-mix(in srgb,var(--A2) 14%,#141A33));--vt:color-mix(in srgb,var(--A) 30%,#F2F3FB)}
+  html:root:not([data-theme="light"])[data-period]:not(.calm){--surface:color-mix(in srgb,var(--A) 5%,#121931);--surface2:color-mix(in srgb,var(--A) 9%,#18203D)}}
+html:root[data-theme="dark"][data-period]{
+  --on-pri:#0E1124;--pri-soft:color-mix(in srgb,var(--A) 16%,#121931);--sun-soft:color-mix(in srgb,var(--A2) 16%,#121931);--gold:var(--A2);--gold-soft:color-mix(in srgb,var(--A2) 16%,#121931);
+  --hero-g:linear-gradient(155deg,color-mix(in srgb,var(--A) 42%,#141A33),color-mix(in srgb,var(--A2) 34%,#141A33));
+  --line:color-mix(in srgb,var(--A) 16%,#232C4D);
+  --vg:linear-gradient(150deg,color-mix(in srgb,var(--A) 16%,#141A33),color-mix(in srgb,var(--A2) 14%,#141A33));--vt:color-mix(in srgb,var(--A) 30%,#F2F3FB)}
+html:root[data-theme="dark"][data-period]:not(.calm){--surface:color-mix(in srgb,var(--A) 5%,#121931);--surface2:color-mix(in srgb,var(--A) 9%,#18203D)}
+/* beyaz zemindeki vurgu yazısı: koyu temada da okunur */
+html:root[data-period]{--pri-ink:var(--A)}
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"])[data-period]{--pri-ink:color-mix(in srgb,var(--A) 42%,#0E1124)}}
+html:root[data-theme="dark"][data-period]{--pri-ink:color-mix(in srgb,var(--A) 42%,#0E1124)}
+.tog::before{content:"";position:absolute;inset:-7px -4px}
+/* küçük düzeltmeler */
+.top2 .t span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.sw:has(.seg){flex-wrap:wrap;row-gap:8px}.sw:has(.seg) .seg{margin-left:auto}.seg button{white-space:nowrap}
+.top2 .t .nw{font-style:normal;white-space:nowrap}
+.g-why summary::after{content:"›";margin-left:6px}
