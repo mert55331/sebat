@@ -51,13 +51,18 @@ export function preview(a){const out=[],learn=a.know&&a.know!=="evet";
   return out}
 
 /** Plan hazırlama adımları: her biri gerçek bir hesabın sonucunu gösterir. */
-export function prepSteps(a){const prof=planProfile(a),learn=a.know!=="evet",r=roadmap(a),R=ROUTINES.find(x=>x[0]===a.routine);
+export function prepSteps(a){const prof=planProfile(a),learn=a.know!=="evet",r=roadmap(a),R=ROUTINES.find(x=>x[0]===a.routine),W=WAKES.find(x=>x[0]===a.wake);
+  const pr=(a.prays||[]).map(k=>VNAME[k]),bs=(a.barriers||[]).map(bName).filter(Boolean);
+  // d: adım sürerken gösterilen ara satırlar — her biri planın o kısmında gerçekten kullanılan bir cevabı/hesabı anlatır
   return[
-    {t:"Başlangıç seviyen değerlendiriliyor",r:prof.name},
-    {t:"Öğrenme ihtiyaçların belirleniyor",r:a.know==="hayir"?`${LEARN.length} ders, abdestten namaza`:a.know==="biraz"?"Tekrar dersleri, bildiğini geçebilirsin":"Ders gerekmiyor, düzene odak"},
-    {t:"Günlük rutinine uygun adımlar seçiliyor",r:`${R?R[1]:"Esnek"}${learn?" · ilk vakit Akşam":` · ${list(startVakits(a).map(k=>VNAME[k]))}`}`},
-    {t:"Kişisel hedeflerin düzenleniyor",r:`4 aşama, ${r.length} adım · ${(a.barriers||[]).length||1} destek`},
-    {t:"Planın hazır",r:"66 gün"}]}
+    {t:"Başlangıç seviyen değerlendiriliyor",r:prof.name,d:[`Namaz bilgin: ${{hayir:"sıfırdan öğrenmek istiyorsun",biraz:"bazı bölümleri biliyorsun",evet:"biliyorsun"}[a.know]||"—"}`,a.know==="evet"?(pr.length?`Şu an kıldıkların: ${list(pr)}`:"Henüz düzenli kıldığın vakit yok"):"Önce öğrenme yolu gerekiyor"]},
+    {t:"Öğrenme ihtiyaçların belirleniyor",r:a.know==="hayir"?`${LEARN.length} ders, abdestten namaza`:a.know==="biraz"?"Tekrar dersleri, bildiğini geçebilirsin":"Ders gerekmiyor, düzene odak",
+      d:learn?["Abdest, hareketler ve dualar sıralanıyor",`${LEARN.length} kısa ders günlere bölünüyor`]:["Temel dersler isteğe bağlı bırakılıyor","Odak: vakitleri düzenli kılmak"]},
+    {t:"Günlük rutinine uygun adımlar seçiliyor",r:`${R?R[1]:"Esnek"}${learn?" · ilk vakit Akşam":` · ${list(startVakits(a).map(k=>VNAME[k]))}`}`,
+      d:[`${a.city?.name||"Şehrin"} için 66 günün namaz vakitleri hesaplanıyor`,W?`${W[1].split("–")[0]} kalkış saatin sabah vaktiyle karşılaştırılıyor`:"Sabah planı hazırlanıyor",R?`${R[1].toLowerCase()}: öğle ve ikindi için uygun anlar seçiliyor`:"Öğle ve ikindi için uygun anlar seçiliyor"]},
+    {t:"Kişisel hedeflerin düzenleniyor",r:`4 aşama, ${r.length} adım · ${(a.barriers||[]).length||1} destek`,
+      d:[bs.length?`${list(bs.slice(0,2)).toLowerCase()} için destek seçiliyor`:"Motivasyon desteği seçiliyor","Yeni vakitlerin ekleneceği haftalar sıralanıyor"]},
+    {t:"Planın hazır",r:"66 gün",d:["66 günlük yol haritası birleştiriliyor"]}]}
 
 /** Planın kişiye özel açıklaması (herkese aynı metin gösterilmez). */
 export function planIntro(a){const p=startVakits(a),n=(a.prays||[]).length,b=a.barriers||[];

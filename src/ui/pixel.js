@@ -1,5 +1,6 @@
 // Meta pikseli: yalnız kimlik tanımlıysa ve kullanıcı pazarlama çerezine onay verdiyse yüklenir.
-// Yalnız iki olay gönderilir: kayıt (plan başladı) ve satın alma. İbadet verisi asla gönderilmez.
+// Gönderilen olaylar: Lead (analiz tamamlandı), InitiateCheckout (ödemeye geçti), CompleteRegistration (plan başladı), Purchase.
+// Cevaplar ve ibadet verisi asla gönderilmez; yalnız olay adı (ve satın almada tutar).
 import {CONFIG} from "../config.js";
 import {S,save} from "../state/store.js";
 
@@ -15,7 +16,7 @@ export function pixel(event,data){if(load()||loaded)window.fbq("track",event,dat
 export function cookieBar(){
   if(!CONFIG.META_PIXEL||S.cookie||document.querySelector(".cookiebar"))return;
   const d=document.createElement("div");d.className="cookiebar";d.setAttribute("role","dialog");d.setAttribute("aria-label","Çerez tercihi");
-  d.innerHTML=`<p>Reklamlarımızın işe yarayıp yaramadığını ölçmek için, onay verirsen yalnız kayıt ve satın alma anında Meta pikseli kullanırız. İbadet verilerin paylaşılmaz. <a href="/yasal/cerez" data-legal="cerez">Çerez politikası</a></p><div class="row"><button class="btn ghost" data-c="need">Yalnız zorunlu</button><button class="btn" data-c="all">Kabul et</button></div>`;
+  d.innerHTML=`<p>Reklamlarımızın işe yarayıp yaramadığını ölçmek için, onay verirsen yalnız analiz, ödeme ve satın alma anlarında Meta pikseli kullanırız. İbadet verilerin paylaşılmaz. <a href="/yasal/cerez" data-legal="cerez">Çerez politikası</a></p><div class="row"><button class="btn ghost" data-c="need">Yalnız zorunlu</button><button class="btn" data-c="all">Kabul et</button></div>`;
   d.addEventListener("click",e=>{const c=e.target.closest("[data-c]")?.dataset.c;if(!c)return;S.cookie=c;save();d.remove();if(c==="all")load()});
   document.body.appendChild(d);
 }

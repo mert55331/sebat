@@ -6,7 +6,7 @@ const f=(v,label)=>v?v:`<mark>[${label} doldurulacak]</mark>`;
 const seller=()=>`<p><b>${f(SELLER.name,"Satıcı adı / unvanı")}</b><br>Adres: ${f(SELLER.address,"Adres")}<br>E-posta: ${f(SELLER.email,"E-posta")}${SELLER.phone?`<br>Telefon: ${SELLER.phone}`:""}${SELLER.taxId?`<br>Vergi no: ${SELLER.taxId}`:""}${SELLER.mersis?`<br>MERSİS: ${SELLER.mersis}`:""}${SELLER.kep?`<br>KEP: ${SELLER.kep}`:""}</p>`;
 const mail=()=>SELLER.email?`<a href="mailto:${SELLER.email}">${SELLER.email}</a>`:f("","E-posta");
 
-export const LEGAL_UPDATED="7 Kasım 2026";
+export const LEGAL_UPDATED="10 Kasım 2026";
 
 /** slug → [başlık, gövde HTML] */
 export const LEGAL={
@@ -121,7 +121,7 @@ export const LEGAL={
 <li>İbadet verileri ve özel gün modu: <b>açık rızan</b> (KVKK m.6/2). Rıza vermezsen uygulamanın koçluk özelliği çalışamaz; rızanı istediğin an geri alabilirsin.</li>
 <li>Satış, fatura ve muhasebe kayıtları: kanuni yükümlülük (m.5/2-ç).</li>
 <li>Hukuki taleplere karşı savunma: hakkın tesisi ve korunması (m.5/2-e).</li>
-<li>Pazarlama ölçümü (Meta pikseli, yalnız kayıt ve satın alma olayı): açık rızan (çerez tercihi). İbadet verilerin reklam sistemlerine <b>asla</b> gönderilmez.</li>
+<li>Pazarlama ölçümü (Meta pikseli; yalnız analizin tamamlanması, ödemeye geçiş ve satın alma olayları): açık rızan (çerez tercihi). İbadet verilerin reklam sistemlerine <b>asla</b> gönderilmez.</li>
 </ul>
 <h2>4. Nerede saklanır, kime aktarılır?</h2>
 <p>Verilerin varsayılan olarak <b>yalnız kendi telefonunda</b> durur. Profil › Verilerim’den <b>bulut yedeği</b> açarsan, ilerlemen satın alma e-postanın özetine bağlı olarak Cloudflare sunucularında saklanır; yedeği kapattığında buluttaki kopya silinir. Hesap açarsan, telefon değişince kaybolmasın diye hesabına yedeklenir. Hizmet aldığımız ve verilerin işlendiği altyapı sağlayıcıları:</p>
@@ -183,7 +183,7 @@ export const LEGAL={
 <p>Sebat kendi amaçları için <b>çerez kullanmaz</b>. Uygulamanın çalışması için telefonundaki tarayıcı depolama alanlarını kullanır:</p>
 <ul>
 <li><b>Zorunlu (her zaman):</b> ilerlemen, ayarların ve tema tercihin (localStorage); çevrimdışı çalışma ve ses kayıtları için önbellek (Cache Storage); hesap açarsan oturum bilgisi (IndexedDB). Bunlar olmadan uygulama çalışmaz; cihazından çıkmaz (hesap açarsan yedeklenir).</li>
-<li><b>Pazarlama (yalnız onay verirsen):</b> Meta pikseli. Yalnız "kayıt oldu" ve "satın aldı" olaylarını reklamlarımızın işe yarayıp yaramadığını ölçmek için kullanırız. Meta bu amaçla tarayıcına çerez yerleştirir. İbadet verilerin bu sisteme <b>gönderilmez</b>. Onay vermezsen piksel hiç yüklenmez.</li>
+<li><b>Pazarlama (yalnız onay verirsen):</b> Meta pikseli. Yalnız "analizi tamamladı", "ödemeye geçti", "planı başlattı" ve "satın aldı" olaylarını (cevapların değil, yalnız olayın kendisini) reklamlarımızın işe yarayıp yaramadığını ölçmek için kullanırız. Meta bu amaçla tarayıcına çerez yerleştirir. İbadet verilerin bu sisteme <b>gönderilmez</b>. Onay vermezsen piksel hiç yüklenmez.</li>
 </ul>
 <p>Tercihini Profil &gt; Yasal &gt; "Çerez tercihi" bölümünden istediğin zaman değiştirebilirsin. Tarayıcı ayarlarından site verilerini silerek tüm depolanan bilgileri de kaldırabilirsin (bu, cihazdaki ilerlemeni de siler).</p>`],
 

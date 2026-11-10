@@ -1,6 +1,7 @@
 // PayTR iFrame API: ödeme başlatma (token) ve PayTR'nin sunucuya bildirimi (callback). Ödeme onaylanınca
 // e-posta erişim kaydına işlenir (access-core.grant). Kart bilgisi hiç bize gelmez.
 // Ortam: PAYTR_MERCHANT_ID, PAYTR_MERCHANT_KEY, PAYTR_MERCHANT_SALT, PAYTR_PRICE_TL (varsayılan 299), PAYTR_TEST_MODE ("1" deneme).
+// PAYTR_API_URL yalnız yerel uçtan uca test içindir (sahte PayTR); canlıda tanımlanmaz.
 import {createHmac,randomBytes} from "node:crypto";
 import {grant,emailHash,normEmail} from "./access-core.mjs";
 
@@ -44,7 +45,7 @@ export function makePayApi({store,env={},fetcher=fetch,now=()=>Date.now()}){
         user_name:name,user_address:"Dijital ürün - adres gerekmez",user_phone:phone,merchant_ok_url:origin+"/odeme-sonuc?d=ok",merchant_fail_url:origin+"/odeme-sonuc?d=hata"});
       const device=/^[a-z0-9-]{8,64}$/i.test(String(b.device||""))?String(b.device):null;
       await store.setJSON("pend/"+oid,{h:emailHash(email),at:now(),device});  // erişimi yalnız ödemeyi başlatan cihaz sipariş noyla açabilir
-      let r;try{r=await fetcher("https://www.paytr.com/odeme/api/get-token",{method:"POST",body,headers:{"content-type":"application/x-www-form-urlencoded"}})}catch(e){return json({error:"paytr_unreachable"},502)}
+      let r;try{r=await fetcher(env.PAYTR_API_URL||"https://www.paytr.com/odeme/api/get-token",{method:"POST",body,headers:{"content-type":"application/x-www-form-urlencoded"}})}catch(e){return json({error:"paytr_unreachable"},502)}
       const j=await r.json().catch(()=>({}));
       if(j.status!=="success")return json({error:"paytr",reason:String(j.reason||r.status).slice(0,200)},502);
       return json({ok:true,token:j.token,oid});

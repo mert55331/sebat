@@ -1,5 +1,5 @@
 // Anonim kullanım sayacı: yalnız olay adı gönderilir (kimlik, IP kaydı, ibadet verisi yok). Sunucu: /api/stats
-export const EVENTS=["landing","welcome_start","install_screen","install_done","install_move","move_in","buy_click","code_used","onboard_start","plan_start","lesson_done","push_on","install_help","delete","checkout_open","pay_start","purchase","active_d1","active_d7","active_d30","first_mark","adjust_shown","adjust_applied","recovery_shown","backup_on","export","waitlist"];
+export const EVENTS=["landing","welcome_start","analysis_done","install_screen","install_done","install_move","move_in","buy_click","code_used","onboard_start","plan_start","lesson_done","push_on","install_help","delete","checkout_open","pay_start","purchase","active_d1","active_d7","active_d30","first_mark","adjust_shown","adjust_applied","recovery_shown","backup_on","export","waitlist"];
 const sent=new Set();
 /** once: aynı oturumda bir kez say. */
 export function track(e,{once=true}={}){
