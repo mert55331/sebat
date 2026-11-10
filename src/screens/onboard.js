@@ -126,8 +126,11 @@ export function renderPlanReveal(){
     :`<div class="coach" style="background:${col.g};color:${col.t}"><span class="ic">${vIcon(fv)}</span><span class="tag">İlk günün adımı · ${ft.when.toLowerCase()}</span><h2>${VN[fv].n} · ${ft.time}</h2><p class="d">${S.plans?.[fv]?`Planın: ${esc(S.plans[fv].charAt(0).toLowerCase()+S.plans[fv].slice(1))} kıl. `:""}${start.length>1?`Sonra ${start.slice(1).map(x=>VN[x].n).join(", ")}. `:""}</p></div>`;
   // 66 günlük aşamalar + hangi hafta ne eklenecek (tahmini; gerçek ekleme haftalık değerlendirmede)
   const road=roadmap(S),inPh=p=>road.filter(r=>{const d=(r.w-1)*7+1;return d>=p.f&&d<=p.t});
-  const phases=PHASE4.map((p,i)=>`<li><span class="ph-n">${i+1}</span><div><b>${p.n}<small>Gün ${p.f}–${p.t}</small></b><span>${p.d}</span>${inPh(p).map(r=>`<em>${r.kind==="learn"?"📚 Temel dersler":r.kind==="start"?`${r.ks.map(x=>VN[x].n).join(", ")} ile başlangıç`:`${VN[r.k].n} eklenir (${r.w}. hafta civarı)`}</em>`).join("")}</div></li>`).join("");
-  const how=howPersonalized(S).map(([a,b])=>`<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join("");
+  const PHC=["var(--pri)","#7C5CFF","#E0873A","#1E9E6A"];
+  // 66 günlük halka: her aşama süresi kadar bir yay
+  const C=2*Math.PI*52;let off=0;const ring=PHASE4.map((p,i)=>{const L=(p.t-p.f+1)/66*C,g=3,el=`<circle cx="60" cy="60" r="52" fill="none" stroke="${PHC[i]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(L-g).toFixed(1)} ${(C-L+g).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 60 60)"/>`;off+=L;return el}).join("");
+  const phases=PHASE4.map((p,i)=>`<li style="--c:${PHC[i]}"><span class="tl-dot"></span><div class="tl-b"><p class="tl-h"><b>${p.n}</b><small>Gün ${p.f}–${p.t}</small></p><p class="tl-d">${p.d}</p>${inPh(p).map(r=>`<span class="tl-ev">${r.kind==="learn"?"📚 Temel dersler":r.kind==="start"?`${r.ks.map(x=>vIcon(x)).join("")}${r.ks.map(x=>VN[x].n).join(", ")} ile başlangıç`:`${vIcon(r.k)}${VN[r.k].n} eklenir · ${r.w}. hafta civarı`}</span>`).join("")}</div></li>`).join("");
+  const how=howPersonalized(S).map(([a,b])=>`<li><span class="hw-a">${esc(a)}</span><span class="hw-ar" aria-hidden="true">→</span><b>${esc(b)}</b></li>`).join("");
   const lock=`<span class="lk">${ico("kilit")}</span>`;
   const inside=[
     ["🗓️",`${{is:"İş",okul:"Okul",ev:"Ev",vardiya:"Vardiya"}[S.routine]||"Gün"} düzenine göre öğle–ikindi planı`,routineTip(S)],
@@ -135,28 +138,31 @@ export function renderPlanReveal(){
     ["🛡️",`${bs.length} zorluğun için özel strateji`,bs.map(b=>STRAT[b]).join(" ")]];
   const perks=[["📚","14 ders, hareket animasyonları, hafız sesi"],["🔔","Vakit girince ve çıkmadan önce bildirim"],["📈","Her hafta değerlendirme ve yeni vakit önerisi"],["🧭","Kıble, zikirmatik, kaza takibi, Kur’an dinle"]];
   const perDay=(parseFloat(String(CONFIG.PRICE).replace(",","."))/66).toFixed(1).replace(".",",");
-  const tiles=[["Öğrenme seviyesi",{hayir:"Sıfırdan, adım adım",biraz:"Tekrar ve tamamlama",evet:"Biliyor, düzene odak"}[S.know]||"—"],
-    ["Kişisel odak",prof.focus[0]?.[1]||"Küçük ve sürekli"],
-    ["Günlük rutin",R?{is:"İş molalarına göre",okul:"Ders aralarına göre",ev:"Ezanla, evde",vardiya:"Vardiyaya göre esnek"}[S.routine]:"—"],
-    ["Hatırlatma",{iki:"Girince + çıkmadan önce",gir:"Vakit girince",yok:"Kapalı"}[S.remind||"iki"]]];
-  app.innerHTML=`<section class="plan" style="padding-top:8px">
-<div class="planhero"><p class="small" style="font-weight:600">${esc(S.name)} için hazırlandı</p><h1>Senin 66 Günlük Sebat Planın</h1><span class="ptype">${prof.label?`${prof.label} · `:""}${prof.name}</span>
-<p style="margin-top:10px">${planIntro(S)}</p></div>
-<div class="pl-tiles">${tiles.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join("")}</div>
+  const tiles=[["📖","Öğrenme seviyesi",{hayir:"Sıfırdan, adım adım",biraz:"Tekrar ve tamamlama",evet:"Biliyor, düzene odak"}[S.know]||"—"],
+    ["🎯","Kişisel odak",prof.focus[0]?.[1]||"Küçük ve sürekli"],
+    ["🗓️","Günlük rutin",R?{is:"İş molalarına göre",okul:"Ders aralarına göre",ev:"Ezanla, evde",vardiya:"Vardiyaya göre esnek"}[S.routine]:"—"],
+    ["🔔","Hatırlatma",{iki:"Girince + çıkmadan önce",gir:"Vakit girince",yok:"Kapalı"}[S.remind||"iki"]]];
+  app.innerHTML=`<section class="plan pv2">
+<div class="pv-top"><button class="ob-back" id="bk" aria-label="Cevaplarımı düzenle">${ico("geri")}</button><span>Kişisel planın</span><span></span></div>
+<div class="pv-hero"><div class="pv-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="9"/>${ring}</svg><span><b>66</b>gün</span></div>
+<p class="pv-for">${esc(S.name)} için hazırlandı</p><h1>Senin 66 Günlük Sebat Planın</h1><span class="pv-type">${prof.label?`${prof.label} · `:""}${prof.name}</span>
+<p class="pv-intro">${planIntro(S)}</p></div>
+<div class="pv-tiles">${tiles.map(([e,a,b])=>`<div><span class="pv-e">${e}</span><span class="pv-l">${a}</span><b>${esc(b)}</b></div>`).join("")}</div>
 ${first}
-<div class="card" style="margin-top:12px"><p class="pt">66 günlük yol haritan</p><ol class="phases">${phases}</ol>
-<p class="small" style="margin:8px 0 0">66 gün, Sebat’ın programının süresi. Alışkanlığın ne zaman oturacağı kişiden kişiye değişir; yeni vakitler, haftalık değerlendirmede sen hazır olduğunda eklenir.</p></div>
-<div class="card" style="margin-top:12px"><p class="pt">Planın nasıl kişiselleştirildi</p><ul class="how">${how}</ul></div>
-<div class="card" style="margin-top:12px"><p class="pt">Planında seni bekleyenler <small>sana özel</small></p>
+<div class="pv-card"><div class="pv-ch"><h2>Yol haritan</h2><span>4 aşama · 66 gün</span></div>
+<div class="pv-bar">${PHASE4.map((p,i)=>`<i style="flex:${p.t-p.f+1};background:${PHC[i]}"></i>`).join("")}</div>
+<ol class="tl">${phases}</ol><p class="pv-note">66 gün, Sebat’ın program süresi. Alışkanlığın ne zaman oturacağı kişiden kişiye değişir; yeni vakitler haftalık değerlendirmede sen hazır olduğunda eklenir.</p></div>
+<div class="pv-card"><div class="pv-ch"><h2>Planın nasıl kişiselleştirildi</h2><span>senin cevapların</span></div><ul class="hw">${how}</ul></div>
+<div class="pv-card"><div class="pv-ch"><h2>Planında seni bekleyenler</h2><span>${S.paid?"sana özel":"başlatınca açılır"}</span></div>
 ${inside.map(([e,t,d])=>`<div class="pitem${S.paid?"":" locked"}"><span class="e">${e}</span><span><b>${t}</b><span class="blur" aria-hidden="${!S.paid}">${S.paid?d:d.slice(0,90)}</span></span>${S.paid?"":lock}</div>`).join("")}
 <div class="perks">${perks.map(([e,t])=>`<div><span>${e}</span>${t}</div>`).join("")}</div></div>
-<div class="card why2" style="margin-top:12px"><p class="pt">Neden bu yapı?</p>
+<details class="pv-card pv-why"><summary><h2>Neden bu yapı?</h2></summary>
 <p><b>Neden 66 gün?</b> Lally ve arkadaşlarının (2010) çalışmasında yeni bir davranışın otomatikleşmesi ortanca (medyan) olarak 66 gün sürdü, ama kişiden kişiye 18 ile 254 gün arasında değişti. 66 gün kesin bir süre değil; Sebat bunu programının çerçevesi olarak kullanıyor. Bir günü kaçırmak ilerlemeni silmez.</p>
 <p><b>Küçük başlangıç.</b> Beş vakti birden değil, birer birer: her yeni vakit, öncekiler oturunca gelir.</p>
-<p><b>Önceden kurulan plan.</b> “Eve girince kılarım” gibi net bir plan, niyeti davranışa çevirmeyi kolaylaştırır.</p><p class="small"><a href="/yasal/yaklasim" data-legal="yaklasim">Kaynaklar ve yaklaşımımız ›</a></p></div>
-<div class="card" style="margin-top:12px;text-align:center"><p class="small" style="margin:0">Bu yolu</p><p style="font-size:20px;font-weight:700;margin:2px 0 0">“${esc(S.why)}”</p><p class="small" style="margin:2px 0 0">için başlatıyorsun.</p></div>
+<p><b>Önceden kurulan plan.</b> “Eve girince kılarım” gibi net bir plan, niyeti davranışa çevirmeyi kolaylaştırır.</p><p class="small"><a href="/yasal/yaklasim" data-legal="yaklasim">Kaynaklar ve yaklaşımımız ›</a></p></details>
+<div class="pv-why2"><span>Bu yolu</span><b>“${esc(S.why)}”</b><span>için başlatıyorsun.</span></div>
 ${S.paid?"":`<div class="pricebox"><p class="pb-p">${CONFIG.PRICE}<small>tek seferlik</small></p><p class="pb-d">günde yaklaşık ${perDay} TL · abonelik yok</p><ul><li>${CONFIG.REFUND_DAYS} gün içinde koşulsuz iade</li><li>Telefon değişse de erişimin sürer (2 cihaz)</li><li>Kart bilgin bize ulaşmaz, güvenli ödeme</li></ul><p class="pb-note" id="paynote" hidden></p></div>`}
-<button class="btn" id="go" style="margin:14px 0 8px">${ico("tik")}Planımı başlat${S.paid?"":` · ${CONFIG.PRICE}`}</button><button class="link" id="bk" style="margin-bottom:24px">‹ Cevaplarımı düzenle</button></section>`;
+<div class="pv-cta"><button class="btn" id="go">${ico("tik")}Planımı başlat${S.paid?"":` · ${CONFIG.PRICE}`}</button></div></section>`;
   const $=id=>document.getElementById(id);
   if(!S.paid)payReady().then(ok=>{const n=$("paynote");if(n&&!ok){n.hidden=false;n.textContent="Online ödeme altyapımızın kurulumu sürüyor; satış açılınca haber verebiliriz."}});
   $("bk").addEventListener("click",()=>{delete S._rev;S.obk=steps().at(-1);save();render();scrollTo(0,0)});
