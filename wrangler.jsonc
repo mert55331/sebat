@@ -16,5 +16,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "sebat" }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Gizli olmayan ayarlar burada tutulur (panelle aynı kalsın diye). PayTR anahtarları panelde Secret olarak durur, buraya yazılmaz.
+  // "0" = canlı ödeme; deneme için "1".
+  "vars": { "PAYTR_TEST_MODE": "0" }
 }
