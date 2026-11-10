@@ -22,7 +22,7 @@ import {cookieBar} from "./ui/pixel.js";
 import {recheck} from "./ui/access.js";
 import {track} from "./lib/track.js";
 import {dailyRun} from "./engine/habit-engine.js";
-import {periodAt,PERIODS} from "./lib/atmosphere.js";
+import {periodAt,PERIODS,skyOrb} from "./lib/atmosphere.js";
 import {dayNo} from "./state/logic.js";
 import {waitForAccess,setOnPaid} from "./ui/checkout.js";
 import {renderOnboard,startPlan} from "./screens/onboard.js";
@@ -47,12 +47,17 @@ function render(){
 }
 setRender(render);
 
-/* Günün atmosferi: kişinin şehrindeki gerçek vakitlerden dönem; yalnız Bugün ekranında gökyüzü katmanı açılır.
-   Önizleme/test için ?atmo=sabah|kusluk|ogle|ikindi|aksam|yatsi. */
-const ATMO_PREVIEW=(()=>{const v=new URLSearchParams(location.search).get("atmo");return PERIODS.includes(v)?v:null})();
-function setAtmosphere(){const root=document.documentElement,on=S.started&&S.paid&&S.tab==="bugun"&&!!S.city;
+/* Günün atmosferi: kişinin şehrindeki gerçek vakitlerden dönem; uygulamanın tüm sekmelerinde canlı gökyüzü.
+   Güneş/ay vaktin içindeki ilerlemeye göre yer değiştirir. Önizleme/test için ?atmo=sabah|kusluk|ogle|ikindi|aksam|yatsi (&atmop=0..1). */
+const QS=new URLSearchParams(location.search),ATMO_PREVIEW=PERIODS.includes(QS.get("atmo"))?QS.get("atmo"):null,ATMO_P=QS.has("atmop")?+QS.get("atmop"):null;
+let sky=null;
+function setAtmosphere(){const root=document.documentElement,on=S.started&&S.paid&&!!S.city;
   document.body.classList.toggle("atmo",on);if(!on){delete root.dataset.period;return}
-  const k=ATMO_PREVIEW||periodAt(timesFor(today()),now().min).k;if(root.dataset.period!==k)root.dataset.period=k}
+  if(!sky){sky=document.createElement("div");sky.className="sky";sky.setAttribute("aria-hidden","true");
+    sky.innerHTML='<i class="sky-stars"></i><i class="sky-stars s2"></i><i class="sky-hz"></i><i class="sky-cloud c1"></i><i class="sky-cloud c2"></i><i class="sky-cloud c3"></i><i class="sky-orb"><b></b></i>';document.body.prepend(sky)}
+  const pa=periodAt(timesFor(today()),now().min),k=ATMO_PREVIEW||pa.k,o=skyOrb(k,ATMO_P??(ATMO_PREVIEW?.5:pa.progress));
+  if(root.dataset.period!==k)root.dataset.period=k;sky.dataset.orb=o.kind;
+  sky.style.setProperty("--ox",o.x+"vw");sky.style.setProperty("--oy",o.y+"vh")}
 
 /* Sekme değişince içerik sırayla yükselerek gelir (dakikalık yenilemelerde değil). */
 function enter(){app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter");clearTimeout(enter.t);enter.t=setTimeout(()=>app.classList.remove("enter"),700)}

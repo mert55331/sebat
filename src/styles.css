@@ -787,26 +787,26 @@ body.atmo::after{content:"";position:fixed;left:0;right:0;top:0;height:46vh;z-in
     radial-gradient(1px 1px at 63% 12%,#fff 60%,transparent),radial-gradient(1.3px 1.3px at 81% 30%,#fff 60%,transparent),radial-gradient(1px 1px at 90% 7%,#fff 60%,transparent),
     radial-gradient(1px 1px at 7% 38%,#fff 60%,transparent),radial-gradient(1.2px 1.2px at 55% 40%,#fff 60%,transparent),radial-gradient(1px 1px at 36% 44%,#fff 60%,transparent)}
 /* Açık tema paletleri */
-html[data-period="sabah"]{--a1:#262A63;--a2:#7C74BE;--a3:#F2C4D0;--a-glow:rgba(255,190,200,.55);--a-ink:#FFFFFF;--a-gx:50%;--a-gy:62%}
-html[data-period="kusluk"]{--a1:#8DB9EC;--a2:#D6E7FA;--a3:#FFF0DF;--a-glow:rgba(255,236,190,.75);--a-ink:#0F2240;--a-gx:22%;--a-gy:18%}
-html[data-period="ogle"]{--a1:#5FA8EE;--a2:#C7E2FA;--a3:#F6F9FD;--a-glow:rgba(255,248,214,.85);--a-ink:#0B1F3A;--a-gx:80%;--a-gy:8%}
-html[data-period="ikindi"]{--a1:#DDB676;--a2:#F2E1C0;--a3:#FBF6EC;--a-glow:rgba(255,214,140,.6);--a-ink:#33240C;--a-gx:84%;--a-gy:30%}
-html[data-period="aksam"]{--a1:#E9806A;--a2:#E1A2C2;--a3:#E8DDF6;--a-glow:rgba(255,170,120,.6);--a-ink:#2A1430;--a-gx:50%;--a-gy:64%}
-html[data-period="yatsi"]{--a1:#080C26;--a2:#171C4E;--a3:#33296A;--a-glow:rgba(150,140,255,.25);--a-ink:#FFFFFF;--a-gx:80%;--a-gy:14%}
+html[data-period="sabah"]{--a-glow:rgba(255,236,200,.22);--a1:#262A63;--a2:#7C74BE;--a3:#F2C4D0;--a-glow:rgba(255,190,200,.55);--a-ink:#FFFFFF;--a-gx:50%;--a-gy:62%}
+html[data-period="kusluk"]{--a-glow:rgba(255,236,200,.14);--a1:#8DB9EC;--a2:#D6E7FA;--a3:#FFF0DF;--a-glow:rgba(255,236,190,.75);--a-ink:#0F2240;--a-gx:22%;--a-gy:18%}
+html[data-period="ogle"]{--a-glow:rgba(255,236,200,.14);--a1:#5FA8EE;--a2:#C7E2FA;--a3:#F6F9FD;--a-glow:rgba(255,248,214,.85);--a-ink:#0B1F3A;--a-gx:80%;--a-gy:8%}
+html[data-period="ikindi"]{--a-glow:rgba(255,236,200,.14);--a1:#DDB676;--a2:#F2E1C0;--a3:#FBF6EC;--a-glow:rgba(255,214,140,.6);--a-ink:#33240C;--a-gx:84%;--a-gy:30%}
+html[data-period="aksam"]{--a-glow:rgba(255,236,200,.2);--a1:#E9806A;--a2:#E1A2C2;--a3:#E8DDF6;--a-glow:rgba(255,170,120,.6);--a-ink:#2A1430;--a-gx:50%;--a-gy:64%}
+html[data-period="yatsi"]{--a-glow:rgba(255,236,200,.18);--a1:#080C26;--a2:#171C4E;--a3:#33296A;--a-glow:rgba(150,140,255,.25);--a-ink:#FFFFFF;--a-gx:80%;--a-gy:14%}
 /* Koyu tema: aynı ruh, daha derin ve kısık */
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"])[data-period="sabah"]{--a1:#161A42;--a2:#4A4384;--a3:#5E3A55;--a-glow:rgba(255,160,180,.28);--a-ink:#FFFFFF}
-  :root:not([data-theme="light"])[data-period="kusluk"]{--a1:#1C3458;--a2:#2D4A72;--a3:#3A3A4A;--a-glow:rgba(255,226,170,.22);--a-ink:#FFFFFF}
-  :root:not([data-theme="light"])[data-period="ogle"]{--a1:#174070;--a2:#21548A;--a3:#1E2A40;--a-glow:rgba(255,244,200,.22);--a-ink:#FFFFFF}
-  :root:not([data-theme="light"])[data-period="ikindi"]{--a1:#5A4219;--a2:#4A3A22;--a3:#2A2620;--a-glow:rgba(255,200,120,.22);--a-ink:#FFFFFF}
-  :root:not([data-theme="light"])[data-period="aksam"]{--a1:#6A2F33;--a2:#563050;--a3:#2E2440;--a-glow:rgba(255,150,110,.25);--a-ink:#FFFFFF}
-  :root:not([data-theme="light"])[data-period="yatsi"]{--a1:#05071A;--a2:#0E1236;--a3:#1E1A48;--a-glow:rgba(140,130,255,.18);--a-ink:#FFFFFF}}
-:root[data-theme="dark"][data-period="sabah"]{--a1:#161A42;--a2:#4A4384;--a3:#5E3A55;--a-glow:rgba(255,160,180,.28);--a-ink:#FFFFFF}
-:root[data-theme="dark"][data-period="kusluk"]{--a1:#1C3458;--a2:#2D4A72;--a3:#3A3A4A;--a-glow:rgba(255,226,170,.22);--a-ink:#FFFFFF}
-:root[data-theme="dark"][data-period="ogle"]{--a1:#174070;--a2:#21548A;--a3:#1E2A40;--a-glow:rgba(255,244,200,.22);--a-ink:#FFFFFF}
-:root[data-theme="dark"][data-period="ikindi"]{--a1:#5A4219;--a2:#4A3A22;--a3:#2A2620;--a-glow:rgba(255,200,120,.22);--a-ink:#FFFFFF}
-:root[data-theme="dark"][data-period="aksam"]{--a1:#6A2F33;--a2:#563050;--a3:#2E2440;--a-glow:rgba(255,150,110,.25);--a-ink:#FFFFFF}
-:root[data-theme="dark"][data-period="yatsi"]{--a1:#05071A;--a2:#0E1236;--a3:#1E1A48;--a-glow:rgba(140,130,255,.18);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="sabah"]{--a-glow:rgba(255,236,200,.22);--a1:#161A42;--a2:#4A4384;--a3:#5E3A55;--a-glow:rgba(255,160,180,.28);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="kusluk"]{--a-glow:rgba(255,236,200,.14);--a1:#1C3458;--a2:#2D4A72;--a3:#3A3A4A;--a-glow:rgba(255,226,170,.22);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="ogle"]{--a-glow:rgba(255,236,200,.14);--a1:#174070;--a2:#21548A;--a3:#1E2A40;--a-glow:rgba(255,244,200,.22);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="ikindi"]{--a-glow:rgba(255,236,200,.14);--a1:#5A4219;--a2:#4A3A22;--a3:#2A2620;--a-glow:rgba(255,200,120,.22);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="aksam"]{--a-glow:rgba(255,236,200,.2);--a1:#6A2F33;--a2:#563050;--a3:#2E2440;--a-glow:rgba(255,150,110,.25);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="yatsi"]{--a-glow:rgba(255,236,200,.18);--a1:#05071A;--a2:#0E1236;--a3:#1E1A48;--a-glow:rgba(140,130,255,.18);--a-ink:#FFFFFF}}
+:root[data-theme="dark"][data-period="sabah"]{--a-glow:rgba(255,236,200,.22);--a1:#161A42;--a2:#4A4384;--a3:#5E3A55;--a-glow:rgba(255,160,180,.28);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="kusluk"]{--a-glow:rgba(255,236,200,.14);--a1:#1C3458;--a2:#2D4A72;--a3:#3A3A4A;--a-glow:rgba(255,226,170,.22);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="ogle"]{--a-glow:rgba(255,236,200,.14);--a1:#174070;--a2:#21548A;--a3:#1E2A40;--a-glow:rgba(255,244,200,.22);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="ikindi"]{--a-glow:rgba(255,236,200,.14);--a1:#5A4219;--a2:#4A3A22;--a3:#2A2620;--a-glow:rgba(255,200,120,.22);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="aksam"]{--a-glow:rgba(255,236,200,.2);--a1:#6A2F33;--a2:#563050;--a3:#2E2440;--a-glow:rgba(255,150,110,.25);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="yatsi"]{--a-glow:rgba(255,236,200,.18);--a1:#05071A;--a2:#0E1236;--a3:#1E1A48;--a-glow:rgba(140,130,255,.18);--a-ink:#FFFFFF}
 html[data-period="yatsi"] body.atmo::after{opacity:.75}html[data-period="sabah"] body.atmo::after{opacity:.35}
 /* Gökyüzü üstündeki başlık: dönem rengine göre */
 body.atmo .top2 .t b,body.atmo .top2 .t span,body.atmo .atmo-line{color:var(--a-ink)}
@@ -1023,3 +1023,81 @@ html.calm .wl-rows>div{-webkit-backdrop-filter:blur(18px) saturate(1.35);backdro
 .wl-sub{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
 .wl-links{display:flex;justify-content:center;gap:18px;margin:-4px 0 18px}
 @media (prefers-reduced-motion:reduce){.wl-v{animation:none}}
+/* =====================================================================
+   CANLI GÖKYÜZÜ (tüm sekmeler; body.atmo + html[data-period] + .sky katmanı)
+   Ekranın tamamı gökyüzü: dönem renkleri (--a1..--a4), ufuk ışığı, yavaş süzülen bulutlar, gece yıldızları,
+   vaktin içindeki ilerlemeye göre yer değiştiren güneş/ay. Çıplak zemindeki yazılar --a-ink ile okunur.
+   ===================================================================== */
+@property --a4{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --a-hz{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --a-cl{syntax:"<color>";inherits:true;initial-value:transparent}
+body.atmo{transition:--a1 2.4s ease,--a2 2.4s ease,--a3 2.4s ease,--a4 2.4s ease,--a-hz 2.4s ease,--a-cl 2.4s ease,--a-glow 2.4s ease,--a-ink 1.2s ease}
+body.atmo::before,body.atmo::after{content:none}
+html.calm body.atmo::before{content:none}
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.2s ease;
+  background:linear-gradient(180deg,var(--a1) 0%,var(--a2) 36%,var(--a3) 70%,var(--a4) 100%)}
+body.atmo .sky{opacity:1}
+body:not(.atmo) .sky{visibility:hidden}
+.sky i{position:absolute;display:block;font-style:normal}
+/* ufuk ışığı */
+.sky-hz{left:-20%;right:-20%;bottom:-10vh;height:62vh;background:radial-gradient(55% 70% at 50% 100%,var(--a-hz),transparent 72%)}
+/* bulutlar: yumuşak, çok yavaş */
+.sky-cloud{width:78vw;height:20vh;border-radius:50%;background:radial-gradient(closest-side,var(--a-cl),transparent);will-change:transform;animation:skyDrift 110s ease-in-out infinite alternate}
+.sky-cloud.c1{top:12vh;left:-18vw}
+.sky-cloud.c2{top:30vh;left:44vw;width:62vw;height:15vh;animation-duration:140s;animation-delay:-40s;opacity:.8}
+.sky-cloud.c3{top:52vh;left:-6vw;width:90vw;height:22vh;animation-duration:170s;animation-delay:-90s;opacity:.6}
+@keyframes skyDrift{from{transform:translate3d(-8vw,0,0)}to{transform:translate3d(14vw,-1vh,0)}}
+/* yıldızlar: gece belirgin, şafakta söner */
+.sky-stars{left:0;right:0;top:0;height:62vh;opacity:0;transition:opacity 2.4s ease;
+  background-image:radial-gradient(1.3px 1.3px at 12% 18%,#fff 60%,transparent),radial-gradient(1px 1px at 28% 9%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 46% 26%,#fff 60%,transparent),
+    radial-gradient(1px 1px at 63% 12%,#fff 60%,transparent),radial-gradient(1.3px 1.3px at 81% 30%,#fff 60%,transparent),radial-gradient(1px 1px at 90% 7%,#fff 60%,transparent),
+    radial-gradient(1px 1px at 7% 38%,#fff 60%,transparent),radial-gradient(1.2px 1.2px at 55% 44%,#fff 60%,transparent),radial-gradient(1px 1px at 36% 50%,#fff 60%,transparent),
+    radial-gradient(1px 1px at 72% 52%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 20% 58%,#fff 60%,transparent),radial-gradient(1px 1px at 95% 46%,#fff 60%,transparent)}
+.sky-stars.s2{background-image:radial-gradient(1px 1px at 18% 30%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 38% 14%,#fff 60%,transparent),radial-gradient(1px 1px at 58% 33%,#fff 60%,transparent),
+    radial-gradient(1.2px 1.2px at 76% 20%,#fff 60%,transparent),radial-gradient(1px 1px at 86% 56%,#fff 60%,transparent),radial-gradient(1px 1px at 4% 12%,#fff 60%,transparent),radial-gradient(1.2px 1.2px at 50% 58%,#fff 60%,transparent);
+  animation:skyTwinkle 5s ease-in-out infinite alternate}
+@keyframes skyTwinkle{from{filter:opacity(.25)}to{filter:opacity(1)}}
+html[data-period="yatsi"] .sky-stars{opacity:.9}html[data-period="sabah"] .sky-stars{opacity:.4}
+/* güneş / ay: konumu JS'ten (--ox, --oy), dönem değişince yavaşça kayar */
+.sky-orb{left:var(--ox,70vw);top:var(--oy,14vh);width:0;height:0;transition:left 3s cubic-bezier(.4,0,.2,1),top 3s cubic-bezier(.4,0,.2,1)}
+.sky-orb::before{content:"";position:absolute;left:0;top:0;width:90vmax;height:90vmax;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--a-glow) 0%,transparent 45%)}
+.sky-orb b{position:absolute;left:0;top:0;width:58px;height:58px;border-radius:50%;transform:translate(-50%,-50%);transition:all 1.2s ease;
+  background:radial-gradient(circle at 42% 40%,#FFFDF2,#FFEBB0 55%,#FFD47A);box-shadow:0 0 34px 10px rgba(255,226,150,.45)}
+.sky[data-orb="set"] .sky-orb b{width:66px;height:66px;background:radial-gradient(circle at 45% 40%,#FFE6C4,#FFB27A 55%,#F2865E);box-shadow:0 0 48px 18px rgba(255,150,100,.4)}
+.sky[data-orb="dawn"] .sky-orb b{opacity:0;transform:translate(-50%,-10%)}
+.sky[data-orb="moon"] .sky-orb b{width:42px;height:42px;background:transparent;box-shadow:11px -5px 0 0 #EEEBFF;filter:drop-shadow(0 0 14px rgba(190,190,255,.55))}
+/* ---- dönem paletleri (açık tema) ---- */
+html[data-period="sabah"]{--a-glow:rgba(255,236,200,.22);--a1:#1A1E52;--a2:#33347A;--a3:#57498C;--a4:#634C88;--a-hz:rgba(255,160,180,.3);--a-cl:rgba(255,200,220,.08);--a-glow:rgba(255,180,200,.28);--a-ink:#FFFFFF}
+html[data-period="kusluk"]{--a-glow:rgba(255,236,200,.14);--a1:#79AEE9;--a2:#B9DAF7;--a3:#E3F0FB;--a4:#F6F2EA;--a-hz:rgba(255,236,200,.5);--a-cl:rgba(255,255,255,.75);--a-glow:rgba(255,240,190,.7);--a-ink:#0F2240}
+html[data-period="ogle"]{--a-glow:rgba(255,236,200,.14);--a1:#4C9BEA;--a2:#A6D0F5;--a3:#DAEDFC;--a4:#F2F7FC;--a-hz:rgba(255,255,255,.4);--a-cl:rgba(255,255,255,.8);--a-glow:rgba(255,250,220,.8);--a-ink:#0B1F3A}
+html[data-period="ikindi"]{--a-glow:rgba(255,236,200,.14);--a1:#D6AA68;--a2:#ECD5AC;--a3:#F7E9D2;--a4:#FBF4E8;--a-hz:rgba(255,210,150,.45);--a-cl:rgba(255,246,230,.6);--a-glow:rgba(255,214,140,.55);--a-ink:#33240C}
+html[data-period="aksam"]{--a-glow:rgba(255,236,200,.2);--a1:#DE7663;--a2:#E39AB5;--a3:#D7C3EC;--a4:#ECE4F7;--a-hz:rgba(255,150,110,.5);--a-cl:rgba(255,210,200,.35);--a-glow:rgba(255,170,120,.55);--a-ink:#2A1430}
+html[data-period="yatsi"]{--a-glow:rgba(255,236,200,.18);--a1:#050920;--a2:#0F1442;--a3:#1C1A52;--a4:#26215C;--a-hz:rgba(110,90,200,.25);--a-cl:rgba(160,160,255,.05);--a-glow:rgba(150,140,255,.22);--a-ink:#FFFFFF}
+/* ---- koyu tema: hepsi gece tonlarında, açık yazı ---- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"])[data-period="sabah"]{--a-glow:rgba(255,236,200,.22);--a1:#11143A;--a2:#2A275E;--a3:#3D2E5C;--a4:#2A2140;--a-hz:rgba(255,140,170,.28);--a-cl:rgba(255,190,210,.05);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="kusluk"]{--a-glow:rgba(255,236,200,.14);--a1:#1A3356;--a2:#25466E;--a3:#28344E;--a4:#161D30;--a-hz:rgba(255,220,170,.14);--a-cl:rgba(200,220,255,.08);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="ogle"]{--a-glow:rgba(255,236,200,.14);--a1:#15406E;--a2:#1E5286;--a3:#1C3150;--a4:#121A2C;--a-hz:rgba(200,230,255,.1);--a-cl:rgba(210,230,255,.08);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="ikindi"]{--a-glow:rgba(255,236,200,.14);--a1:#563F18;--a2:#4A3A22;--a3:#2E2820;--a4:#191714;--a-hz:rgba(255,190,110,.16);--a-cl:rgba(255,220,170,.06);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="aksam"]{--a-glow:rgba(255,236,200,.2);--a1:#652C32;--a2:#542E4E;--a3:#30244A;--a4:#18142A;--a-hz:rgba(255,140,100,.24);--a-cl:rgba(255,180,160,.06);--a-ink:#FFFFFF}
+  :root:not([data-theme="light"])[data-period="yatsi"]{--a-glow:rgba(255,236,200,.18);--a1:#03051A;--a2:#0B0F33;--a3:#171648;--a4:#100E2C;--a-hz:rgba(110,90,200,.18);--a-cl:rgba(160,160,255,.04);--a-ink:#FFFFFF}}
+:root[data-theme="dark"][data-period="sabah"]{--a-glow:rgba(255,236,200,.22);--a1:#11143A;--a2:#2A275E;--a3:#3D2E5C;--a4:#2A2140;--a-hz:rgba(255,140,170,.28);--a-cl:rgba(255,190,210,.05);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="kusluk"]{--a-glow:rgba(255,236,200,.14);--a1:#1A3356;--a2:#25466E;--a3:#28344E;--a4:#161D30;--a-hz:rgba(255,220,170,.14);--a-cl:rgba(200,220,255,.08);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="ogle"]{--a-glow:rgba(255,236,200,.14);--a1:#15406E;--a2:#1E5286;--a3:#1C3150;--a4:#121A2C;--a-hz:rgba(200,230,255,.1);--a-cl:rgba(210,230,255,.08);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="ikindi"]{--a-glow:rgba(255,236,200,.14);--a1:#563F18;--a2:#4A3A22;--a3:#2E2820;--a4:#191714;--a-hz:rgba(255,190,110,.16);--a-cl:rgba(255,220,170,.06);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="aksam"]{--a-glow:rgba(255,236,200,.2);--a1:#652C32;--a2:#542E4E;--a3:#30244A;--a4:#18142A;--a-hz:rgba(255,140,100,.24);--a-cl:rgba(255,180,160,.06);--a-ink:#FFFFFF}
+:root[data-theme="dark"][data-period="yatsi"]{--a-glow:rgba(255,236,200,.18);--a1:#03051A;--a2:#0B0F33;--a3:#171648;--a4:#100E2C;--a-hz:rgba(110,90,200,.18);--a-cl:rgba(160,160,255,.04);--a-ink:#FFFFFF}
+/* ---- gökyüzü üstündeki çıplak yazılar ---- */
+body.atmo #app>:is(h1,h2,p,.sec,.small,.head,.top2,.atmo-line,.link,.muted),
+body.atmo #app>:is(.head,.top2) *:not(.iconbtn):not(.iconbtn *):not(.daycount),
+body.atmo #app :is(.sec,.secrow,.sec-h)>*:not(button.chip){color:var(--a-ink)}
+body.atmo #app>:is(.small,p,.muted){opacity:.85}
+body.atmo #app>.link,body.atmo #app>:is(button.link){color:var(--a-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+@media (prefers-reduced-motion:reduce){.sky-cloud,.sky-stars.s2{animation:none}.sky-orb,.sky-orb b{transition:none}}
+/* Gökyüzü üstünde huzur teması kartları: cam etkisi kalır, okunurluk için daha opak */
+html.calm body.atmo{--surface:rgba(255,255,255,.84);--surface2:rgba(255,255,255,.7)}
+@media (prefers-color-scheme:dark){html.calm:not([data-theme="light"]) body.atmo{--surface:rgba(24,32,54,.72);--surface2:rgba(34,44,70,.62)}}
+html.calm[data-theme="dark"] body.atmo{--surface:rgba(24,32,54,.72);--surface2:rgba(34,44,70,.62)}
+body.atmo .today-grid>div>:is(.sec,.small,p:not([class]),.link),body.atmo .today-grid>div>.sec *{color:var(--a-ink)}
+body.atmo .today-grid>div>:is(.small){opacity:.85}
+body.atmo .today-grid>div>.link{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
