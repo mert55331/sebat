@@ -1210,3 +1210,8 @@ html.calm .in-card,html.calm .in-why span{-webkit-backdrop-filter:blur(18px) sat
 /* Son adım ekranı gökyüzü üstünde: çıplak yazılar okunur */
 body.atmo .inst>:is(h1,.lead),body.atmo .inst .in-foot .link{color:var(--a-ink)}
 body.atmo .inst>.lead{opacity:.88}
+/* Çerez çubuğu: opak, kısa; açıkken sabit alt düğmeler ve sayfa sonu onun üstünde kalır */
+.cookiebar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;font-size:13px;line-height:1.45;padding:12px 14px;box-shadow:0 10px 40px rgba(20,24,50,.22)}
+.cookiebar p{margin:0 0 8px}.cookiebar .btn{padding:11px 12px;font-size:15px}
+.ob-go,.pv-cta{bottom:var(--cb-h,0px)}
+body{padding-bottom:var(--cb-h,0px)}
