@@ -121,7 +121,7 @@ export const LEGAL={
 <li>İbadet verileri ve özel gün modu: <b>açık rızan</b> (KVKK m.6/2). Rıza vermezsen uygulamanın koçluk özelliği çalışamaz; rızanı istediğin an geri alabilirsin.</li>
 <li>Satış, fatura ve muhasebe kayıtları: kanuni yükümlülük (m.5/2-ç).</li>
 <li>Hukuki taleplere karşı savunma: hakkın tesisi ve korunması (m.5/2-e).</li>
-<li>Hizmetin iyileştirilmesi için anonim kullanım ölçümü: cihazında üretilen rastgele bir numara (adın, e-postan, telefonun ve konumunla eşleştirilmez), hangi adıma kadar ilerlediğin (ör. hangi soruda kaldığın, ödeme ekranını açıp açmadığın), geldiğin reklam/bağlantı ve cihaz türü. Namaz verilerin bu ölçüme <b>girmez</b>. 90 gün sonra silinir. Hukuki sebep: meşru menfaat (m.5/2-f).</li>
+<li>Hizmetin iyileştirilmesi için anonim kullanım ölçümü: cihazında üretilen rastgele bir numara (adın, e-postan, telefonun ve konumunla eşleştirilmez), hangi adıma kadar ilerlediğin ve sayfa açıkken şu an hangi ekranda olduğun (ör. hangi soruda kaldığın, ödeme ekranını açıp açmadığın), geldiğin reklam/bağlantı ve cihaz türü. Namaz verilerin bu ölçüme <b>girmez</b>. 90 gün sonra silinir. Hukuki sebep: meşru menfaat (m.5/2-f).</li>
 <li>Pazarlama ölçümü (Meta pikseli; yalnız analizin tamamlanması, ödemeye geçiş ve satın alma olayları): açık rızan (çerez tercihi). İbadet verilerin reklam sistemlerine <b>asla</b> gönderilmez.</li>
 </ul>
 <h2>4. Nerede saklanır, kime aktarılır?</h2>
