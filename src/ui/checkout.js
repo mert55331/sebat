@@ -69,7 +69,7 @@ function paymentClosed(o,email){
 /** PayTR sonuç sayfasından (iframe içinden) gelen mesaj. */
 addEventListener("message",e=>{if(e.origin!==location.origin||!e.data?.sebatPay)return;e.data.sebatPay==="ok"?waitForAccess():failed()});
 
-function failed(){const o=document.querySelector(".ov");if(!o)return;
+function failed(){track("pay_fail");const o=document.querySelector(".ov");if(!o)return;
   o.querySelector(".ov-b").innerHTML=`<div class="co-wait"><p class="co-big">😕</p><h2>Ödeme tamamlanamadı</h2><p>Kartından para çekilmedi. Kart bilgilerini kontrol edip tekrar deneyebilirsin.</p></div>`;
   o.querySelector(".ov-f").innerHTML=`<button class="btn" id="cre">Tekrar dene</button>`;o.querySelector("#cre").addEventListener("click",()=>openCheckout({onPaid:onPaidCb}))}
 

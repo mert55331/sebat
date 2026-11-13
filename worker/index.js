@@ -21,7 +21,7 @@ export default{
       if(p==="/api/waitlist")return await makeWaitlistApi({store:d1Store(env.DB,"waitlist"),key:env.ACCESS_ADMIN_KEY})(req);
       if(p==="/api/sync")return await makeSyncApi({store:d1Store(env.DB,"access")})(req);
       if(p==="/api/pay")return await makePayApi({store:d1Store(env.DB,"access"),env})(req);
-      if(p==="/api/stats")return await makeStatsApi({store:d1Store(env.DB,"stats"),key:env.STATS_KEY||env.ACCESS_ADMIN_KEY})(req);
+      if(p==="/api/stats")return await makeStatsApi({store:d1Store(env.DB,"stats"),key:env.STATS_KEY||env.ACCESS_ADMIN_KEY,price:+(env.PAYTR_PRICE_TL||299)})(req);
     }catch(e){console.error(p,e);return new Response(JSON.stringify({error:"server"}),{status:500,headers:{"content-type":"application/json"}})}
     if(p.startsWith("/api/"))return new Response(JSON.stringify({error:"not_found"}),{status:404,headers:{"content-type":"application/json"}});
     return env.ASSETS.fetch(req);

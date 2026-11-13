@@ -9,6 +9,8 @@ export function d1Store(db,ns){
     async set(k,v){await init();await db.prepare("INSERT INTO kv (ns,k,v) VALUES (?1,?2,?3) ON CONFLICT(ns,k) DO UPDATE SET v=excluded.v").bind(ns,k,String(v)).run()},
     async setJSON(k,v){return this.set(k,JSON.stringify(v))},
     async delete(k){await init();await db.prepare("DELETE FROM kv WHERE ns=?1 AND k=?2").bind(ns,k).run()},
+    /** Önekle eşleşen anahtar ve değerler tek sorguda (panel özeti için). */
+    async entries({prefix=""}={}){await init();const {results}=await db.prepare("SELECT k,v FROM kv WHERE ns=?1 AND substr(k,1,?3)=?2 ORDER BY k").bind(ns,prefix,prefix.length).all();return results.map(r=>({key:r.k,value:r.v}))},
     async list({prefix=""}={}){await init();const {results}=await db.prepare("SELECT k FROM kv WHERE ns=?1 AND substr(k,1,?3)=?2 ORDER BY k").bind(ns,prefix,prefix.length).all();return{blobs:results.map(r=>({key:r.k}))}}
   };
 }
