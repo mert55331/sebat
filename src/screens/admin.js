@@ -56,7 +56,8 @@ function shell(){const r=ls.get(RKEY)||"7";
 async function load(quiet){const body=document.getElementById("body"),r=ls.get(RKEY)||"7",lv=view()==="live";if(!body)return;
   if(!quiet&&!data)body.innerHTML=`<div class="d-load"><span class="spin"></span></div>`;
   let res;try{res=await fetch(lv?`/api/stats?a=live&key=${encodeURIComponent(ls.get(KEY))}`:`/api/stats?a=dash&days=${r}&key=${encodeURIComponent(ls.get(KEY))}`)}catch(e){body.innerHTML=`<p class="d-err">Sunucuya ulaşılamadı. İnternetini kontrol et.</p>`;return}
-  if(res.status===401){ls.set(KEY,"");return renderLogin("Anahtar yanlış. Tekrar dene.")}
+  if(res.status===401){ls.set(KEY,"");return renderLogin("Anahtar yanlış. Cloudflare’deki ACCESS_ADMIN_KEY ile birebir aynı olmalı (büyük-küçük harf dahil).")}
+  if(res.status===503){ls.set(KEY,"");return renderLogin("Sunucuda yönetici anahtarı tanımlı değil. Cloudflare › sebat › Settings › Variables and Secrets › Add › tür: Secret, ad: ACCESS_ADMIN_KEY › Deploy. Sonra burada aynı anahtarı gir.")}
   if(!res.ok){body.innerHTML=`<p class="d-err">Veri alınamadı (${res.status}).</p>`;return}
   data=await res.json();if(view()!==(lv?"live":"report"))return;lv?drawLive(data):draw(data);
   const up=document.getElementById("up");if(up)up.textContent=lv?`Canlı · ${new Date(data.now).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})} · 5 saniyede bir yenilenir`
