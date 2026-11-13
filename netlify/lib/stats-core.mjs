@@ -64,7 +64,8 @@ export function makeStatsApi({store,key,now=()=>Date.now(),price=299}){
       return json({ok:true});
     }
     if(req.method==="GET"){
-      if(!key||u.searchParams.get("key")!==key)return json({error:"auth"},401);
+      if(!key)return json({error:"not_configured"},503);
+      if(u.searchParams.get("key")!==key)return json({error:"auth"},401);
       if(u.searchParams.get("a")==="dash")return json(await dash(+u.searchParams.get("days")||7));
       if(u.searchParams.get("a")==="live")return json(await liveView());
       const days=Array.from({length:30},(_,i)=>day(now()-i*864e5));const rows={};
