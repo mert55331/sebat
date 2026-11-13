@@ -21,6 +21,7 @@ import {renderAdmin} from "./screens/admin.js";
 import {cookieBar} from "./ui/pixel.js";
 import {recheck} from "./ui/access.js";
 import {track} from "./lib/track.js";
+import {startLive} from "./ui/live.js";
 import {dailyRun} from "./engine/habit-engine.js";
 import {periodAt,PERIODS,skyOrb} from "./lib/atmosphere.js";
 import {dayNo} from "./state/logic.js";
@@ -91,6 +92,7 @@ if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start
 if(!S.started)track("visit");   // yeni müşteri ziyareti (panelde hunin ilk adımı)
 render();enter();
 setupSW();
+startLive();
 cookieBar();
 recheck();syncPush();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recheck()});
 /* Rıza metni yayınlanmadan önce başlamış kullanıcılardan bir kez onay istenir. */

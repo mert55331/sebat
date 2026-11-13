@@ -40,3 +40,18 @@ describe("yönetim paneli: anonim yolculuk",()=>{
   it("90 günden eski yolculuklar silinir",async()=>{const w=mk();await w.send("eskieskies1","visit");w.tick(91*864e5);await w.send("yeniyeniye1","visit");
     await w.api(new Request("https://x/s?a=dash&key=k"));expect(w.store.m.has("s/eskieskies1")).toBe(false);expect(w.store.m.has("s/yeniyeniye1")).toBe(true);});
 });
+
+describe("canlı görünüm",()=>{
+  it("son 2 dk aktifleri ekranlara göre gruplar, akışı ve satışı gösterir; ping sayaca yazılmaz",async()=>{let t=Date.UTC(2026,10,13,9);const store=mem(),api=makeStatsApi({store,key:"k",now:()=>t,price:299});
+    const send=b=>api(post(b));
+    await send({e:"visit",sid:"canli000001",src:"meta",dev:"iphone-instagram"});await send({e:"ping",sid:"canli000001",at:"Soru: Şehir"});
+    await send({e:"visit",sid:"canli000002",src:"meta",dev:"android"});await send({e:"checkout_open",sid:"canli000002"});await send({e:"ping",sid:"canli000002",at:"Ödeme formunda"});
+    await send({e:"purchase",sid:"canli000003",src:"instagram",dev:"iphone"});
+    await send({e:"ping",sid:"eskieski0001",at:"Karşılama"});t+=3*60e3;await send({e:"ping",sid:"canli000001",at:"Plan ekranında"});await send({e:"ping",sid:"canli000002",at:"Kart ekranında"});
+    const r=await (await api(new Request("https://x/s?a=live&key=k"))).json();
+    expect(r.active).toBe(2);expect(r.stages.find(s=>s.g==="Kart ekranında").n).toBe(1);expect(r.stages.find(s=>s.g==="Plan ekranında").n).toBe(1);
+    expect(r.feed.map(f=>f.t2)).toEqual(expect.arrayContaining(["Ödeme ekranını açtı","🎉 Satın aldı"]));expect(r.last30).toMatchObject({checkout:1,purchase:1,revenue:299});
+    expect([...store.m.keys()].some(k=>k.endsWith("/ping"))).toBe(false);
+    expect((await send({e:"ping",sid:"x"})).status).toBe(400);expect((await api(new Request("https://x/s?a=live&key=yanlis"))).status).toBe(401);
+    t+=31*60e3;await api(new Request("https://x/s?a=live&key=k"));expect(store.m.has("l/eskieski0001")).toBe(false);});
+});

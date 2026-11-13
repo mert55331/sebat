@@ -27,3 +27,8 @@ export function track(e,{once=true}={}){
   try{const a=A||{},body=JSON.stringify({e,sid:sid(),src:a.src,cmp:a.cmp,ad:a.ad,dev:device()});
     if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/stats",new Blob([body],{type:"application/json"}))))fetch("/api/stats",{method:"POST",body,keepalive:true}).catch(()=>{})}catch(err){/* ölçüm hiçbir zaman uygulamayı bozmaz */}
 }
+
+/** Canlı görünüm nabzı: yalnız "şu an hangi ekranda" (ör. "Soru: Şehir", "Ödeme formunda"). Kişisel bilgi yok. */
+export function ping(at){if(typeof navigator==="undefined")return;const qa=ls.get("sebat-qa")==="1";if(!qa&&(import.meta.env?.DEV||navigator.webdriver))return;
+  try{const a=A||{},body=JSON.stringify({e:"ping",sid:sid(),at,src:a.src,cmp:a.cmp,ad:a.ad,dev:device()});
+    if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/stats",new Blob([body],{type:"application/json"}))))fetch("/api/stats",{method:"POST",body,keepalive:true}).catch(()=>{})}catch(err){/* yok */}}
