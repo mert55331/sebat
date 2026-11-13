@@ -14,7 +14,7 @@ export function pixel(event,data){if(load()||loaded)window.fbq("track",event,dat
 
 /** İlk açılışta çerez tercihi sorulur (piksel tanımlı değilse hiç sorulmaz). */
 export function cookieBar(){
-  if(!CONFIG.META_PIXEL||S.cookie||document.querySelector(".cookiebar"))return;
+  if(!CONFIG.META_PIXEL||S.cookie||document.querySelector(".cookiebar")||location.pathname.startsWith("/yonetim"))return;
   const d=document.createElement("div");d.className="cookiebar";d.setAttribute("role","dialog");d.setAttribute("aria-label","Çerez tercihi");
   d.innerHTML=`<p>Reklamlarımızın işe yarayıp yaramadığını ölçmek için, onay verirsen yalnız analiz, ödeme ve satın alma anlarında Meta pikseli kullanırız. İbadet verilerin paylaşılmaz. <a href="/yasal/cerez" data-legal="cerez">Çerez politikası</a></p><div class="row"><button class="btn ghost" data-c="need">Yalnız zorunlu</button><button class="btn" data-c="all">Kabul et</button></div>`;
   // Çubuk açıkken alttaki sabit düğmeler (Devam / Planımı başlat) onun üstüne kayar; hiçbir şey örtülmez.

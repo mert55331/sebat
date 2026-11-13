@@ -88,6 +88,7 @@ applyTheme();
 if(cloudEnabled){onSave(markUnsent);import("./cloud/account.js").then(m=>m.start())}
 /* Taşıma bağlantısıyla gelindiyse (Instagram → Safari, Safari → ana ekran, bilgisayar → telefon) planı bu cihaza al. */
 {const mc=takeMoveFromUrl();if(mc&&!S.paid)moveIn(mc).then(()=>{toast("Planın bu cihaza taşındı.");render()}).catch(e=>toast(e.message))}
+if(!S.started)track("visit");   // yeni müşteri ziyareti (panelde hunin ilk adımı)
 render();enter();
 setupSW();
 cookieBar();

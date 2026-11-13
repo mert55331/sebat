@@ -63,7 +63,7 @@ ${S.paid?"":'<div class="wl-links"><button class="link" id="has">Satın aldım</
 
 export function renderOnboard(){
   if(S.obk==="hazir")return renderPlanReveal();
-  const st=steps(),k=cur(),i=st.indexOf(k);
+  const st=steps(),k=cur(),i=st.indexOf(k);if(k!=="giris")track("ob_"+k);
   const qn=st.length-1,qi=i;   // "giris" soru sayılmaz
   const top=k==="giris"?"":`<div class="ob-top"><button class="ob-back" id="bk" aria-label="Önceki">${ico("geri")}</button><div class="ob-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${qn}" aria-valuenow="${qi}"><i style="width:${Math.round(qi/qn*100)}%"></i></div><span class="ob-n">${qi}/${qn}</span></div>`;
   const go=(label="Devam",ok=true)=>`<div class="ob-go"><button class="btn" id="go" ${ok?"":"disabled"}>${label}</button></div>`;
