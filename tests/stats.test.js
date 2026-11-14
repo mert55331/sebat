@@ -22,7 +22,8 @@ describe("yönetim paneli: anonim yolculuk",()=>{
     await w.send("aaaaaaaaaa1","visit",{src:"meta",cmp:"Kasim_Lansman",ad:"video-1",dev:"iphone-instagram",email:"x@y.co",name:"Ali"});
     await w.send("aaaaaaaaaa1","welcome_start");await w.send("aaaaaaaaaa1","ob_ad");
     const s=JSON.parse(w.store.m.get("s/aaaaaaaaaa1"));expect(s).toMatchObject({src:"meta",cmp:"kasim_lansman",ad:"video-1",dev:"iphone-instagram"});
-    expect(Object.keys(s.ev)).toEqual(["visit","welcome_start","ob_ad"]);expect(JSON.stringify(s)).not.toMatch(/x@y|Ali/);
+    expect([...w.store.m.keys()].filter(k=>k.startsWith("e/aaaaaaaaaa1/")).map(k=>k.split("/")[2])).toEqual(["visit","welcome_start","ob_ad"]);
+    expect(JSON.stringify([...w.store.m.values()])).not.toMatch(/x@y|Ali/);
     expect((await w.api(post({e:"visit",sid:"KISA"}))).status).toBe(200);expect(w.store.m.has("s/KISA")).toBe(false);});
   it("huni, soru kaybı, kaynak kırılımı ve son ziyaretçiler",async()=>{const w=mk();
     const path=async(sid,evs,x)=>{for(const e of evs){await w.send(sid,e,x);w.tick(1000)}};
@@ -54,4 +55,12 @@ describe("canlı görünüm",()=>{
     expect([...store.m.keys()].some(k=>k.endsWith("/ping"))).toBe(false);
     expect((await send({e:"ping",sid:"x"})).status).toBe(400);expect((await api(new Request("https://x/s?a=live&key=yanlis"))).status).toBe(401);
     t+=31*60e3;await api(new Request("https://x/s?a=live&key=k"));expect(store.m.has("l/eskieski0001")).toBe(false);});
+});
+
+describe("aynı anda gelen olaylar",()=>{
+  it("iki olay aynı anda gelse de ikisi de kaydedilir (önceden biri kayboluyordu)",async()=>{const store=mem(),api=makeStatsApi({store,key:"k",now:()=>Date.UTC(2026,10,14,9)});
+    await api(post({e:"visit",sid:"yaris000001",src:"meta"}));
+    await Promise.all(["onboard_start","ob_cins","ob_ad","welcome_start"].map(e=>api(post({e,sid:"yaris000001"}))));
+    const r=await (await api(new Request("https://x/s?a=dash&days=1&key=k"))).json();
+    expect(r.questions.find(q=>q.e==="ob_cins").n).toBe(1);expect(r.funnel.find(f=>f.e==="onboard_start").n).toBe(1);expect(r.funnel.find(f=>f.e==="welcome_start").n).toBe(1);});
 });

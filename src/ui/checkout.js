@@ -29,7 +29,7 @@ export function openCheckout({summary="",onPaid}){onPaidCb=onPaid;track("checkou
 <p class="err" id="cer"></p>
 <p class="small co-safe">🔒 Ödeme lisanslı bir ödeme kuruluşu üzerinden alınır; kart bilgin bize ulaşmaz.</p>
 <button class="link co-code" id="ccu">Zaten satın aldım / aktivasyon kodum var</button>
-</div>`,`<button class="btn" id="cgo">Ödemeye geç · ${CONFIG.PRICE}</button>`,o=>{
+</div>`,`<button class="btn" id="cgo">Ödemeye geç · ${CONFIG.PRICE}</button><p class="pv-trust"><span>✓ ${CONFIG.REFUND_DAYS} gün koşulsuz iade</span><span>✓ Abonelik yok</span><span>🔒 Kart bilgin bize ulaşmaz</span></p>`,o=>{
     o.querySelectorAll("[data-legal]").forEach(a=>a.addEventListener("click",()=>{S.pay={...S.pay,name:val(o,"#cn2"),email:val(o,"#ce"),phone:val(o,"#cp")};save();closeOv()}));
     o.querySelector("#ccu").addEventListener("click",()=>{const cb=onPaidCb;closeOv();openActivate({onDone:()=>{if(S.paid&&cb)cb()}})});
     o.querySelector("#cgo").addEventListener("click",()=>pay(o));
