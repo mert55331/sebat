@@ -1306,3 +1306,9 @@ html.calm .wl-q{-webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filte
 .sp-res div{background:var(--surface2);border-radius:14px;padding:10px 12px}.sp-res span{display:block;font-size:12px;color:var(--muted);font-weight:600}.sp-res b{font-size:18px;font-variant-numeric:tabular-nums}
 .sp-res .pos b{color:var(--ok)}.sp-res .neg b{color:var(--warn)}
 .lv-tools{display:flex;justify-content:flex-end;margin:-4px 0 -4px}
+/* Çerez şeridi: tek satır, küçük */
+.cookiebar.cb-mini{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:18px;bottom:10px}
+.cb-mini p{margin:0;flex:1;font-size:12.5px;line-height:1.35}
+.cb-mini .row{flex:none;display:flex;gap:6px}.cb-mini .btn{width:auto;margin:0;padding:9px 14px;font-size:14px;min-height:0}
+/* Ad + onay ekranında düğme sayfaya yapışmaz: onay kutusunu asla örtmez */
+.ob-q:has(#nm) .ob-go{position:static;background:none;padding-top:4px}
